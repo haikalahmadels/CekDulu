@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain notes app: internet only. Expect AMAN. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.cekdulu.sample.notes" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:label="Catatan" android:hasCode="false"/>
+</manifest>

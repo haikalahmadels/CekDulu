@@ -131,7 +131,7 @@ flowchart TB
 | Model & serialisasi | `freezed` + `json_serializable` | Immutable model & union type |
 | Database lokal | `drift` + `sqlite3_flutter_libs` | Riwayat, cache aturan, outbox |
 | Penyimpanan aman | `flutter_secure_storage` | Token Sanctum |
-| Share intake | `receive_sharing_intent` | + Kotlin untuk `ACTION_VIEW` APK |
+| Share intake | Kotlin native di `MainActivity` (`SEND`, `SEND_MULTIPLE`, `VIEW`) | MethodChannel `cekdulu/intake`; tanpa plugin pihak ketiga |
 | OCR | `google_mlkit_text_recognition` | On-device |
 | PDF | `pdf` + `printing` | Dibuat di perangkat |
 | Push | `firebase_core` + `firebase_messaging` + `flutter_local_notifications` | Hanya untuk Mode Pendamping |
@@ -387,8 +387,7 @@ flowchart LR
     CP --> R
 ```
 
-- `receive_sharing_intent` menangani `SEND`/`SEND_MULTIPLE` (cold & warm start).
-- `ACTION_VIEW` untuk APK ditangani di `MainActivity.kt`, lalu diteruskan ke Dart melalui channel.
+- `SEND`, `SEND_MULTIPLE`, dan `ACTION_VIEW` ditangani di `MainActivity.kt` (`intake/SharedIntake.kt`) lalu diteruskan ke Dart melalui MethodChannel `cekdulu/intake`: metode `initial` untuk cold start, event `shared` untuk warm start.
 - URI `content://` **selalu disalin** ke `cacheDir/incoming/` melalui `ContentResolver` karena izin akses URI dari aplikasi pengirim bersifat sementara.
 - Pembersih cache berjalan saat aplikasi dibuka: hapus berkas di `incoming/` berumur > 24 jam.
 

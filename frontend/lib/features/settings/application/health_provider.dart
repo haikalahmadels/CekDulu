@@ -6,8 +6,6 @@ import '../../../core/network/api_client.dart';
 final healthProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
 ) async {
-  final res = await ref
-      .watch(dioProvider)
-      .get<Map<String, dynamic>>('/health');
+  final res = await ref.watch(dioProvider).get<Map<String, dynamic>>('/health');
   return res.data!['data'] as Map<String, dynamic>;
 });

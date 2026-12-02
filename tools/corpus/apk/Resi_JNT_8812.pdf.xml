@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fake courier receipt (.pdf.apk): SMS + notification listener. Expect BAHAYA, modus kurir. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.kurir.lacak" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <application android:label="Lacak Paket" android:hasCode="false">
+        <service android:name=".Notif" android:exported="false" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"/>
+    </application>
+</manifest>

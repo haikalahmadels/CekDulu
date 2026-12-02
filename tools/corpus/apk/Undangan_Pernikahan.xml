@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fake wedding invitation: SMS + accessibility, random package. Expect BAHAYA. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.xkqz.vbn" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:label="Undangan Digital" android:hasCode="false">
+        <service android:name=".Svc" android:exported="false" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"/>
+    </application>
+</manifest>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fake bank app: brand label on a non-official package + overlay + accessibility + device admin. Expect BAHAYA. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.bca.update" android:versionName="2.1">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="22"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <application android:label="BCA Mobile" android:hasCode="false">
+        <service android:name=".Svc" android:exported="false" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"/>
+        <receiver android:name=".Admin" android:exported="false" android:permission="android.permission.BIND_DEVICE_ADMIN"/>
+    </application>
+</manifest>

@@ -270,6 +270,8 @@ Mengembalikan paket aturan lengkap. Mendukung cache HTTP.
     {
       "code": "COMBO_OTP_STEALER",
       "weight": 0.85,
+      "title": "Pola pencuri kode OTP",
+      "explanation": "Aplikasi ini bisa membaca SMS sekaligus melihat layar atau notifikasi.",
       "all_of": [["APK_SMS_RECEIVE", "APK_SMS_READ"], ["APK_ACCESSIBILITY", "APK_NOTIF_LISTENER"]],
       "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR"]
     }
@@ -285,6 +287,7 @@ Mengembalikan paket aturan lengkap. Mendukung cache HTTP.
     "credential_path_keywords": ["login", "verifikasi", "update-data", "klaim"],
     "lending_context_keywords": ["pinjaman", "pinjol", "dana cair", "limit kredit"]
   },
+  "lure_modus": { "undangan": "MOD_APK_UNDANGAN", "resi": "MOD_APK_KURIR", "tilang": "MOD_APK_TAGIHAN" },
   "brands": [
     {
       "name": "BCA",

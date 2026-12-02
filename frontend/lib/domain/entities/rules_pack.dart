@@ -1,0 +1,157 @@
+/// Rules pack (API.md §7 `GET /rules/pack`). Pure Dart.
+class SignalRule {
+  const SignalRule({
+    required this.code,
+    required this.title,
+    required this.explanation,
+    required this.technicalNote,
+    required this.weight,
+    required this.override,
+    required this.modus,
+  });
+
+  final String code;
+  final String title;
+  final String explanation;
+  final String technicalNote;
+  final double weight;
+  final bool override;
+  final List<String> modus;
+
+  factory SignalRule.fromJson(Map<String, dynamic> j) => SignalRule(
+    code: j['code'] as String,
+    title: j['title'] as String,
+    explanation: j['explanation'] as String,
+    technicalNote: (j['technical_note'] as String?) ?? '',
+    weight: (j['weight'] as num).toDouble(),
+    override: (j['override'] as bool?) ?? false,
+    modus: _strings(j['modus']),
+  );
+}
+
+class ComboRule {
+  const ComboRule({
+    required this.code,
+    required this.title,
+    required this.explanation,
+    required this.weight,
+    required this.allOf,
+    required this.modus,
+  });
+
+  final String code;
+  final String title;
+  final String explanation;
+  final double weight;
+
+  /// AND of OR-groups: every group needs at least one present code.
+  final List<List<String>> allOf;
+  final List<String> modus;
+
+  factory ComboRule.fromJson(Map<String, dynamic> j) => ComboRule(
+    code: j['code'] as String,
+    title: j['title'] as String,
+    explanation: j['explanation'] as String,
+    weight: (j['weight'] as num).toDouble(),
+    allOf: [for (final g in j['all_of'] as List) _strings(g)],
+    modus: _strings(j['modus']),
+  );
+}
+
+class Brand {
+  const Brand({
+    required this.name,
+    required this.keywords,
+    required this.officialPackages,
+  });
+
+  final String name;
+  final List<String> keywords;
+  final List<String> officialPackages;
+
+  factory Brand.fromJson(Map<String, dynamic> j) => Brand(
+    name: j['name'] as String,
+    keywords: _strings(j['keywords']),
+    officialPackages: _strings(j['official_packages']),
+  );
+}
+
+class ModusInfo {
+  const ModusInfo({
+    required this.code,
+    required this.title,
+    required this.summary,
+  });
+
+  final String code;
+  final String title;
+  final String summary;
+
+  factory ModusInfo.fromJson(Map<String, dynamic> j) => ModusInfo(
+    code: j['code'] as String,
+    title: j['title'] as String,
+    summary: (j['summary'] as String?) ?? '',
+  );
+}
+
+class RulesPack {
+  const RulesPack({
+    required this.version,
+    required this.caution,
+    required this.danger,
+    required this.overrideMin,
+    required this.signals,
+    required this.combos,
+    required this.lureKeywords,
+    required this.lureModus,
+    required this.brands,
+    required this.modus,
+  });
+
+  final String version;
+  final int caution;
+  final int danger;
+  final int overrideMin;
+  final Map<String, SignalRule> signals;
+  final List<ComboRule> combos;
+  final List<String> lureKeywords;
+  final Map<String, String> lureModus;
+  final List<Brand> brands;
+  final Map<String, ModusInfo> modus;
+
+  factory RulesPack.fromJson(Map<String, dynamic> j) {
+    final t = j['thresholds'] as Map<String, dynamic>;
+    final lists = (j['keyword_lists'] as Map<String, dynamic>?) ?? const {};
+    return RulesPack(
+      version: j['version'] as String,
+      caution: t['caution'] as int,
+      danger: t['danger'] as int,
+      overrideMin: t['override_min'] as int,
+      signals: {
+        for (final s in j['signals'] as List)
+          (s['code'] as String): SignalRule.fromJson(s as Map<String, dynamic>),
+      },
+      combos: [
+        for (final c in (j['combos'] as List?) ?? const [])
+          ComboRule.fromJson(c as Map<String, dynamic>),
+      ],
+      lureKeywords: _strings(lists['lure_keywords']),
+      lureModus: {
+        for (final e
+            in ((j['lure_modus'] as Map<String, dynamic>?) ?? const {}).entries)
+          e.key: e.value as String,
+      },
+      brands: [
+        for (final b in (j['brands'] as List?) ?? const [])
+          Brand.fromJson(b as Map<String, dynamic>),
+      ],
+      modus: {
+        for (final m in (j['modus'] as List?) ?? const [])
+          (m['code'] as String): ModusInfo.fromJson(m as Map<String, dynamic>),
+      },
+    );
+  }
+}
+
+List<String> _strings(Object? v) =>
+    v == null ? const [] : [for (final s in v as List) s as String];

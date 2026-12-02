@@ -1,44 +1,116 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../core/config/env.dart';
-import '../application/health_provider.dart';
+import '../../../domain/entities/scan_input.dart';
 
-/// M0 placeholder: shows whether the backend is reachable.
-class HomeScreen extends ConsumerWidget {
+/// S-10 Beranda Periksa. Other entry points arrive with their milestones.
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final health = ref.watch(healthProvider);
-    final text = Theme.of(context).textTheme;
+  Future<void> _pickApk(BuildContext context) async {
+    final file = await FilePicker.pickFile();
+    if (file?.path == null || !context.mounted) return;
+    final input = file!.name.toLowerCase().endsWith('.apk')
+        ? ApkInput(file.path!, file.name)
+        : const UnsupportedInput();
+    context.push('/scan', extra: input);
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('CekDulu')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text('Koneksi server', style: text.titleLarge),
-          const SizedBox(height: 8),
-          Text(Env.apiBaseUrl, style: text.bodySmall),
-          const SizedBox(height: 16),
-          health.when(
-            loading: () => const Text('Memeriksa koneksi…'),
-            error: (e, _) => Text(
-              'Tidak terhubung ke server.\n$e',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            data: (d) => Text(
-              'Terhubung · status ${d['status']}'
-              '${d['fake_externals'] == true ? ' · mode layanan tiruan' : ''}',
-            ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => ref.invalidate(healthProvider),
-            child: const Text('Periksa ulang'),
+      appBar: AppBar(
+        title: const Text('CekDulu'),
+        actions: [
+          IconButton(
+            tooltip: 'Tentang & koneksi server',
+            icon: const Icon(Icons.info_outline_rounded),
+            onPressed: () => context.push('/settings/about'),
           ),
         ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Ragu dengan pesan, file, atau nomor? Cek dulu di sini.',
+              style: t.titleLarge,
+            ),
+            const SizedBox(height: 24),
+            _ActionTile(
+              icon: Icons.inventory_2_rounded,
+              label: 'Cek file aplikasi (APK)',
+              onTap: () => _pickApk(context),
+            ),
+            const SizedBox(height: 24),
+            Card(
+              color: scheme.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Tip', style: t.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Dari WhatsApp: tekan lama file atau pesan → Bagikan → CekDulu. '
+                      'Atau ketuk file APK → Buka dengan → CekDulu.',
+                      style: t.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Large action card (DESIGN §7 `ActionTile`): min 72 dp, whole card tappable.
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      color: scheme.primaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 32, color: scheme.onPrimaryContainer),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleMedium!
+                        .copyWith(color: scheme.onPrimaryContainer),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

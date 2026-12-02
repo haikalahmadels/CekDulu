@@ -1,0 +1,195 @@
+{
+  "version": "2026.12.03-bundled",
+  "checksum": null,
+  "thresholds": { "caution": 30, "danger": 70, "override_min": 85 },
+  "signals": [
+    {
+      "code": "APK_SMS_RECEIVE", "category": "apk", "weight": 0.45, "override": false,
+      "title": "Bisa membaca SMS masuk",
+      "explanation": "Aplikasi ini bisa menangkap SMS masuk, termasuk kode OTP bank Anda.",
+      "technical_note": "Meminta izin android.permission.RECEIVE_SMS",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR", "MOD_APK_TAGIHAN"]
+    },
+    {
+      "code": "APK_SMS_READ", "category": "apk", "weight": 0.45, "override": false,
+      "title": "Bisa membaca semua SMS",
+      "explanation": "Aplikasi ini bisa membaca semua SMS Anda, termasuk kode OTP.",
+      "technical_note": "Meminta izin android.permission.READ_SMS",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR", "MOD_APK_TAGIHAN"]
+    },
+    {
+      "code": "APK_SMS_SEND", "category": "apk", "weight": 0.35, "override": false,
+      "title": "Bisa mengirim SMS diam-diam",
+      "explanation": "Aplikasi ini bisa mengirim SMS tanpa sepengetahuan Anda.",
+      "technical_note": "Meminta izin android.permission.SEND_SMS",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR", "MOD_APK_TAGIHAN"]
+    },
+    {
+      "code": "APK_ACCESSIBILITY", "category": "apk", "weight": 0.60, "override": false,
+      "title": "Bisa mengendalikan layar",
+      "explanation": "Aplikasi ini bisa melihat dan mengendalikan layar HP Anda.",
+      "technical_note": "Memiliki service dengan izin android.permission.BIND_ACCESSIBILITY_SERVICE",
+      "modus": ["MOD_APK_BANK_PALSU", "MOD_APK_UNDANGAN"]
+    },
+    {
+      "code": "APK_NOTIF_LISTENER", "category": "apk", "weight": 0.45, "override": false,
+      "title": "Bisa membaca semua notifikasi",
+      "explanation": "Aplikasi ini bisa membaca semua notifikasi, termasuk kode OTP.",
+      "technical_note": "Memiliki service dengan izin android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR"]
+    },
+    {
+      "code": "APK_DEVICE_ADMIN", "category": "apk", "weight": 0.50, "override": false,
+      "title": "Bisa mengunci HP dan sulit dihapus",
+      "explanation": "Aplikasi ini meminta akses admin perangkat, sehingga bisa mengunci HP dan sulit dihapus.",
+      "technical_note": "Memiliki receiver dengan izin android.permission.BIND_DEVICE_ADMIN",
+      "modus": ["MOD_APK_BANK_PALSU"]
+    },
+    {
+      "code": "APK_OVERLAY", "category": "apk", "weight": 0.30, "override": false,
+      "title": "Bisa menampilkan layar palsu",
+      "explanation": "Aplikasi ini bisa menampilkan layar palsu di atas aplikasi lain, misalnya layar login bank.",
+      "technical_note": "Meminta izin android.permission.SYSTEM_ALERT_WINDOW",
+      "modus": ["MOD_APK_BANK_PALSU"]
+    },
+    {
+      "code": "APK_INSTALL_OTHERS", "category": "apk", "weight": 0.30, "override": false,
+      "title": "Bisa memasang aplikasi lain",
+      "explanation": "Aplikasi ini bisa memasang aplikasi lain ke HP Anda.",
+      "technical_note": "Meminta izin android.permission.REQUEST_INSTALL_PACKAGES",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR"]
+    },
+    {
+      "code": "APK_CONTACTS", "category": "apk", "weight": 0.15, "override": false,
+      "title": "Bisa membaca daftar kontak",
+      "explanation": "Aplikasi ini bisa membaca daftar kontak Anda.",
+      "technical_note": "Meminta izin android.permission.READ_CONTACTS",
+      "modus": ["MOD_APK_UNDANGAN"]
+    },
+    {
+      "code": "APK_PHONE_STATE", "category": "apk", "weight": 0.15, "override": false,
+      "title": "Bisa membaca info telepon",
+      "explanation": "Aplikasi ini bisa membaca info telepon dan riwayat panggilan Anda.",
+      "technical_note": "Meminta izin android.permission.READ_PHONE_STATE atau READ_CALL_LOG",
+      "modus": []
+    },
+    {
+      "code": "APK_BOOT", "category": "apk", "weight": 0.10, "override": false,
+      "title": "Berjalan otomatis saat HP menyala",
+      "explanation": "Aplikasi ini langsung berjalan setiap kali HP dinyalakan.",
+      "technical_note": "Meminta izin android.permission.RECEIVE_BOOT_COMPLETED",
+      "modus": []
+    },
+    {
+      "code": "APK_DECEPTIVE_NAME", "category": "apk", "weight": 0.40, "override": false,
+      "title": "Nama file meniru dokumen",
+      "explanation": "Nama file dibuat mirip dokumen agar Anda mau membukanya. Dokumen asli tidak berbentuk file aplikasi (APK).",
+      "technical_note": "Nama file mengandung kata umpan atau ekstensi ganda",
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR", "MOD_APK_TAGIHAN"]
+    },
+    {
+      "code": "APK_RANDOM_PACKAGE", "category": "apk", "weight": 0.20, "override": false,
+      "title": "Identitas aplikasi tidak jelas",
+      "explanation": "Nama paket aplikasi ini berupa huruf acak, tidak seperti aplikasi resmi.",
+      "technical_note": "Nama paket terdiri dari segmen tanpa huruf vokal",
+      "modus": []
+    },
+    {
+      "code": "APK_LOW_TARGET_SDK", "category": "apk", "weight": 0.20, "override": false,
+      "title": "Dibuat untuk Android lama",
+      "explanation": "Aplikasi ini dibuat untuk Android versi lama agar izinnya diberikan otomatis tanpa bertanya.",
+      "technical_note": "targetSdkVersion di bawah 23",
+      "modus": []
+    },
+    {
+      "code": "APK_BRAND_MISMATCH", "category": "apk", "weight": 0.55, "override": false,
+      "title": "Mengaku aplikasi resmi, tetapi bukan",
+      "explanation": "Aplikasi ini memakai nama merek resmi, tetapi bukan aplikasi asli dari merek tersebut.",
+      "technical_note": "Label memuat kata merek, nama paket tidak ada di daftar paket resmi",
+      "modus": ["MOD_APK_BANK_PALSU"]
+    },
+    {
+      "code": "APK_UNPARSEABLE", "category": "apk", "weight": 0.50, "override": false,
+      "title": "File tidak bisa dibaca",
+      "explanation": "File ini tidak bisa dibaca. File rusak atau sengaja disamarkan, jadi jangan diinstal.",
+      "technical_note": "PackageManager.getPackageArchiveInfo gagal mengurai berkas",
+      "modus": []
+    },
+    {
+      "code": "APK_VT_FLAGGED", "category": "apk", "weight": 0.50, "override": false,
+      "title": "Ditandai beberapa antivirus",
+      "explanation": "Beberapa antivirus menandai file ini.",
+      "technical_note": "VirusTotal: 1–2 mesin mendeteksi",
+      "modus": []
+    },
+    {
+      "code": "APK_VT_MALICIOUS", "category": "apk", "weight": 1.0, "override": true,
+      "title": "Dideteksi berbahaya oleh banyak antivirus",
+      "explanation": "Banyak antivirus mendeteksi file ini sebagai berbahaya.",
+      "technical_note": "VirusTotal: 3 mesin atau lebih mendeteksi",
+      "modus": []
+    }
+  ],
+  "combos": [
+    {
+      "code": "COMBO_OTP_STEALER", "weight": 0.85,
+      "title": "Pola pencuri kode OTP",
+      "explanation": "Aplikasi ini bisa membaca SMS sekaligus melihat layar atau notifikasi. Pola ini dipakai untuk mencuri kode OTP bank.",
+      "all_of": [["APK_SMS_RECEIVE", "APK_SMS_READ"], ["APK_ACCESSIBILITY", "APK_NOTIF_LISTENER"]],
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR"]
+    },
+    {
+      "code": "COMBO_LURE_APK", "weight": 0.80,
+      "title": "File umpan yang mencuri SMS",
+      "explanation": "Nama file meniru dokumen, padahal isinya aplikasi yang bisa membaca SMS Anda.",
+      "all_of": [["APK_DECEPTIVE_NAME"], ["APK_SMS_RECEIVE", "APK_SMS_READ", "APK_SMS_SEND"]],
+      "modus": ["MOD_APK_UNDANGAN", "MOD_APK_KURIR", "MOD_APK_TAGIHAN"]
+    },
+    {
+      "code": "COMBO_FAKE_BRAND_APP", "weight": 0.80,
+      "title": "Pola aplikasi bank palsu",
+      "explanation": "Aplikasi ini meniru merek resmi dan bisa mengendalikan atau menutupi layar Anda.",
+      "all_of": [["APK_BRAND_MISMATCH"], ["APK_ACCESSIBILITY", "APK_OVERLAY"]],
+      "modus": ["MOD_APK_BANK_PALSU"]
+    }
+  ],
+  "keyword_lists": {
+    "lure_keywords": ["undangan", "resi", "paket", "tilang", "surat", "tagihan", "foto", "dokumen", "bpjs", "pajak"]
+  },
+  "lure_modus": {
+    "undangan": "MOD_APK_UNDANGAN",
+    "foto": "MOD_APK_UNDANGAN",
+    "resi": "MOD_APK_KURIR",
+    "paket": "MOD_APK_KURIR",
+    "tilang": "MOD_APK_TAGIHAN",
+    "surat": "MOD_APK_TAGIHAN",
+    "tagihan": "MOD_APK_TAGIHAN",
+    "dokumen": "MOD_APK_TAGIHAN",
+    "bpjs": "MOD_APK_TAGIHAN",
+    "pajak": "MOD_APK_TAGIHAN"
+  },
+  "brands": [
+    { "name": "BCA", "category": "bank", "keywords": ["bca", "klikbca"], "official_domains": ["bca.co.id", "klikbca.com"], "official_packages": ["com.bca"] },
+    { "name": "BRI", "category": "bank", "keywords": ["bri", "brimo"], "official_domains": ["bri.co.id"], "official_packages": ["id.co.bri.brimo"] },
+    { "name": "Bank Mandiri", "category": "bank", "keywords": ["mandiri", "livin"], "official_domains": ["bankmandiri.co.id"], "official_packages": ["id.bmri.livin"] },
+    { "name": "BNI", "category": "bank", "keywords": ["bni", "wondr"], "official_domains": ["bni.co.id"], "official_packages": ["src.com.bni", "id.bni.wondr"] },
+    { "name": "DANA", "category": "ewallet", "keywords": ["dana"], "official_domains": ["dana.id"], "official_packages": ["id.dana"] },
+    { "name": "OVO", "category": "ewallet", "keywords": ["ovo"], "official_domains": ["ovo.id"], "official_packages": ["ovo.id"] },
+    { "name": "Gojek", "category": "ewallet", "keywords": ["gojek", "gopay"], "official_domains": ["gojek.com", "gopay.co.id"], "official_packages": ["com.gojek.app", "com.gojek.gopay"] },
+    { "name": "Shopee", "category": "marketplace", "keywords": ["shopee"], "official_domains": ["shopee.co.id"], "official_packages": ["com.shopee.id"] },
+    { "name": "Tokopedia", "category": "marketplace", "keywords": ["tokopedia"], "official_domains": ["tokopedia.com"], "official_packages": ["com.tokopedia.tkpd"] }
+  ],
+  "modus": [
+    { "code": "MOD_APK_UNDANGAN", "title": "APK berkedok undangan pernikahan", "summary": "File aplikasi dikirim lewat WhatsApp seolah undangan atau foto, lalu mencuri SMS dan kode OTP." },
+    { "code": "MOD_APK_KURIR", "title": "APK berkedok resi atau paket kurir", "summary": "File aplikasi dikirim seolah bukti resi pengiriman, lalu mencuri SMS dan kode OTP." },
+    { "code": "MOD_APK_TAGIHAN", "title": "APK berkedok surat tilang atau tagihan", "summary": "File aplikasi dikirim seolah surat tilang, tagihan, pajak, atau BPJS agar Anda panik dan membukanya." },
+    { "code": "MOD_APK_BANK_PALSU", "title": "Aplikasi bank atau instansi palsu", "summary": "Aplikasi meniru bank atau instansi resmi untuk mencuri data login dan mengambil alih akun." },
+    { "code": "MOD_PHISHING_BANK", "title": "Situs login bank atau e-wallet palsu", "summary": "Link menuju halaman yang meniru bank atau e-wallet untuk mencuri data login." },
+    { "code": "MOD_TARIF_BANK", "title": "Perubahan tarif transfer bank", "summary": "Pesan mengaku dari bank dan meminta Anda memilih tarif baru lewat link palsu." },
+    { "code": "MOD_HADIAH", "title": "Undian atau hadiah palsu", "summary": "Pesan menyatakan Anda menang hadiah yang tidak pernah Anda ikuti." },
+    { "code": "MOD_OTP", "title": "Permintaan kode OTP", "summary": "Seseorang meminta kode OTP Anda. Bank dan aplikasi resmi tidak pernah memintanya." },
+    { "code": "MOD_PINJOL_ILEGAL", "title": "Pinjaman online ilegal", "summary": "Tawaran pinjaman cepat cair dari pihak yang tidak terdaftar di OJK." },
+    { "code": "MOD_KERJA_TUGAS", "title": "Lowongan kerja atau tugas palsu", "summary": "Tawaran dibayar untuk like atau tugas harian, lalu diminta setor uang." },
+    { "code": "MOD_JUAL_BELI", "title": "Penipuan jual-beli online", "summary": "Penjual meminta transfer di luar platform lalu barang tidak pernah dikirim." }
+  ]
+}

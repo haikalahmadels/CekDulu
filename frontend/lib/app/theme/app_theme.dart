@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/entities/verdict.dart';
+
+/// Tokens from DESIGN.md §6 (light theme first).
+abstract final class AppTheme {
+  static const primary = Color(0xFF0B5D57);
+
+  static ThemeData light() {
+    final scheme = ColorScheme.fromSeed(seedColor: primary).copyWith(
+      primary: primary,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFCDEDE8),
+      onPrimaryContainer: const Color(0xFF00201D),
+      surface: Colors.white,
+      onSurface: const Color(0xFF1A1C1B),
+      onSurfaceVariant: const Color(0xFF454B49),
+      outline: const Color(0xFF8A928F),
+      outlineVariant: const Color(0xFFD3D9D6),
+    );
+    const text = TextTheme(
+      displaySmall: TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+      ),
+      titleLarge: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      ),
+      bodyLarge: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+      ),
+      bodyMedium: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+      ),
+      labelLarge: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.25,
+      ),
+      bodySmall: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.4,
+      ),
+    );
+    final shape12 = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(0xFFF7F8F7),
+      textTheme: text,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7F8F7)),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: shape12,
+          textStyle: text.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape: shape12,
+          textStyle: text.labelLarge,
+        ),
+      ),
+    );
+  }
+}
+
+/// Risk colours (DESIGN §6.1). Not Material `error`, so meaning stays fixed.
+class RiskPalette {
+  const RiskPalette(this.accent, this.container, this.onContainer, this.icon);
+
+  final Color accent;
+  final Color container;
+  final Color onContainer;
+  final IconData icon;
+
+  static const danger = RiskPalette(
+    Color(0xFFB3261E),
+    Color(0xFFFCE8E6),
+    Color(0xFF5C1410),
+    Icons.dangerous_rounded,
+  );
+  static const caution = RiskPalette(
+    Color(0xFF8F5300),
+    Color(0xFFFFF1DC),
+    Color(0xFF4A2B00),
+    Icons.warning_rounded,
+  );
+  static const safe = RiskPalette(
+    Color(0xFF1E6B34),
+    Color(0xFFE3F3E7),
+    Color(0xFF0E3A1B),
+    Icons.check_circle_rounded,
+  );
+  static const unknown = RiskPalette(
+    Color(0xFF5B6360),
+    Color(0xFFECEFEE),
+    Color(0xFF2B302E),
+    Icons.help_rounded,
+  );
+
+  static RiskPalette of(RiskLevel level) => switch (level) {
+    RiskLevel.danger => danger,
+    RiskLevel.caution => caution,
+    RiskLevel.safe => safe,
+  };
+}
