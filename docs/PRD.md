@@ -680,7 +680,7 @@ Setiap milestone menghasilkan versi yang **dapat didemokan**.
 
 | Milestone | Isi | Hasil yang bisa didemokan |
 |---|---|---|
-| **M0 — Fondasi** | Setup repo `mobile/` & `backend/`, Laravel + MySQL + Sanctum, Flutter + Riverpod + go_router + Dio, koneksi HP ↔ laptop | Aplikasi memanggil endpoint `/health` |
+| **M0 — Fondasi** | Setup repo `frontend/` & `backend/`, Laravel + MySQL + Sanctum, Flutter + Riverpod + go_router + Dio, koneksi HP ↔ laptop | Aplikasi memanggil endpoint `/health` |
 | **M1 — Inti APK** | Share intake, platform channel APK, RiskEngine lokal, layar hasil | Share APK → hasil Bahaya (offline) |
 | **M2 — Tautan & Teks** | LinkAnalyzer backend (SSRF-safe), Safe Browsing, RDAP, analisis teks, multi-entitas | Share pesan berisi tautan → hasil gabungan |
 | **M3 — Identifier & OCR** | Cek nomor/rekening, OCR, ekstraksi & koreksi entitas, cek pinjol | Share screenshot → entitas → hasil |
@@ -689,6 +689,28 @@ Setiap milestone menghasilkan versi yang **dapat didemokan**.
 | **M6 — Bukti & Riwayat** | PDF, riwayat lokal, pustaka modus, pengaturan | Hasil → PDF bukti |
 | **M7 — Pendamping** | Pairing, FCM, layar pendamping, polling cadangan | Notifikasi muncul di HP kedua |
 | **M8 — Pemolesan** | Korpus uji & kalibrasi bobot, aksesibilitas, pengujian, data seed demo, rekaman video | Seluruh skenario demo §10.3 lulus |
+
+### 11.1 Jadwal (tenggat 27 Desember 2026)
+
+| Milestone | Tanggal | Hari |
+|---|---|---|
+| M0 — Fondasi | 2–3 Des | 2 |
+| M1 — Inti APK | 4–7 Des | 4 |
+| M2 — Tautan & Teks | 8–10 Des | 3 |
+| M3 — Identifier & OCR | 11–13 Des | 3 |
+| M4 — Akun & Laporan | 14–16 Des | 3 |
+| M5 — Admin | 17–18 Des | 2 |
+| M6 — Bukti & Riwayat | 19–20 Des | 2 |
+| M7 — Pendamping | 21–22 Des | 2 |
+| M8 — Pemolesan | 23–26 Des | 4 |
+| Cadangan & pengumpulan | 27 Des | 1 |
+
+**Urutan penyederhanaan bila jadwal tertinggal** (scope tetap sesuai PRD yang disetujui; ini hanya rencana cadangan dan dikonsultasikan ke dosen bila dipakai):
+
+1. F-17 Pengaturan & F-15 Pustaka Modus (P2) dibuat versi minimal: konten statis bawaan aplikasi, tanpa manajemen dari admin.
+2. Statistik dashboard admin (F-16 AC 6) dibatasi ke tabel hitungan sederhana tanpa grafik.
+3. Sanggahan (F-13) hanya diproses dari dashboard admin, tanpa formulir di aplikasi.
+4. Mode Pendamping (F-14) memakai polling saja bila FCM bermasalah (skenario demo 6 tetap jalan saat aplikasi pendamping dibuka).
 
 ---
 

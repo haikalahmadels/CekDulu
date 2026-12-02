@@ -125,7 +125,7 @@ flowchart TB
 | Kebutuhan | Pilihan | Catatan |
 |---|---|---|
 | Framework | Flutter stable 3.x | Android only |
-| State management | `flutter_riverpod` + `riverpod_annotation`/`riverpod_generator` | Provider dengan code generation |
+| State management | `flutter_riverpod` | Provider ditulis manual (tanpa `riverpod_generator`) agar `build_runner` hanya untuk `freezed`, `json_serializable`, dan `drift` |
 | Routing | `go_router` | Mendukung navigasi dari share intent |
 | HTTP | `dio` | Interceptor auth, logging, retry |
 | Model & serialisasi | `freezed` + `json_serializable` | Immutable model & union type |
@@ -172,14 +172,14 @@ cekdulu/
 │   ├── ERD.md
 │   ├── API.md
 │   └── DESIGN.md
-├── mobile/                         # Aplikasi Flutter
+├── frontend/                       # Aplikasi Flutter
 └── backend/                        # Laravel API + Filament
 ```
 
-### 5.1 `mobile/`
+### 5.1 `frontend/`
 
 ```
-mobile/
+frontend/
 ├── android/app/src/main/
 │   ├── AndroidManifest.xml                 # intent-filter SEND / SEND_MULTIPLE / VIEW
 │   ├── res/xml/network_security_config.xml # cleartext hanya host dev (debug)
