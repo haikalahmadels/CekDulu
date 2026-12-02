@@ -12,6 +12,7 @@ import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../auth/presentation/login_gate.dart';
+import '../../guardian/application/guardian_notifier.dart';
 import '../../history/application/recheck.dart';
 import '../../history/data/history_repository.dart';
 import 'result_copy.dart';
@@ -77,6 +78,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               subject: multi
                   ? partsSummary(scan.entities)
                   : subjectOf(v.entity),
+            ),
+            // DESIGN §4.6: the person is always told when guardians are.
+            FutureBuilder(
+              future: ref.read(guardianNotifierProvider).told[scan.id],
+              builder: (context, told) => told.data == true
+                  ? const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: PrivacyNote(
+                        'Pendamping Anda sudah diberi tahu jenis dan tingkat risikonya, tanpa isi pesan atau nomor.',
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
             if (v.confidence != Confidence.high) ...[
               const SizedBox(height: 12),

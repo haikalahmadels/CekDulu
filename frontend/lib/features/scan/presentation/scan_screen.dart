@@ -14,6 +14,7 @@ import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/entity_extractor.dart';
 import '../../../domain/scan/scan_orchestrator.dart';
+import '../../guardian/application/guardian_notifier.dart';
 import '../../history/data/history_repository.dart';
 import '../../settings/application/settings_controller.dart';
 
@@ -141,18 +142,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       });
       ref.read(verdictStoreProvider)[verdict.id] = verdict;
       // PRD F-11: keep it on this phone; a storage problem must not hide the result.
+      final inputType = switch (widget.input) {
+        ApkInput() => 'apk',
+        ReviewedInput(:final text) when text.trim().isEmpty => 'manual',
+        ReviewedInput() => 'image',
+        _ => 'text',
+      };
+      // PRD F-14: in the background; the result never waits for it.
+      ref
+          .read(guardianNotifierProvider)
+          .afterScan(verdict, inputType: inputType);
       try {
         await ref
             .read(historyRepositoryProvider)
-            .save(
-              verdict,
-              inputType: switch (widget.input) {
-                ApkInput() => 'apk',
-                ReviewedInput(:final text) when text.trim().isEmpty => 'manual',
-                ReviewedInput() => 'image',
-                _ => 'text',
-              },
-            );
+            .save(verdict, inputType: inputType);
       } catch (e) {
         debugPrint('history save failed: $e');
       }

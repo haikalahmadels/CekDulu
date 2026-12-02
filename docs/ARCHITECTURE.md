@@ -425,7 +425,9 @@ Implementasi (Kotlin):
 
 Detail skema lokal dijelaskan di `ERD.md` bagian "Basis Data Lokal".
 
-Implementasi saat ini: `scan_history` dan `app_settings` di Drift. Paket aturan yang diunduh disimpan sebagai berkas `rules_pack.json` di direktori dukungan aplikasi (pengganti `rules_cache`), PDF langsung dibagikan/disimpan lewat lembar sistem (tanpa `pdf_exports`), dan `outbox` menyusul bersama peringatan pendamping (M7).
+Implementasi saat ini: `scan_history` dan `app_settings` di Drift. Paket aturan yang diunduh disimpan sebagai berkas `rules_pack.json` di direktori dukungan aplikasi (pengganti `rules_cache`), PDF langsung dibagikan/disimpan lewat lembar sistem (tanpa `pdf_exports`), dan antrean peringatan pendamping (`outbox`) disimpan sebagai JSON di `app_settings` (kunci `guardian_outbox`), dikirim ulang saat aplikasi dibuka; peringatan lebih dari 24 jam dibuang karena server menolaknya.
+
+Mode Pendamping (M7): server mengirim push FCM bila `FCM_CREDENTIALS` diisi; tanpa itu (dan selama aplikasi belum memakai Firebase) pendamping menerima kabar lewat *polling* `GET /guardian/overview` setiap 5 menit, saat tab Pendamping dibuka, dan setiap 5 detik selama kode undangan tampil. Pendaftaran token (`PUT /devices/fcm-token`) menunggu proyek Firebase; `device_id` aplikasi saat ini bukan UUID, jadi perlu diganti saat itu.
 
 ---
 

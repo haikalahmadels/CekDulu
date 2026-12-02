@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/entities/identifier.dart';
@@ -20,13 +23,14 @@ import '../features/result/presentation/emergency_screen.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
 import '../features/evidence_pdf/presentation/evidence_screen.dart';
+import '../features/guardian/data/guardian_api.dart';
+import '../features/guardian/presentation/guardian_screens.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/modus_library/presentation/modus_screens.dart';
 import '../features/settings/presentation/about_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 
 /// DESIGN §2.1: bottom tabs; checks and results open above them, full screen.
-// shortcut: 3 tabs; the Pendamping tab joins with Mode Pendamping (M7).
 final router = GoRouter(
   routes: [
     StatefulShellRoute.indexedStack(
@@ -42,6 +46,14 @@ final router = GoRouter(
             GoRoute(
               path: '/history',
               builder: (context, state) => const HistoryScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/guardian',
+              builder: (context, state) => const GuardianScreen(),
             ),
           ],
         ),
@@ -68,6 +80,18 @@ final router = GoRouter(
       path: '/evidence/:id',
       builder: (context, state) =>
           EvidenceScreen(scanId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/guardian/invite',
+      builder: (context, state) => const GuardianInviteScreen(),
+    ),
+    GoRoute(
+      path: '/guardian/join',
+      builder: (context, state) => const GuardianJoinScreen(),
+    ),
+    GoRoute(
+      path: '/guardian/alerts',
+      builder: (context, state) => const GuardianAlertsScreen(),
     ),
     GoRoute(
       path: '/settings',
@@ -149,32 +173,68 @@ final router = GoRouter(
   ],
 );
 
-class _TabsScaffold extends StatelessWidget {
+class _TabsScaffold extends ConsumerStatefulWidget {
   const _TabsScaffold({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
+  ConsumerState<_TabsScaffold> createState() => _TabsScaffoldState();
+}
+
+class _TabsScaffoldState extends ConsumerState<_TabsScaffold> {
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    // Polling fallback for guardian news while push is unavailable (API.md §15).
+    _poll = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => ref.invalidate(guardianOverviewProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shell = widget.shell;
+    final o = ref.watch(guardianOverviewProvider).value;
+    final news = (o?.unreadAlerts ?? 0) + (o?.pendingApprovals.length ?? 0);
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         // Labels always visible, not icons alone (DESIGN §2.1).
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (i) =>
-            shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: const [
-          NavigationDestination(
+        onDestinationSelected: (i) {
+          if (i == 2) ref.invalidate(guardianOverviewProvider);
+          shell.goBranch(i, initialLocation: i == shell.currentIndex);
+        },
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.shield_outlined),
             selectedIcon: Icon(Icons.shield_rounded),
             label: 'Periksa',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.history_rounded),
             label: 'Riwayat',
           ),
           NavigationDestination(
+            icon: Badge(
+              isLabelVisible: news > 0,
+              label: Text('$news'),
+              child: const Icon(Icons.family_restroom_rounded),
+            ),
+            label: 'Pendamping',
+          ),
+          const NavigationDestination(
             icon: Icon(Icons.menu_rounded),
             label: 'Lainnya',
           ),

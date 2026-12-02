@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/platform/platform_channels.dart';
 import '../core/rules/rules_providers.dart';
 import '../domain/entities/scan_input.dart';
+import '../features/guardian/application/guardian_notifier.dart';
 import '../features/history/data/history_repository.dart';
 import '../features/settings/application/settings_controller.dart';
 import 'router.dart';
@@ -28,6 +29,7 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
       rulesSyncProvider,
     ); // PRD §7.6: fetch newer rules in the background
     ref.read(historyRepositoryProvider).purgeOld(); // PRD F-11 AC4: retention
+    ref.read(guardianNotifierProvider).flushOutbox(); // alerts made offline
     // PRD F-01: a share opens the check right away, cold or warm start.
     IntakeChannel.initial().then((input) {
       if (input != null) _open(input);
