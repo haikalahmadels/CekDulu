@@ -1,0 +1,618 @@
+{
+ "_note": "Fictional samples, no real malware or real numbers. Link 'server' lists the signals the backend (DomainInspector, RDAP, Safe Browsing) would return; they are simulated here. Screenshots are measured on a device (OCR).",
+ "apk": {
+  "risky": [
+   {
+    "name": "Undangan_Pernikahan.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Undangan_Pernikahan.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.xqzv.kdm",
+     "label": "Undangan",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 30,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.READ_SMS",
+      "android.permission.SEND_SMS",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.xqzv.kdm.Svc0",
+       "permission": "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+      }
+     ],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Resi_JNT_8812.pdf.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Resi_JNT_8812.pdf.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.jnt.resi.viewer",
+     "label": "Resi J&T",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 28,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.SEND_SMS",
+      "android.permission.INTERNET"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "BCA Mobile Update.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "BCA Mobile Update.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.bca.mobile.update",
+     "label": "BCA mobile",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.READ_SMS",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.bca.mobile.update.Svc0",
+       "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      }
+     ],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Tagihan_PLN_Desember.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Tagihan_PLN_Desember.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.pln.tagihan",
+     "label": "Tagihan PLN",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.READ_SMS",
+      "android.permission.READ_CONTACTS",
+      "android.permission.INTERNET"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Surat_Tilang_ETLE.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Surat_Tilang_ETLE.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.tilang.etle",
+     "label": "E-Tilang",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.tilang.etle.Svc0",
+       "permission": "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+      }
+     ],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Foto_Kiriman.jpg.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Foto_Kiriman.jpg.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.foto.view",
+     "label": "Galeri",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.READ_SMS",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.foto.view.Svc0",
+       "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      }
+     ],
+     "receivers": []
+    }
+   },
+   {
+    "name": "BRImo Terbaru.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "BRImo Terbaru.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.brimo.update.app",
+     "label": "BRImo",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.REQUEST_INSTALL_PACKAGES",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.brimo.update.app.Svc0",
+       "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      }
+     ],
+     "receivers": [
+      {
+       "name": "com.brimo.update.app.Rcv0",
+       "permission": "android.permission.BIND_DEVICE_ADMIN"
+      }
+     ]
+    }
+   },
+   {
+    "name": "DanaCair.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "DanaCair.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.dncr.pnjm",
+     "label": "Dana Cair",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 22,
+     "permissions": [
+      "android.permission.READ_CONTACTS",
+      "android.permission.READ_PHONE_STATE",
+      "android.permission.READ_CALL_LOG",
+      "android.permission.READ_SMS",
+      "android.permission.CAMERA",
+      "android.permission.INTERNET"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   }
+  ],
+  "normal": [
+   {
+    "name": "Kalkulator.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Kalkulator.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.simple.calculator",
+     "label": "Kalkulator",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Catatan.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Catatan.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "id.catatan.app",
+     "label": "Catatan",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Senter.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Senter.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.flashlight.free",
+     "label": "Senter",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.CAMERA"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Resep Masakan.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Resep Masakan.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "id.resep.masakan",
+     "label": "Resep Masakan",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.INTERNET"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Puzzle.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Puzzle.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.puzzle.game",
+     "label": "Puzzle Seru",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.VIBRATE",
+      "android.permission.RECEIVE_BOOT_COMPLETED"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Telegram.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Telegram.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "org.telegram.messenger",
+     "label": "Telegram",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.READ_CONTACTS",
+      "android.permission.READ_PHONE_STATE",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.INTERNET"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Pesan Sederhana.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Pesan Sederhana.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.simplemobiletools.smsmessenger",
+     "label": "SMS Messenger",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.RECEIVE_SMS",
+      "android.permission.READ_SMS",
+      "android.permission.SEND_SMS",
+      "android.permission.READ_CONTACTS"
+     ],
+     "services": [],
+     "receivers": []
+    }
+   },
+   {
+    "name": "Bitwarden.apk",
+    "report": {
+     "parseable": true,
+     "originalName": "Bitwarden.apk",
+     "sizeBytes": 3200000,
+     "sha256": "",
+     "packageName": "com.x8bit.bitwarden",
+     "label": "Bitwarden",
+     "versionName": "1.0",
+     "minSdk": 24,
+     "targetSdk": 33,
+     "permissions": [
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.INTERNET"
+     ],
+     "services": [
+      {
+       "name": "com.x8bit.bitwarden.Svc0",
+       "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      }
+     ],
+     "receivers": []
+    }
+   }
+  ]
+ },
+ "link": {
+  "risky": [
+   {
+    "url": "https://bca-tarif-baru.xyz/login",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "confidence": 0.9
+     },
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "http://103.27.11.9/bri/login",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_NO_HTTPS",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "bit.ly/klaim-hadiah-shopee",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "confidence": 0.8
+     },
+     {
+      "code": "LINK_RISKY_TLD",
+      "confidence": 1
+     },
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://mandiri-livin.web.app/verify",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_FREE_HOSTING_BRAND",
+      "confidence": 1
+     },
+     {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "confidence": 0.8
+     }
+    ]
+   },
+   {
+    "url": "https://xn--bc-7ka.com",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://download-undangan.site/Undangan.apk",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_APK_DOWNLOAD",
+      "confidence": 1
+     },
+     {
+      "code": "LINK_DOMAIN_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://www.bri-co-id.com/",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_TYPOSQUAT",
+      "confidence": 0.7
+     },
+     {
+      "code": "LINK_DOMAIN_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://testsafebrowsing.appspot.com/s/phishing.html",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_SAFEBROWSING",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://jnt-resi-cek.online/track",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "confidence": 0.8
+     },
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://dana-kaget-gratis.click/claim",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "confidence": 0.8
+     },
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   }
+  ],
+  "normal": [
+   {
+    "url": "https://www.bca.co.id",
+    "status": "ok",
+    "server": [
+     {
+      "code": "INFO_OFFICIAL_DOMAIN",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://www.tokopedia.com/promo",
+    "status": "ok",
+    "server": [
+     {
+      "code": "INFO_OFFICIAL_DOMAIN",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://www.ojk.go.id/id/kanal/iknb",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://bit.ly/rapat-rt05",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://www.kompas.com/read/2026/12/01/berita",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://shopee.co.id/flash_sale",
+    "status": "ok",
+    "server": [
+     {
+      "code": "INFO_OFFICIAL_DOMAIN",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "http://warung-bu-sri.my.id",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_NO_HTTPS",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://drive.google.com/file/d/1AbC/view",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://forms.gle/Xy12Ab",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "status": "ok",
+    "server": []
+   }
+  ]
+ },
+ "text": {
+  "risky": [
+   "Kepada nasabah BCA, mulai 1 Januari tarif transfer baru Rp150.000/bulan. Bila tidak setuju, isi formulir di bca-tarif.xyz paling lambat 1x24 jam.",
+   "Halo kak, tadi ada kode OTP masuk ke HP kakak karena saya salah input nomor. Tolong kirimkan kodenya ya, penting banget.",
+   "Kami dari Bank BRI, akun Anda akan diblokir. Sebutkan kode verifikasi yang kami kirim ke nomor Anda sekarang.",
+   "Selamat! Nomor Anda terpilih mendapat hadiah 1 unit motor dari Shopee. Biaya administrasi Rp250.000 transfer ke rekening berikut lalu konfirmasi ke admin resmi.",
+   "Halo, kami membuka kerja paruh waktu: like dan follow akun Instagram, dibayar per tugas Rp50.000. Tugas harian bisa dikerjakan dari rumah.",
+   "Assalamualaikum, mohon maaf mengganggu. Silakan buka undangan pernikahan kami di file berikut ya.",
+   "Paket Anda tertahan di gudang. Cek resi pengiriman di file terlampir, paket akan dikembalikan bila tidak dikonfirmasi hari ini juga.",
+   "Pelanggan PLN yth, tagihan Anda belum dibayar dan listrik akan diputus. Lihat tagihan di dokumen berikut, segera bayar.",
+   "Barang ready kak, DP dulu 50% ke rekening a.n. Toko Murah, sisanya setelah barang sampai. Promo cuma hari ini.",
+   "Pinjaman cair 5 menit tanpa BI checking! Download aplikasi DanaKilat sekarang, limit pinjaman sampai 20 juta.",
+   "Ma, ini nomor baru aku. HP lama rusak. Tolong kirimkan uang 2 juta dulu ya, darurat, nanti aku ganti.",
+   "Akun WhatsApp Anda akan dinonaktifkan. Untuk verifikasi, kirimkan kode OTP yang masuk ke SMS Anda ke admin resmi kami.",
+   "Anda terkena tilang elektronik. Cek surat tilang di file berikut sebelum 1x24 jam atau denda bertambah.",
+   "Selamat anda memenangkan undian Bank Mandiri senilai Rp100 juta. Segera konfirmasi ke CS resmi kami untuk pencairan.",
+   "Kami dari BPJS, data kepesertaan Anda harus diperbarui segera. Unduh dokumen BPJS di link berikut: bpjs-update.site/BPJS.apk"
+  ],
+  "normal": [
+   "Nanti sore jadi ketemu di kafe? Aku bawa kue.",
+   "Pak, rapat dipindah ke jam 2 ya. Ruang 301.",
+   "Mas, uang kos bulan ini sudah aku transfer ke rekening Bu Siti ya, tolong dicek.",
+   "BCA: JANGAN BERIKAN kode OTP kepada siapa pun termasuk pihak BCA. Kode OTP Anda 482910.",
+   "Paket kamu sudah sampai di depan rumah ya, aku taruh di kursi teras.",
+   "Selamat ulang tahun, semoga sehat selalu dan makin sukses!",
+   "Dek, tolong belikan gula 1 kg sama telur di warung, nanti uangnya ibu ganti.",
+   "Info: kerja bakti RT 05 hari Minggu jam 7 pagi, mohon bawa sapu.",
+   "Kak, aku sudah transfer DP buat sewa tenda, buktinya aku kirim nanti.",
+   "Tagihan listrik bulan ini naik ya, mungkin karena AC sering nyala.",
+   "Undangan rapat orang tua murid hari Sabtu di sekolah, mohon hadir tepat waktu.",
+   "Besok aku ke bank BRI buat urus kartu ATM yang hilang.",
+   "Promo Indomaret: beli 2 gratis 1 untuk minyak goreng sampai akhir bulan.",
+   "Jangan lupa minum obat setelah makan ya, Pak.",
+   "Resi pengiriman JNE kamu: JN1234567890, bisa dicek di aplikasi JNE."
+  ]
+ }
+}

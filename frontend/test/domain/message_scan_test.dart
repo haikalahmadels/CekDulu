@@ -82,7 +82,11 @@ void main() {
         'LINK_RISKY_TLD',
         'LINK_CREDENTIAL_PATH',
       });
-      expect(codes('http://203.0.113.5/login'), {'LINK_IP_HOST'});
+      expect(codes('http://203.0.113.5/login'), {
+        'LINK_IP_HOST',
+        'LINK_CREDENTIAL_PATH',
+      });
+      expect(codes('https://a.site/Undangan.apk'), {'LINK_APK_DOWNLOAD'});
       expect(codes('https://xn--bc-7ka.com'), {'LINK_HOMOGRAPH'});
       expect(codes('https://www.tokopedia.com'), isEmpty);
     });

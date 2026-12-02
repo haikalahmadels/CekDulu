@@ -26,10 +26,12 @@ class LinkLocalAnalyzer {
     final path = uri.path.toLowerCase();
     final out = <Signal>[];
 
+    // No early return: an IP host can still carry a login path (COMBO_IP_LOGIN).
     if (_ipv4.hasMatch(host) || host.contains(':')) {
-      return [
-        Signal('LINK_IP_HOST', evidence: {'host': host}),
-      ];
+      out.add(Signal('LINK_IP_HOST', evidence: {'host': host}));
+    }
+    if (path.endsWith('.apk')) {
+      out.add(Signal('LINK_APK_DOWNLOAD', evidence: {'path': path}));
     }
     if (pack
         .list('url_shorteners')

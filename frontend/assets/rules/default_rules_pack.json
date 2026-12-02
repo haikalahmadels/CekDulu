@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.03-bundled-5",
+  "version": "2026.12.06-bundled-6",
   "checksum": null,
   "thresholds": {
     "caution": 30,
@@ -10,7 +10,7 @@
     {
       "code": "APK_SMS_RECEIVE",
       "category": "apk",
-      "weight": 0.45,
+      "weight": 0.3,
       "override": false,
       "title": "Bisa membaca SMS masuk",
       "explanation": "Aplikasi ini bisa menangkap SMS masuk, termasuk kode OTP bank Anda.",
@@ -24,7 +24,7 @@
     {
       "code": "APK_SMS_READ",
       "category": "apk",
-      "weight": 0.45,
+      "weight": 0.3,
       "override": false,
       "title": "Bisa membaca semua SMS",
       "explanation": "Aplikasi ini bisa membaca semua SMS Anda, termasuk kode OTP.",
@@ -38,7 +38,7 @@
     {
       "code": "APK_SMS_SEND",
       "category": "apk",
-      "weight": 0.35,
+      "weight": 0.2,
       "override": false,
       "title": "Bisa mengirim SMS diam-diam",
       "explanation": "Aplikasi ini bisa mengirim SMS tanpa sepengetahuan Anda.",
@@ -52,7 +52,7 @@
     {
       "code": "APK_ACCESSIBILITY",
       "category": "apk",
-      "weight": 0.6,
+      "weight": 0.5,
       "override": false,
       "title": "Bisa mengendalikan layar",
       "explanation": "Aplikasi ini bisa melihat dan mengendalikan layar HP Anda.",
@@ -455,7 +455,7 @@
     {
       "code": "TXT_FILE_LURE",
       "category": "text",
-      "weight": 0.25,
+      "weight": 0.35,
       "override": false,
       "title": "Membujuk membuka file",
       "explanation": "Pesan ini membujuk Anda membuka undangan, resi, atau foto.",
@@ -498,6 +498,16 @@
       "modus": [
         "MOD_JUAL_BELI"
       ]
+    },
+    {
+      "code": "TXT_NEW_NUMBER",
+      "category": "text",
+      "weight": 0.35,
+      "override": false,
+      "title": "Mengaku keluarga dengan nomor baru",
+      "explanation": "Pengirim mengaku keluarga atau teman yang baru ganti nomor. Pastikan dengan menelepon nomor lamanya.",
+      "technical_note": "Pola 'ini nomor baru aku'",
+      "modus": []
     },
     {
       "code": "ID_VERIFIED_REPORTED",
@@ -719,11 +729,104 @@
         ],
         [
           "ID_REPORTED_1",
-          "ID_REPORTED_2"
+          "ID_REPORTED_2",
+          "ID_VERIFIED_REPORTED"
         ]
       ],
       "modus": [
         "MOD_JUAL_BELI"
+      ]
+    },
+    {
+      "code": "COMBO_FEE_CHANGE",
+      "weight": 0.8,
+      "title": "Pola penipuan tarif bank",
+      "explanation": "Pesan mengabarkan perubahan tarif bank sambil mendesak Anda. Bank tidak meminta persetujuan tarif lewat chat atau link.",
+      "all_of": [
+        [
+          "TXT_BANK_FEE_CHANGE"
+        ],
+        [
+          "TXT_URGENCY",
+          "TXT_IMPERSONATION",
+          "LINK_RISKY_TLD",
+          "LINK_SHORTENER",
+          "LINK_BRAND_IMPERSONATION"
+        ]
+      ],
+      "modus": [
+        "MOD_TARIF_BANK"
+      ]
+    },
+    {
+      "code": "COMBO_PRIZE_FEE",
+      "weight": 0.8,
+      "title": "Hadiah yang meminta biaya",
+      "explanation": "Pesan mengabarkan hadiah lalu meminta transfer atau mendesak Anda menghubungi 'admin'. Hadiah asli tidak meminta biaya.",
+      "all_of": [
+        [
+          "TXT_PRIZE"
+        ],
+        [
+          "TXT_TRANSFER_REQUEST",
+          "TXT_URGENCY",
+          "TXT_IMPERSONATION"
+        ]
+      ],
+      "modus": [
+        "MOD_HADIAH"
+      ]
+    },
+    {
+      "code": "COMBO_NEW_NUMBER_MONEY",
+      "weight": 0.75,
+      "title": "Mengaku keluarga lalu minta uang",
+      "explanation": "Pengirim mengaku keluarga dengan nomor baru lalu meminta uang. Telepon nomor lamanya sebelum mengirim apa pun.",
+      "all_of": [
+        [
+          "TXT_NEW_NUMBER"
+        ],
+        [
+          "TXT_TRANSFER_REQUEST"
+        ]
+      ],
+      "modus": []
+    },
+    {
+      "code": "COMBO_IP_LOGIN",
+      "weight": 0.8,
+      "title": "Halaman masuk di alamat IP",
+      "explanation": "Link ini membuka halaman masuk (login) di alamat angka, bukan situs resmi. Pola ini khas phishing.",
+      "all_of": [
+        [
+          "LINK_IP_HOST"
+        ],
+        [
+          "LINK_CREDENTIAL_PATH"
+        ]
+      ],
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "COMBO_APK_FROM_NEW_SITE",
+      "weight": 0.8,
+      "title": "Aplikasi dari situs baru",
+      "explanation": "Link ini mengunduh aplikasi dari situs yang baru dibuat atau berdomain murah. Pasang aplikasi hanya dari Play Store.",
+      "all_of": [
+        [
+          "LINK_APK_DOWNLOAD"
+        ],
+        [
+          "LINK_DOMAIN_VERY_NEW",
+          "LINK_DOMAIN_NEW",
+          "LINK_RISKY_TLD"
+        ]
+      ],
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
       ]
     }
   ],
@@ -1066,7 +1169,9 @@
       "signal": "TXT_OTP_REQUEST",
       "patterns": [
         "(kirim|sebut|bagi|kasih|beri|info|fotokan|screenshot)(kan|in)?\\s+(\\w+\\s+){0,3}(kode\\s+)?(otp|verifikasi|aktivasi)\\b",
-        "\\b(otp|kode verifikasi)\\s+yang\\s+(masuk|kami kirim|diterima)"
+        "\\b(otp|kode verifikasi)\\s+yang\\s+(masuk|kami kirim|diterima)",
+        "(kode\\s+)?(otp|verifikasi)\\s+(yang\\s+)?masuk\\s+ke\\s+(hp|nomor|sms)",
+        "(kirim|kasih|beri|sebut|fotokan)(kan|in)?\\s+kode(nya)?\\b(?!\\s+pos)"
       ]
     },
     {
@@ -1108,7 +1213,9 @@
         "1\\s*x\\s*24\\s*jam",
         "akan\\s+(di)?(blokir|nonaktifkan|tutup|hangus)",
         "batas\\s+waktu",
-        "hari\\s+ini\\s+juga"
+        "hari\\s+ini\\s+juga",
+        "(cuma|hanya)\\s+hari\\s+ini",
+        "paling\\s+lambat"
       ]
     },
     {
@@ -1125,6 +1232,13 @@
         "\\b(dp|uang\\s+muka)\\s+dulu",
         "kirim(kan)?\\s+(uang|dana)",
         "ke\\s+rekening\\s+(berikut|ini|a\\.?\\s?n\\.?)"
+      ]
+    },
+    {
+      "signal": "TXT_NEW_NUMBER",
+      "patterns": [
+        "\\bini\\s+(nomor|no\\.?|nomer)\\s+(baru|wa\\s+baru)\\s+(aku|saya|ku|mama|papa|ibu|bapak)",
+        "\\b(hp|nomor)\\s+(lama|yang\\s+lama)\\s+(aku|saya)?\\s*(rusak|hilang|mati)"
       ]
     }
   ],

@@ -31,12 +31,12 @@ void main() {
       expect(v.level, RiskLevel.safe);
     });
 
-    test('noisy-OR of two signals: 1-(1-.45)(1-.15) = 53 → caution', () {
+    test('noisy-OR of two signals: 1-(1-.3)(1-.15) = 41 → caution', () {
       final v = engine.evaluate(apk, const [
         Signal('APK_SMS_RECEIVE'),
         Signal('APK_CONTACTS'),
       ]);
-      expect(v.score, 53);
+      expect(v.score, 41);
       expect(v.level, RiskLevel.caution);
     });
 
