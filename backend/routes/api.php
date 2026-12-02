@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DisputeController;
+use App\Http\Controllers\Api\V1\GuardianController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RulesController;
@@ -38,5 +40,22 @@ Route::prefix('v1')->group(function () {
         Route::post('/disputes', [DisputeController::class, 'store'])->middleware('throttle:disputes');
         Route::get('/disputes/mine', [DisputeController::class, 'mine']);
         Route::get('/disputes/{uuid}', [DisputeController::class, 'show']);
+
+        Route::put('/devices/fcm-token', [DeviceController::class, 'token']);
+        Route::delete('/devices/{deviceId}', [DeviceController::class, 'destroy']);
+
+        Route::prefix('guardian')->group(function () {
+            Route::get('/overview', [GuardianController::class, 'overview']);
+            Route::patch('/settings', [GuardianController::class, 'settings']);
+            Route::post('/invites', [GuardianController::class, 'createInvite'])->middleware('throttle:guardian-invite');
+            Route::post('/invites/redeem', [GuardianController::class, 'redeem'])->middleware('throttle:guardian-redeem');
+            Route::delete('/invites/{id}', [GuardianController::class, 'cancelInvite'])->whereNumber('id');
+            Route::post('/links/{id}/approve', [GuardianController::class, 'approve'])->whereNumber('id');
+            Route::post('/links/{id}/decline', [GuardianController::class, 'decline'])->whereNumber('id');
+            Route::delete('/links/{id}', [GuardianController::class, 'revoke'])->whereNumber('id');
+            Route::post('/alerts', [GuardianController::class, 'storeAlert'])->middleware('throttle:guardian-alert');
+            Route::get('/alerts', [GuardianController::class, 'alerts']);
+            Route::post('/alerts/{id}/read', [GuardianController::class, 'readAlert'])->whereNumber('id');
+        });
     });
 });

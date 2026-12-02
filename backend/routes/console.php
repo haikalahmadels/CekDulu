@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\GuardianAlert;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 // ARCHITECTURE §13.1: separate key for identifier blind indexes (never rotate with APP_KEY).
 Artisan::command('cekdulu:generate-hmac-key {--show : Print the key instead of writing .env}', function () {
@@ -23,3 +25,6 @@ Artisan::command('cekdulu:generate-hmac-key {--show : Print the key instead of w
     file_put_contents($env, $content);
     $this->info('IDENTIFIER_HMAC_KEY written to .env');
 })->purpose('Create the HMAC key for identifier blind indexes');
+
+// ERD §4.6: guardian alerts older than 30 days.
+Schedule::command('model:prune', ['--model' => [GuardianAlert::class]])->daily();

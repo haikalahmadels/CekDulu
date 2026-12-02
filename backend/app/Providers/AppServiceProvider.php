@@ -53,6 +53,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('signals', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('rules', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
+        // A 6-digit code space is small: redeeming is throttled hard per account (ERD §4.6).
+        RateLimiter::for('guardian-redeem', fn (Request $request) => Limit::perHour(10)->by((string) $request->user()?->id));
+        RateLimiter::for('guardian-invite', fn (Request $request) => Limit::perHour(10)->by((string) $request->user()?->id));
+        RateLimiter::for('guardian-alert', fn (Request $request) => Limit::perMinute(30)->by((string) $request->user()?->id));
         RateLimiter::for('disputes', fn (Request $request) => Limit::perDay(3)->by((string) $request->user()?->id));
 
         // The app has no web reset page: the e-mail carries the code to type in the app.
