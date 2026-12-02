@@ -24,6 +24,9 @@ class LenderMatcher {
     return lower.replaceAll(RegExp('[^a-z]'), '');
   }
 
+  /// Short names are too easy to hit by chance ("Singa", "Pijar"): exact only.
+  static bool fuzzyAllowed(String normalizedName) => normalizedName.length >= 6;
+
   static double similarity(String a, String b) {
     if (a.isEmpty || b.isEmpty) return 0;
     return 1 - _levenshtein(a, b) / (a.length > b.length ? a.length : b.length);
@@ -35,7 +38,10 @@ class LenderMatcher {
     Lender? best;
     var bestScore = 0.0;
     for (final l in pack.lenders) {
-      final score = similarity(n, normalize(l.name));
+      final target = normalize(l.name);
+      final score = target == n
+          ? 1.0
+          : (fuzzyAllowed(target) ? similarity(n, target) : 0.0);
       if (score > bestScore) (best, bestScore) = (l, score);
     }
     final evidence = <String, Object?>{

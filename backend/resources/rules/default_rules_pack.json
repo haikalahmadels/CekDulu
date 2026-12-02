@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.03-bundled-3",
+  "version": "2026.12.03-bundled-4",
   "checksum": null,
   "thresholds": {
     "caution": 30,
@@ -1150,7 +1150,7 @@
       "type": "bank",
       "account_length": {
         "min": 10,
-        "max": 10
+        "max": 16
       },
       "ocr_keywords": [
         "bsi",
@@ -1163,8 +1163,8 @@
       "short_name": "CIMB Niaga",
       "type": "bank",
       "account_length": {
-        "min": 12,
-        "max": 14
+        "min": 13,
+        "max": 13
       },
       "ocr_keywords": [
         "cimb",
@@ -1192,7 +1192,7 @@
       "type": "bank",
       "account_length": {
         "min": 10,
-        "max": 12
+        "max": 10
       },
       "ocr_keywords": [
         "danamon"
@@ -1204,7 +1204,7 @@
       "short_name": "BTN",
       "type": "bank",
       "account_length": {
-        "min": 16,
+        "min": 10,
         "max": 16
       },
       "ocr_keywords": [
@@ -1233,7 +1233,7 @@
       "type": "bank",
       "account_length": {
         "min": 12,
-        "max": 12
+        "max": 16
       },
       "ocr_keywords": [
         "seabank"
@@ -1308,49 +1308,668 @@
     }
   ],
   "lenders": {
-    "source_date": null,
-    "sample": true,
-    "note": "Data contoh untuk pengembangan. Ganti dengan daftar resmi OJK lewat impor CSV (M5).",
+    "source_date": "2026-08-14",
+    "sample": false,
+    "source": "OJK, Direktori LPBBTI Agustus 2026 (Perusahaan Fintech Lending Berizin per 14 Agustus 2026)",
+    "source_url": "https://www.ojk.go.id/id/kanal/iknb/data-dan-statistik/direktori/fintech/Pages/Direktori-LPBBTI-Agustus-2026.aspx",
     "items": [
       {
-        "name": "AdaKami",
-        "company_name": "PT Pembiayaan Digital Indonesia",
-        "status": "berizin"
-      },
-      {
-        "name": "Kredit Pintar",
-        "company_name": "PT Kredit Pintar Indonesia",
-        "status": "berizin"
-      },
-      {
-        "name": "EasyCash",
-        "company_name": "PT Indonesia Fintopia Technology",
-        "status": "berizin"
-      },
-      {
-        "name": "Rupiah Cepat",
-        "company_name": "PT Kredit Utama Fintech Indonesia",
-        "status": "berizin"
-      },
-      {
-        "name": "KoinWorks",
-        "company_name": "PT Lunaria Annua Teknologi",
-        "status": "berizin"
-      },
-      {
-        "name": "Modalku",
-        "company_name": "PT Mitrausaha Indonesia Grup",
-        "status": "berizin"
+        "name": "Danamas",
+        "company_name": "PT Pasar Dana Pinjaman",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://p2p.danamas.co.id/"
       },
       {
         "name": "Amartha",
         "company_name": "PT Amartha Mikro Fintek",
-        "status": "berizin"
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://amartha.com/"
       },
       {
-        "name": "Danamas",
-        "company_name": "PT Pasar Dana Pinjaman",
-        "status": "berizin"
+        "name": "Dompet Kilat",
+        "company_name": "PT Indo Fin Tek",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://dompetkilat.co.id/"
+      },
+      {
+        "name": "Boost",
+        "company_name": "PT Creative Mobile Adventure",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.myboost.co.id"
+      },
+      {
+        "name": "Tokomodal",
+        "company_name": "PT Toko Modal Mitra Usaha",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.tokomodal.co.id/"
+      },
+      {
+        "name": "Modalku",
+        "company_name": "PT Mitrausaha Indonesia Grup",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://modalku.co.id/"
+      },
+      {
+        "name": "KTA Kilat",
+        "company_name": "PT Pendanaan Teknologi Nusa",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.pendanaan.com/"
+      },
+      {
+        "name": "Kredit Pintar",
+        "company_name": "PT Kredit Pintar Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.kreditpintar.com/"
+      },
+      {
+        "name": "Finmas",
+        "company_name": "PT Oriente Mas Sejahtera",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.finmas.co.id"
+      },
+      {
+        "name": "KlikA2C",
+        "company_name": "PT Aman Cermat Cepat",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://klika2c.co.id"
+      },
+      {
+        "name": "Akseleran",
+        "company_name": "PT Akseleran Keuangan Inklusif Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.akseleran.co.id/"
+      },
+      {
+        "name": "Ammana",
+        "company_name": "PT Ammana Fintek Syariah",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "https://ammana.id/"
+      },
+      {
+        "name": "PinjamanGo",
+        "company_name": "PT Dana Pinjaman Inklusif",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://pinjamango.co.id"
+      },
+      {
+        "name": "KoinP2P",
+        "company_name": "PT Lunaria Annua Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://koinp2p.com/"
+      },
+      {
+        "name": "Pohondana",
+        "company_name": "PT Pohon Dana Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://pohondana.id/"
+      },
+      {
+        "name": "Mekar",
+        "company_name": "PT Mekar InvestamaTeknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://mekar.id"
+      },
+      {
+        "name": "AdaKami",
+        "company_name": "PT Pembiayaan Digital Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.adakami.id/"
+      },
+      {
+        "name": "Esta Kapital",
+        "company_name": "PT Esta Kapital Fintek",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.estakapital.co.id"
+      },
+      {
+        "name": "KreditPro",
+        "company_name": "PT Tri Digi Fin",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.kreditpro.id"
+      },
+      {
+        "name": "FINTAG",
+        "company_name": "PT Fintegra Homido Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://fintag.id"
+      },
+      {
+        "name": "RupiahCepat",
+        "company_name": "PT Kredit Utama Fintech Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.rupiahcepat.co.id/"
+      },
+      {
+        "name": "Crowdo",
+        "company_name": "PT Mediator Komunitas Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://crowdo.co.id/"
+      },
+      {
+        "name": "Indodana",
+        "company_name": "PT Artha Dana Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.indodanafintech.id"
+      },
+      {
+        "name": "JULO",
+        "company_name": "PT JULO Teknologi Finansial",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.julo.co.id/"
+      },
+      {
+        "name": "Pinjamin",
+        "company_name": "PT Progo Puncak Group",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://pinjamwinwin.com/"
+      },
+      {
+        "name": "DanaKredi",
+        "company_name": "PT Pindar Berbagi Bersama",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.danakredi.com/"
+      },
+      {
+        "name": "OVO Finansial",
+        "company_name": "PT Indonusa Bara Sejahtera",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://ovofinansial.com"
+      },
+      {
+        "name": "PinjamModal",
+        "company_name": "PT Finansial Integrasi Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://pinjammodal.id/"
+      },
+      {
+        "name": "Alami",
+        "company_name": "PT Alami Fintek Sharia",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "https://alamisharia.co.id/"
+      },
+      {
+        "name": "AwanTunai",
+        "company_name": "PT Simplefi Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://awantunai.co.id/"
+      },
+      {
+        "name": "BantuFazz",
+        "company_name": "PT Dana Kini Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.bantufazz.id"
+      },
+      {
+        "name": "Singa",
+        "company_name": "PT Abadi Sejahtera Finansindo",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://singa.id/"
+      },
+      {
+        "name": "Danamerdeka",
+        "company_name": "PT Intekno Raya",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://danamerdeka.co.id"
+      },
+      {
+        "name": "Easycash",
+        "company_name": "PT Indonesia Fintopia Technology",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.easycash.id/"
+      },
+      {
+        "name": "Pinjamyuk",
+        "company_name": "PT Kuaikuai Tech Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.pinjamyuk.co.id/"
+      },
+      {
+        "name": "Finplus",
+        "company_name": "PT Rezeki Bersama Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://finplus.co.id/"
+      },
+      {
+        "name": "Uangme",
+        "company_name": "PT Uangme Fintek Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.uangme.id/"
+      },
+      {
+        "name": "PinjamDuit",
+        "company_name": "PT Stanford Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://pinjamduit.co.id/"
+      },
+      {
+        "name": "DANA SYARIAH",
+        "company_name": "PT Dana Syariah Indonesia",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "http://danasyariah.id"
+      },
+      {
+        "name": "BATUMBU",
+        "company_name": "PT Berdayakan Usaha Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.batumbu.id"
+      },
+      {
+        "name": "Cashcepat",
+        "company_name": "PT Artha Permata Makmur",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://cashcepat.id"
+      },
+      {
+        "name": "klikUMKM",
+        "company_name": "PT Pinjaman Kemakmuran Rakyat",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.klikUMKM.co.id"
+      },
+      {
+        "name": "Pinjam Gampang",
+        "company_name": "PT Kredit Plus Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://www.kreditplusteknologi.id"
+      },
+      {
+        "name": "cicil",
+        "company_name": "PT Cicil Solusi Mitra Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.cicil.co.id"
+      },
+      {
+        "name": "RpDana",
+        "company_name": "PT Lumbung Dana Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://rpdana.co.id"
+      },
+      {
+        "name": "KrediOne",
+        "company_name": "PT Inovasi Terdepan Nusantara",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.360kredi.id"
+      },
+      {
+        "name": "Kredinesia",
+        "company_name": "PT Kreditku Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.kredinesia.id"
+      },
+      {
+        "name": "Pintek",
+        "company_name": "PT Pinduit Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://pintek.id"
+      },
+      {
+        "name": "ModalRakyat",
+        "company_name": "PT Modal Rakyat Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://modalrakyat.id"
+      },
+      {
+        "name": "SOLUSIKU",
+        "company_name": "PT Anugerah Digital Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.solusi-ku.id"
+      },
+      {
+        "name": "Cairin",
+        "company_name": "PT Idana Solusi Sejahtera",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.cairin.id"
+      },
+      {
+        "name": "Danaku",
+        "company_name": "PT Trust Teknologi Finansial",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://danaku.id"
+      },
+      {
+        "name": "KLIK KAMI",
+        "company_name": "PT Harapan Fintech Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.klikkami.co.id"
+      },
+      {
+        "name": "Duha SYARIAH",
+        "company_name": "PT Duha Madani Syariah",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "www.duhasyariah.com"
+      },
+      {
+        "name": "Invoila",
+        "company_name": "PT Sol Mitra Fintec",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://invoila.co.id"
+      },
+      {
+        "name": "Sanders One Stop",
+        "company_name": "PT Satustop Finansial Solusi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://sanders.co.id"
+      },
+      {
+        "name": "DanaBagus",
+        "company_name": "PT Dana Bagus Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.danabagus.id"
+      },
+      {
+        "name": "UKU",
+        "company_name": "PT Teknologi Merlin Sejahtera",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "ukuindo.com"
+      },
+      {
+        "name": "KREDITO",
+        "company_name": "PT Fintek Digital Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://kredito.id"
+      },
+      {
+        "name": "AdaPundi",
+        "company_name": "PT Info Tekno Siaga",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.adapundi.com"
+      },
+      {
+        "name": "Lentera Dana Nusantara",
+        "company_name": "PT Lentera Dana Nusantara",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.lenteradana.co.id/lender/"
+      },
+      {
+        "name": "Modal Nasional",
+        "company_name": "PT Solusi Teknologi Finansial",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.modalnasional.co.id"
+      },
+      {
+        "name": "Komunal",
+        "company_name": "PT Komunal Finansial Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.komunal.co.id"
+      },
+      {
+        "name": "Restock.ID",
+        "company_name": "PT Cerita Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.restock.id"
+      },
+      {
+        "name": "Avantee",
+        "company_name": "PT Grha Dana Bersama",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.avantee.co.id"
+      },
+      {
+        "name": "Gradana",
+        "company_name": "PT Gradana Teknoruci Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "gradana.co.id"
+      },
+      {
+        "name": "Danacita",
+        "company_name": "PT Inclusive Finance Group",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.danacita.co.id"
+      },
+      {
+        "name": "Pijar",
+        "company_name": "PT IKI Karunia Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.pijar.com"
+      },
+      {
+        "name": "Ivoji",
+        "company_name": "PT Finansia Aira Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.ivoji.id"
+      },
+      {
+        "name": "Indofund.id",
+        "company_name": "PT Bursa Akselerasi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "indofund.id"
+      },
+      {
+        "name": "iGrow",
+        "company_name": "PT LinkAja Modalin Nusantara",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "igrow.asia"
+      },
+      {
+        "name": "Danai.id",
+        "company_name": "PT Adiwisista Finansial Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "http://danai.id"
+      },
+      {
+        "name": "DUMI",
+        "company_name": "PT Fidac Inovasi Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "minjem.com"
+      },
+      {
+        "name": "LAHAN SIKAM",
+        "company_name": "PT Lampung Berkah Finansial Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.lahansikam.co.id"
+      },
+      {
+        "name": "qazwa.id",
+        "company_name": "PT Qazwa Mitra Hasanah",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "qazwa.id"
+      },
+      {
+        "name": "KrediFazz",
+        "company_name": "PT KrediFazz Digital Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.kredifazz.id"
+      },
+      {
+        "name": "KreditOK",
+        "company_name": "PT Doeku Peduli Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "kreditok.id"
+      },
+      {
+        "name": "Aktivaku",
+        "company_name": "PT Aktivaku Investama Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "aktivaku.com"
+      },
+      {
+        "name": "Danain",
+        "company_name": "PT Mulia Inovasi Digital",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.danain.co.id"
+      },
+      {
+        "name": "Indosaku",
+        "company_name": "PT Indosaku Digital Teknologi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "indosaku.id"
+      },
+      {
+        "name": "EDUFUND",
+        "company_name": "PT Fintech Bina Bangsa",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.edufund.co.id"
+      },
+      {
+        "name": "GandengTangan",
+        "company_name": "PT Kreasi Anak Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.gandengtangan.co.id"
+      },
+      {
+        "name": "PAPITUPI SYARIAH",
+        "company_name": "PT Piranti Alphabet Perkasa",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "www.papitupisyariah.com"
+      },
+      {
+        "name": "BantuSaku",
+        "company_name": "PT Smartec Teknologi Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "bantusaku.id"
+      },
+      {
+        "name": "danabijak",
+        "company_name": "PT Digital Micro Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "danabijak.com"
+      },
+      {
+        "name": "AdaModal",
+        "company_name": "PT Solid Fintek Indonesia",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.adamodal.co.id"
+      },
+      {
+        "name": "SamaKita",
+        "company_name": "PT Sejahtera Sama Kita",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "samakita.co.id"
+      },
+      {
+        "name": "KawanCicil",
+        "company_name": "PT Kawan Cicil Teknologi Utama",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "kawancicil.co.id"
+      },
+      {
+        "name": "KlikCair",
+        "company_name": "PT Klikcair Magga Jaya",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "klikcair.com"
+      },
+      {
+        "name": "ETHIS",
+        "company_name": "PT Ethis Fintek Indonesia",
+        "status": "berizin",
+        "type": "syariah",
+        "website": "ethis.co.id"
+      },
+      {
+        "name": "SAMIR",
+        "company_name": "PT Sahabat Mikro Fintek",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.samir.co.id"
+      },
+      {
+        "name": "UATAS",
+        "company_name": "PT Plus Ultra Abadi",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.uatas.id"
+      },
+      {
+        "name": "Asetku",
+        "company_name": "PT Pintar Inovasi Digital",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "www.asetku.co.id"
+      },
+      {
+        "name": "Findaya",
+        "company_name": "PT Mapan Global Reksa",
+        "status": "berizin",
+        "type": "konvensional",
+        "website": "https://www.findaya.co.id"
       }
     ]
   },
@@ -1381,5 +2000,6 @@
         "phone"
       ]
     }
-  ]
+  ],
+  "institutions_note": "Panjang rekening diperiksa 2 Des 2026 dari beberapa sumber publik; BSI, BTN, dan SeaBank memakai rentang karena sumber berbeda. Verifikasi ulang saat seeding (ERD 4.2)."
 }

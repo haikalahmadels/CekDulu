@@ -99,6 +99,28 @@ void main() {
       expect(matcher.check('DanaKilat').code, 'TXT_UNLICENSED_LENDER');
     });
 
+    test('the official OJK list is loaded (94 providers, 14 Aug 2026)', () {
+      expect(pack.lenders, hasLength(94));
+      expect(pack.lendersAreSample, isFalse);
+      expect(pack.lendersSourceDate, '2026-08-14');
+      expect(matcher.check('KoinP2P').code, 'INFO_LICENSED_LENDER');
+      expect(matcher.check('Kredit Pintar').code, 'INFO_LICENSED_LENDER');
+    });
+
+    test('everyday words that are also lender names are not picked up', () {
+      expect(
+        x.lenders(
+          'Pinjaman bunga rendah, bisa cicil 12 bulan, usaha makin mekar',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('short names are matched exactly, never fuzzily', () {
+      expect(matcher.check('Pijar').code, 'INFO_LICENSED_LENDER');
+      expect(matcher.check('Pijir').code, 'TXT_UNLICENSED_LENDER');
+    });
+
     test('names are pulled from loan ads only', () {
       expect(
         [

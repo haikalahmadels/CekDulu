@@ -102,6 +102,18 @@ class EntityExtractor {
     'android',
     'iphone',
     'cekdulu',
+    // Loan-ad vocabulary that resembles licensed names ("Pinjaman" ≈ "PinjamanGo").
+    'pinjaman',
+    'pinjam',
+    'pinjol',
+    'dana',
+    'danacair',
+    'kredit',
+    'modal',
+    'cair',
+    'cepat', 'uang', 'duit', 'bunga', 'cicil', 'cicilan', 'limit', 'tunai',
+    'syariah', 'mekar', 'alami', 'singa', 'boost', 'pijar', 'komunal', 'daftar',
+    'download', 'unduh', 'aplikasi', 'promo', 'gratis', 'hubungi', 'info',
   };
 
   List<String> links(String text) {
@@ -196,11 +208,14 @@ class EntityExtractor {
       final target = LenderMatcher.normalize(l.name);
       for (var i = 0; i + size <= words.length; i++) {
         final candidate = words.sublist(i, i + size).join(' ');
-        if (LenderMatcher.similarity(
-              LenderMatcher.normalize(candidate),
-              target,
-            ) >=
-            LenderMatcher.threshold) {
+        // Several licensed names are everyday words ("cicil", "Mekar", "Alami"):
+        // only capitalised words count as names.
+        if (!RegExp('^[A-Z]').hasMatch(candidate)) continue;
+        final key = LenderMatcher.normalize(candidate);
+        if (key == target ||
+            (LenderMatcher.fuzzyAllowed(target) &&
+                LenderMatcher.similarity(key, target) >=
+                    LenderMatcher.threshold)) {
           names.add(candidate);
         }
       }

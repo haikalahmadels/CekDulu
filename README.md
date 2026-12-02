@@ -53,4 +53,4 @@ Link uji Safe Browsing resmi Google: `http://testsafebrowsing.appspot.com/s/phis
 
 APK tiruan untuk uji: `tools/corpus/apk/build.sh` (hasil di `tools/corpus/apk/out/`).
 
-> Daftar pinjol berizin di paket aturan masih **data contoh**. Ganti dengan daftar resmi OJK sebelum demo.
+Daftar pinjol berizin: 94 penyelenggara dari [Direktori LPBBTI OJK Agustus 2026](https://www.ojk.go.id/id/kanal/iknb/data-dan-statistik/direktori/fintech/Pages/Direktori-LPBBTI-Agustus-2026.aspx) (data per 14 Agustus 2026), disimpan di `backend/database/data/ojk_lpbbti_2026-08-14.csv` dan paket aturan.
