@@ -59,7 +59,9 @@ class ScanOrchestrator {
         'Nama paket': report.packageName,
         'Versi': report.versionName,
         'Target Android (SDK)': report.targetSdk,
-        'Ukuran': '${(report.sizeBytes / 1024 / 1024).toStringAsFixed(1)} MB',
+        'Ukuran': report.sizeBytes < 1024 * 1024
+            ? '${(report.sizeBytes / 1024).ceil()} KB'
+            : '${(report.sizeBytes / 1024 / 1024).toStringAsFixed(1)} MB',
         'SHA-256': report.sha256,
         if (online)
           'Antivirus (VirusTotal)': remote.info['found'] == true

@@ -100,3 +100,13 @@ it('serves repeat lookups from cache with the same shape', function () {
         ->and($second['cached'])->toBeTrue()
         ->and(array_diff_key($second, ['cached' => 1]))->toEqual(array_diff_key($first, ['cached' => 1]));
 });
+
+it('still inspects a domain that does not resolve', function () {
+    $this->app->instance(SsrfGuard::class, new SsrfGuard(fn () => []));
+
+    $res = $this->postJson('/api/v1/signals/batch', ['urls' => [['ref' => 'u', 'url' => 'bca-tarif-baru.xyz/login']]]);
+
+    $codes = array_column($res->json('data.results.0.signals'), 'code');
+    expect($codes)->toContain('LINK_BRAND_IMPERSONATION', 'LINK_RISKY_TLD', 'LINK_UNREACHABLE')
+        ->not->toContain('LINK_IP_HOST');
+});

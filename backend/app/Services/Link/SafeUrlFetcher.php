@@ -39,10 +39,12 @@ class SafeUrlFetcher
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             try {
                 $target = $this->guard->assertSafe($current);
-            } catch (UnsafeUrlException) {
+            } catch (UnsafeUrlException $e) {
                 $chain[] = ['url' => $current, 'status' => null];
 
-                return $this->result($chain, $current, reachable: false, blocked: true);
+                // Only an internal address is a refusal; a domain that does not resolve
+                // (dead or not yet live phishing) is just unreachable and still inspected.
+                return $this->result($chain, $current, reachable: false, blocked: $e->getMessage() === 'internal address');
             }
 
             $remaining = $deadline - microtime(true);

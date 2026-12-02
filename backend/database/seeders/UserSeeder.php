@@ -18,12 +18,17 @@ class UserSeeder extends Seeder
             ['admin@cekdulu.test', 'Admin CekDulu', 'admin'],
             ['moderator@cekdulu.test', 'Moderator CekDulu', 'moderator'],
             ['demo@cekdulu.test', 'Nadia (demo)', 'user'],
-        ] as [$email, $name, $role]) {
+            // Demo scenario 6: the person Nadia looks after (fictional number for the call button).
+            ['sri@cekdulu.test', 'Sri Wahyuni (demo)', 'user', '+6281200000001'],
+        ] as $row) {
+            [$email, $name, $role] = $row;
+            $phone = $row[3] ?? null;
             $user = User::firstOrNew(['email' => $email]);
             $user->forceFill([
                 'name' => $name,
                 'password' => $password,
                 'role' => $role,
+                'contact_phone_encrypted' => $phone,
                 'created_at' => $user->created_at ?? now()->subDays(3),
             ])->save();
         }

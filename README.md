@@ -45,7 +45,8 @@ Dibuat oleh `UserSeeder`; kata sandi = `DEMO_PASSWORD` di `.env`, atau nilai baw
 
 | Email | Peran |
 |---|---|
-| `demo@cekdulu.test` | Pengguna (skenario demo 5) |
+| `demo@cekdulu.test` | Pengguna (skenario demo 5); pendamping di skenario 6 |
+| `sri@cekdulu.test` | Pengguna yang didampingi (skenario demo 6) |
 | `moderator@cekdulu.test` | Moderator (dashboard M5) |
 | `admin@cekdulu.test` | Admin (dashboard M5) |
 
