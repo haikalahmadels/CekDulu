@@ -95,8 +95,11 @@ void main() {
         ScanOrchestrator(
           pack: pack,
           inspectApk: noApk,
-          fetchSignals: ({urls = const [], apkHashes = const []}) async =>
-              reply,
+          fetchSignals: ({
+            urls = const [],
+            apkHashes = const [],
+            identifiers = const [],
+          }) async => reply,
         );
 
     test('online: link signals from the server, combined result is the riskiest part', () async {

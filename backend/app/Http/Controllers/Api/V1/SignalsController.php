@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\IdentifierType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SignalBatchRequest;
 use App\Services\Signals\HashSignalService;
+use App\Services\Signals\IdentifierSignalService;
 use App\Services\Signals\LinkSignalService;
 use Illuminate\Http\JsonResponse;
 
@@ -14,16 +16,23 @@ class SignalsController extends Controller
 
     private const MAX_HASHES = 3;
 
+    private const MAX_IDENTIFIERS = 10;
+
     private const BUDGET_SECONDS = 10;
 
-    public function batch(SignalBatchRequest $request, LinkSignalService $links, HashSignalService $hashes): JsonResponse
-    {
+    public function batch(
+        SignalBatchRequest $request,
+        LinkSignalService $links,
+        HashSignalService $hashes,
+        IdentifierSignalService $identifiers,
+    ): JsonResponse {
         $urls = $request->input('urls', []);
         $apkHashes = $request->input('apk_hashes', []);
-        if (count($urls) > self::MAX_URLS || count($apkHashes) > self::MAX_HASHES) {
+        $ids = $request->input('identifiers', []);
+        if (count($urls) > self::MAX_URLS || count($apkHashes) > self::MAX_HASHES || count($ids) > self::MAX_IDENTIFIERS) {
             return response()->json(['error' => [
                 'code' => 'PAYLOAD_TOO_LARGE',
-                'message' => 'Terlalu banyak item. Maksimal 10 link dan 3 file per pemeriksaan.',
+                'message' => 'Terlalu banyak item. Maksimal 10 link, 10 nomor, dan 3 file per pemeriksaan.',
             ]], 413);
         }
 
@@ -31,6 +40,12 @@ class SignalsController extends Controller
         // carry 1–2 links. Run them concurrently if real messages need more.
         $deadline = microtime(true) + self::BUDGET_SECONDS;
         $results = [];
+        // Local database only: always fast, so not budgeted.
+        foreach ($ids as $item) {
+            $results[] = ['ref' => $item['ref']] + $identifiers->check(
+                IdentifierType::from($item['type']), $item['value'], $item['institution_code'] ?? null,
+            );
+        }
         foreach ($apkHashes as $item) {
             $results[] = ['ref' => $item['ref']] + (microtime(true) < $deadline
                 ? $hashes->check($item['sha256'])

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/rules/rules_providers.dart';
 import '../../../core/ui/risk_widgets.dart';
+import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
 import 'result_copy.dart';
 
@@ -63,7 +65,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               verdict: v,
               decision: decisionSentence(v),
               subject: multi
-                  ? 'Pesan berisi ${scan.entities.length - (message == null ? 0 : 1)} link'
+                  ? partsSummary(scan.entities)
                   : subjectOf(v.entity),
             ),
             if (v.confidence != Confidence.high) ...[
@@ -92,7 +94,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 ),
                 onPressed: () => context.push(
                   '/result/${widget.id}/emergency',
-                  extra: isApk ? 0 : 1,
+                  extra: switch (v.entity.type) {
+                    EntityType.apk => 0,
+                    EntityType.phone ||
+                    EntityType.bankAccount ||
+                    EntityType.ewallet => 2,
+                    _ => 1,
+                  },
                 ),
                 child: Text(
                   isApk
@@ -111,6 +119,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   child: _EntityCard(verdict: e),
                 ),
             ] else ...[
+              _ExternalChecks(v.entity),
               _Findings(v),
               _Details(v.entity),
             ],
@@ -201,6 +210,68 @@ class _Findings extends StatelessWidget {
   }
 }
 
+/// "Cek juga di …" shortcuts for numbers (PRD F-05 AC5): copy the number,
+/// open the official site in the browser. Works offline too.
+class _ExternalChecks extends ConsumerWidget {
+  const _ExternalChecks(this.entity);
+
+  final Entity entity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final apiType = switch (entity.type) {
+      EntityType.phone => 'phone',
+      EntityType.bankAccount => 'bank_account',
+      EntityType.ewallet => 'ewallet',
+      _ => null,
+    };
+    final channels = [
+      for (final c
+          in ref.watch(rulesPackProvider).value?.reportChannels ??
+              const <ReportChannel>[])
+        if (c.appliesTo.contains(apiType)) c,
+    ];
+    if (channels.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Cek juga di tempat lain',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          for (final c in channels)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text(c.name),
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: plainNumber(entity)),
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Nomor sudah disalin, tinggal tempel.'),
+                      ),
+                    );
+                  }
+                  await launchUrl(
+                    Uri.parse(c.url),
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Details extends StatelessWidget {
   const _Details(this.entity);
 
@@ -208,7 +279,9 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final details = entity.details.entries.where((e) => e.value != null);
+    final details = entity.details.entries.where(
+      (e) => e.value != null && !e.key.startsWith('_'),
+    );
     if (details.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -263,6 +336,10 @@ class _EntityCard extends StatelessWidget {
         ),
         childrenPadding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _ExternalChecks(verdict.entity),
+          ),
           for (final s in verdict.signals) FindingTile(signal: s),
           if (verdict.signals.isEmpty)
             const ListTile(title: Text('Tidak ada temuan.')),

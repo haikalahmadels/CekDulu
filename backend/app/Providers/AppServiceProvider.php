@@ -11,6 +11,7 @@ use App\Clients\SafeBrowsing\SafeBrowsingClient;
 use App\Clients\VirusTotal\FakeVirusTotalClient;
 use App\Clients\VirusTotal\HttpVirusTotalClient;
 use App\Clients\VirusTotal\VirusTotalClient;
+use App\Services\Identifier\BlindIndexer;
 use App\Services\Rules\RulesPack;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RulesPack::class, fn () => new RulesPack(config('cekdulu.rules_pack_path')));
+        $this->app->singleton(BlindIndexer::class, fn () => new BlindIndexer(config('cekdulu.identifier_hmac_key')));
 
         // ADR-009: every external service has a Fake for tests, demos and missing keys.
         $fake = fn (string $key) => config('cekdulu.fake_externals') || blank(config($key));

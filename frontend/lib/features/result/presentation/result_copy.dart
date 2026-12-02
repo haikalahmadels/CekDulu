@@ -1,3 +1,4 @@
+import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/verdict.dart';
 
 /// Decision sentence per level (DESIGN §9.3), from the strongest finding.
@@ -9,11 +10,26 @@ String decisionSentence(EntityVerdict v) {
       'Jangan buka link ini.',
       'Hati-hati sebelum membuka link ini.',
     ),
+    EntityType.phone || EntityType.bankAccount || EntityType.ewallet => (
+      'Jangan transfer atau membalas nomor ini.',
+      'Hati-hati sebelum transfer ke nomor ini.',
+    ),
+    EntityType.lenderName => (
+      'Jangan meminjam dari sini.',
+      'Hati-hati dengan pinjaman ini.',
+    ),
     _ => ('Jangan ikuti pesan ini.', 'Hati-hati dengan pesan ini.'),
   };
   return switch (v.level) {
     RiskLevel.danger => '$stop$top',
     RiskLevel.caution => '$careful$top',
+    RiskLevel.safe
+        when _isNumber(v.entity.type) && v.failedSources.isNotEmpty =>
+      'Pemeriksaan nomor butuh internet. Sambungkan internet, atau cek langsung di situs resmi di bawah.',
+    RiskLevel.safe when _isNumber(v.entity.type) =>
+      'Nomor ini belum pernah dilaporkan di CekDulu. Tetap berhati-hati.',
+    RiskLevel.safe when v.entity.type == EntityType.lenderName =>
+      'Nama ini terdaftar di OJK. Tetap baca bunga dan biayanya dengan teliti.',
     RiskLevel.safe when v.confidence == Confidence.low => 'Belum ditemukan tanda bahaya, tetapi pemeriksaannya belum lengkap. Tetap berhati-hati.',
     RiskLevel.safe =>
       'Belum ditemukan tanda bahaya. Tetap pastikan pengirimnya Anda kenal.',
@@ -36,6 +52,29 @@ List<String> nextSteps(EntityType type, RiskLevel level) =>
       (EntityType.apk, RiskLevel.safe) => const [
         'Pastikan Anda kenal pengirimnya.',
         'Sebisa mungkin, pasang aplikasi hanya dari Play Store.',
+      ],
+      (
+        EntityType.phone || EntityType.bankAccount || EntityType.ewallet,
+        RiskLevel.safe,
+      ) =>
+        const [
+          'Sebelum transfer, pastikan nama pemilik sesuai di m-banking.',
+          'Bila bisa, pakai rekening bersama atau fitur bayar di marketplace.',
+        ],
+      (EntityType.phone || EntityType.bankAccount || EntityType.ewallet, _) =>
+        const [
+          'Jangan transfer ke nomor ini.',
+          'Kalau sudah telanjur transfer, segera hubungi bank Anda lewat nomor resmi.',
+          'Laporkan nomor ini agar orang lain terlindungi.',
+        ],
+      (EntityType.lenderName, RiskLevel.safe) => const [
+        'Baca bunga, biaya, dan tenor dengan teliti sebelum meminjam.',
+        'Jangan beri akses kontak dan galeri yang tidak perlu.',
+      ],
+      (EntityType.lenderName, _) => const [
+        'Jangan unduh aplikasinya atau mengajukan pinjaman.',
+        'Cek nama resmi pinjol di situs OJK sebelum meminjam.',
+        'Jangan kirim foto KTP atau data pribadi.',
       ],
       (_, RiskLevel.danger) => const [
         'Jangan klik link atau membalas pesan ini.',
@@ -63,9 +102,38 @@ String entityTypeLabel(EntityType t) => switch (t) {
   EntityType.lenderName => 'Nama pinjol',
 };
 
-/// Short subject for cards: long messages become a quoted excerpt.
+bool _isNumber(EntityType t) =>
+    t == EntityType.phone ||
+    t == EntityType.bankAccount ||
+    t == EntityType.ewallet;
+
+/// Short subject for cards: long messages become a quoted excerpt, numbers
+/// are masked (PRD F-05 AC6).
 String subjectOf(Entity e) {
+  if (_isNumber(e.type)) {
+    final masked = IdentifierNormalizer.mask(e.type, e.value);
+    final where = e.details['Bank / e-wallet'];
+    return where == null ? masked : '$where · $masked';
+  }
   if (e.type != EntityType.text) return e.value;
   final flat = e.value.replaceAll(RegExp(r'\s+'), ' ').trim();
   return '"${flat.length > 80 ? '${flat.substring(0, 80)}…' : flat}"';
+}
+
+/// "1 link · 1 nomor rekening" for a message with several parts.
+String partsSummary(List<EntityVerdict> parts) {
+  final counts = <String, int>{};
+  for (final p in parts.where((p) => p.entity.type != EntityType.text)) {
+    final label = entityTypeLabel(p.entity.type).toLowerCase();
+    counts[label] = (counts[label] ?? 0) + 1;
+  }
+  return 'Pesan berisi ${counts.entries.map((e) => '${e.value} ${e.key}').join(' · ')}';
+}
+
+/// The number as people type it, for pasting into official checker sites.
+String plainNumber(Entity e) {
+  final v = e.value.contains(':')
+      ? e.value.substring(e.value.indexOf(':') + 1)
+      : e.value;
+  return v.startsWith('+62') ? '0${v.substring(3)}' : v;
 }

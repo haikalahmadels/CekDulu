@@ -8,5 +8,8 @@ return [
     'safe_browsing_key' => env('SAFE_BROWSING_API_KEY'),
     'virustotal_key' => env('VIRUSTOTAL_API_KEY'),
 
+    // HMAC key for identifier blind indexes (ARCHITECTURE §10.4); separate from APP_KEY.
+    'identifier_hmac_key' => env('IDENTIFIER_HMAC_KEY'),
+
     'rules_pack_path' => resource_path('rules/default_rules_pack.json'),
 ];

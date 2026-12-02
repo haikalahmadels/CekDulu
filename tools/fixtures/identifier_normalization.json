@@ -1,0 +1,16 @@
+{
+  "_comment": "Shared cases for IdentifierNormalizer in PHP and Dart (API.md §16). Both test suites read this file.",
+  "cases": [
+    { "type": "phone", "input": "0812-3456-7890", "normalized": "+6281234567890", "masked": "0812****7890", "foreign": false },
+    { "type": "phone", "input": "62 812 3456 7890", "normalized": "+6281234567890", "masked": "0812****7890", "foreign": false },
+    { "type": "phone", "input": "+6281234567890", "normalized": "+6281234567890", "masked": "0812****7890", "foreign": false },
+    { "type": "phone", "input": "(021) 500-888", "normalized": "+6221500888", "masked": "0215****0888", "foreign": false },
+    { "type": "phone", "input": "+1 415 555 0100", "normalized": "+14155550100", "masked": "+141****0100", "foreign": true },
+    { "type": "phone", "input": "0812", "normalized": null },
+    { "type": "phone", "input": "081234567890123456", "normalized": null },
+    { "type": "bank_account", "institution": "014", "input": "123-456-7890", "normalized": "014:1234567890", "masked": "123****890" },
+    { "type": "bank_account", "institution": "014", "input": "12345678", "normalized": null },
+    { "type": "bank_account", "institution": "002", "input": "0123 0101 2345 501", "normalized": "002:012301012345501", "masked": "012****501" },
+    { "type": "ewallet", "institution": "EW_DANA", "input": "0812 3456 7890", "normalized": "EW_DANA:+6281234567890", "masked": "0812****7890" }
+  ]
+}

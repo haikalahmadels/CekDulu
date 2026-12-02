@@ -1,0 +1,56 @@
+# CekDulu
+
+Aplikasi Android (Flutter) untuk memeriksa risiko penipuan pada file APK, link, pesan, nomor HP/rekening, dan screenshot sebelum pengguna bertindak. Backend Laravel + MySQL berjalan lokal.
+
+Dokumen acuan: [`docs/PRD.md`](docs/PRD.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ERD.md`](docs/ERD.md), [`docs/API.md`](docs/API.md), [`docs/DESIGN.md`](docs/DESIGN.md).
+
+## Struktur
+
+| Folder | Isi |
+|---|---|
+| `frontend/` | Aplikasi Flutter (Android) |
+| `backend/` | Laravel API |
+| `tools/corpus/` | Korpus uji: APK tiruan (hanya manifest) dan gambar iklan fiktif |
+| `tools/fixtures/` | Kasus uji bersama PHP & Dart (normalisasi nomor) |
+
+## Menjalankan secara lokal
+
+Prasyarat: PHP 8.3+, Composer, MySQL 8 (Laragon), Flutter stable, JDK 17, Android SDK platform-tools (`adb`).
+
+```bash
+# Backend
+cd backend
+composer install
+cp .env.example .env            # isi SAFE_BROWSING_API_KEY dan VIRUSTOTAL_API_KEY, atau biarkan CEKDULU_FAKE_EXTERNALS=true
+php artisan key:generate
+php artisan cekdulu:generate-hmac-key
+php artisan migrate --seed
+php artisan serve --host=127.0.0.1 --port=8000
+
+# HP lewat USB (debug USB aktif)
+adb reverse tcp:8000 tcp:8000
+
+# Aplikasi
+cd frontend
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
+
+Tes: `cd backend && ./vendor/bin/pest` · `cd frontend && flutter test`.
+
+## Data demo (fiktif)
+
+Dibuat oleh `DemoIdentifierSeeder`. Semua nomor fiktif, hanya untuk demo lokal.
+
+| Jenis | Nomor | Status |
+|---|---|---|
+| Rekening BCA | 999-000-1234 | Terverifikasi dilaporkan (7 pelapor) |
+| Rekening BRI | 9999 0100 0123 456 | Dilaporkan 2 orang |
+| Nomor HP | 0899-9000-1111 | Dilaporkan 1 orang |
+| Nomor HP | 0899-9000-2222 | Sedang ditinjau ulang |
+| DANA | 0899-9000-3333 | Disanggah & dibersihkan |
+
+Link uji Safe Browsing resmi Google: `http://testsafebrowsing.appspot.com/s/phishing.html`.
+
+APK tiruan untuk uji: `tools/corpus/apk/build.sh` (hasil di `tools/corpus/apk/out/`).
+
+> Daftar pinjol berizin di paket aturan masih **data contoh**. Ganti dengan daftar resmi OJK sebelum demo.

@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 
 import '../domain/entities/scan_input.dart';
+import '../domain/extraction/found_entity.dart';
+import '../features/home/presentation/identifier_input_screen.dart';
+import '../features/ocr_review/presentation/ocr_review_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/text_input_screen.dart';
 import '../features/result/presentation/emergency_screen.dart';
@@ -20,6 +23,13 @@ final router = GoRouter(
       ),
     ),
     GoRoute(
+      path: '/scan/review',
+      builder: (context, state) {
+        final (text, entities) = state.extra! as (String, List<FoundEntity>);
+        return OcrReviewScreen(text: text, entities: entities);
+      },
+    ),
+    GoRoute(
       path: '/result/:id',
       builder: (context, state) =>
           ResultScreen(id: state.pathParameters['id']!),
@@ -34,6 +44,10 @@ final router = GoRouter(
     GoRoute(
       path: '/input/text',
       builder: (context, state) => const TextInputScreen(),
+    ),
+    GoRoute(
+      path: '/input/identifier',
+      builder: (context, state) => const IdentifierInputScreen(),
     ),
     GoRoute(
       path: '/settings/about',

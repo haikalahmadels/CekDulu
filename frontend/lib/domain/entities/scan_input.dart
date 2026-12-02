@@ -1,3 +1,5 @@
+import '../extraction/found_entity.dart';
+
 /// What the user asked us to check (share intake or manual input).
 sealed class ScanInput {
   const ScanInput();
@@ -30,4 +32,13 @@ class UnsupportedInput extends ScanInput {
 /// A shared file that could not be copied (sender revoked access, I/O error).
 class UnreadableInput extends ScanInput {
   const UnreadableInput();
+}
+
+/// Text and entities the user already reviewed (screenshot OCR) or typed
+/// (manual number); they are checked as given, without re-extraction.
+class ReviewedInput extends ScanInput {
+  const ReviewedInput(this.text, this.entities);
+
+  final String text;
+  final List<FoundEntity> entities;
 }

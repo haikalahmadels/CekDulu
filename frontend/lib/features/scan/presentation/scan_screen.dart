@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/platform/ocr.dart';
 import '../../../core/platform/platform_channels.dart';
 import '../../../core/rules/rules_providers.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
+import '../../../domain/extraction/entity_extractor.dart';
 import '../../../domain/scan/scan_orchestrator.dart';
 
 /// S-13: progress of one check, then hands over to the result screen.
@@ -28,6 +30,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     ScanStep.prepare: 'Membaca file di HP Anda',
     ScanStep.analyzeLocal: 'Memeriksa izin aplikasi',
     ScanStep.checkServer: 'Mencocokkan dengan database antivirus',
+    ScanStep.compose: 'Menyusun hasil',
+  };
+  static const _imageLabels = {
+    ScanStep.prepare: 'Membaca tulisan di gambar',
+    ScanStep.analyzeLocal: 'Mencari link, nomor, dan nama pinjol',
+    ScanStep.checkServer: 'Memeriksa ke server',
     ScanStep.compose: 'Menyusun hasil',
   };
   static const _messageLabels = {
@@ -53,20 +61,58 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       case MessageInput(:final text):
         _run((o, onStep) => o.runMessage(text, onStep));
       case ImagesInput(:final paths):
-        // shortcut: OCR lands in M3; until then shared images are dropped at once.
-        for (final p in paths) {
-          _deleteQuietly(p);
-        }
+        _readImages(paths);
+      case ReviewedInput(:final text, :final entities):
+        _run((o, onStep) => o.runMessage(text, onStep, entities: entities));
       case UnsupportedInput() || UnreadableInput():
         break;
     }
   }
+
+  /// Shows the error and stops any spinner that was still turning.
+  void _fail(String message) => setState(() {
+    _error = message;
+    _status.updateAll(
+      (_, s) => s == StepStatus.running ? StepStatus.waiting : s,
+    );
+  });
 
   static void _deleteQuietly(String path) {
     try {
       File(path).deleteSync();
     } on FileSystemException {
       // already gone
+    }
+  }
+
+  /// PRD F-06: OCR on the phone, images deleted right after, then the user
+  /// reviews what was found before anything is sent.
+  Future<void> _readImages(List<String> paths) async {
+    setState(() => _status[ScanStep.prepare] = StepStatus.running);
+    try {
+      final text = await Ocr.readText(paths.take(5).toList());
+      final pack = await ref.read(rulesPackProvider.future);
+      if (!mounted) return;
+      if (text.trim().isEmpty) {
+        _fail(
+          'Kami tidak menemukan tulisan yang jelas di gambar ini. '
+          'Coba gambar yang lebih tajam, atau ketik manual.',
+        );
+        return;
+      }
+      context.pushReplacement(
+        '/scan/review',
+        extra: (text, EntityExtractor(pack).extract(text)),
+      );
+    } catch (e, st) {
+      debugPrint('ocr failed: $e $st');
+      if (mounted) {
+        _fail('Gambar tidak bisa dibaca. Coba lagi.');
+      }
+    } finally {
+      for (final p in paths) {
+        _deleteQuietly(p);
+      }
     }
   }
 
@@ -88,7 +134,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       if (mounted) context.pushReplacement('/result/${verdict.id}');
     } catch (e, st) {
       debugPrint('scan failed: $e $st');
-      if (mounted) setState(() => _error = 'Pemeriksaan gagal. Coba lagi.');
+      if (mounted) _fail('Pemeriksaan gagal. Coba lagi.');
     } finally {
       cleanup?.call();
     }
@@ -98,10 +144,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final message = switch (widget.input) {
-      ApkInput() || MessageInput() => null,
-      ImagesInput() =>
-        'Pemeriksaan screenshot belum tersedia di versi ini. '
-            'Untuk sekarang, Anda bisa memeriksa pesan, link, dan file aplikasi (APK).',
+      ApkInput() || MessageInput() || ImagesInput() || ReviewedInput() => null,
       UnreadableInput() =>
         'File tidak bisa dibuka. Coba bagikan ulang dari aplikasi asalnya.',
       UnsupportedInput() =>
@@ -127,9 +170,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ] else ...[
               for (final step in ScanStep.values)
                 _StepRow(
-                  (widget.input is ApkInput
-                      ? _apkLabels
-                      : _messageLabels)[step]!,
+                  (switch (widget.input) {
+                    ApkInput() => _apkLabels,
+                    ImagesInput() || ReviewedInput() => _imageLabels,
+                    _ => _messageLabels,
+                  })[step]!,
                   _status[step]!,
                 ),
               const SizedBox(height: 24),
@@ -142,11 +187,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 ),
                 const SizedBox(height: 24),
               ],
-              PrivacyNote(
-                widget.input is ApkInput
-                    ? 'File diperiksa di HP Anda. Yang dikirim ke server hanya sidik jarinya (hash), bukan filenya.'
-                    : 'Isi pesan diperiksa di HP Anda. Yang dikirim ke server hanya link-nya.',
-              ),
+              PrivacyNote(switch (widget.input) {
+                ApkInput() => 'File diperiksa di HP Anda. Yang dikirim ke server hanya sidik jarinya (hash), bukan filenya.',
+                ImagesInput() || ReviewedInput() => 'Gambar dibaca di HP Anda dan tidak dikirim. Yang dikirim ke server hanya link dan nomor.',
+                _ => 'Isi pesan diperiksa di HP Anda. Yang dikirim ke server hanya link dan nomornya.',
+              }),
               const SizedBox(height: 24),
               OutlinedButton(
                 onPressed: () => context.go('/'),

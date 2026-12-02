@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.03-bundled-2",
+  "version": "2026.12.03-bundled-3",
   "checksum": null,
   "thresholds": {
     "caution": 30,
@@ -498,6 +498,98 @@
       "modus": [
         "MOD_JUAL_BELI"
       ]
+    },
+    {
+      "code": "ID_VERIFIED_REPORTED",
+      "category": "identifier",
+      "weight": 1.0,
+      "override": true,
+      "title": "Sudah dilaporkan banyak orang",
+      "explanation": "Nomor ini sudah dilaporkan banyak orang dan terverifikasi di CekDulu.",
+      "technical_note": "Status terverifikasi (≥ 3 pelapor dalam 90 hari)",
+      "modus": [
+        "MOD_JUAL_BELI"
+      ]
+    },
+    {
+      "code": "ID_REPORTED_2",
+      "category": "identifier",
+      "weight": 0.4,
+      "override": false,
+      "title": "Pernah dilaporkan 2 orang",
+      "explanation": "Nomor ini pernah dilaporkan oleh 2 orang di CekDulu.",
+      "technical_note": "2 pelapor unik, belum terverifikasi",
+      "modus": [
+        "MOD_JUAL_BELI"
+      ]
+    },
+    {
+      "code": "ID_REPORTED_1",
+      "category": "identifier",
+      "weight": 0.25,
+      "override": false,
+      "title": "Pernah dilaporkan 1 orang",
+      "explanation": "Nomor ini pernah dilaporkan oleh 1 orang di CekDulu.",
+      "technical_note": "1 pelapor, belum terverifikasi",
+      "modus": [
+        "MOD_JUAL_BELI"
+      ]
+    },
+    {
+      "code": "ID_UNDER_REVIEW",
+      "category": "identifier",
+      "weight": 0.1,
+      "override": false,
+      "title": "Laporan sedang ditinjau ulang",
+      "explanation": "Pemilik nomor mengajukan sanggahan dan sedang ditinjau.",
+      "technical_note": "Ada sanggahan aktif",
+      "modus": []
+    },
+    {
+      "code": "PHONE_FOREIGN",
+      "category": "identifier",
+      "weight": 0.2,
+      "override": false,
+      "title": "Nomor luar negeri",
+      "explanation": "Nomor ini berasal dari luar negeri.",
+      "technical_note": "Kode negara selain +62",
+      "modus": [
+        "MOD_KERJA_TUGAS"
+      ]
+    },
+    {
+      "code": "TXT_UNLICENSED_LENDER",
+      "category": "text",
+      "weight": 0.55,
+      "override": false,
+      "title": "Pinjol tidak terdaftar di OJK",
+      "explanation": "Nama pinjaman ini tidak ditemukan di daftar penyelenggara berizin OJK.",
+      "technical_note": "Konteks pinjaman + nama tidak ada di daftar OJK",
+      "modus": [
+        "MOD_PINJOL_ILEGAL"
+      ]
+    },
+    {
+      "code": "TXT_LENDER_LOOKALIKE",
+      "category": "text",
+      "weight": 0.5,
+      "override": false,
+      "title": "Meniru nama pinjol resmi",
+      "explanation": "Nama ini mirip pinjol berizin, tetapi tidak sama. Bisa jadi peniru.",
+      "technical_note": "Kemiripan nama ≥ 75% tetapi tidak identik",
+      "modus": [
+        "MOD_PINJOL_ILEGAL"
+      ]
+    },
+    {
+      "code": "INFO_LICENSED_LENDER",
+      "category": "text",
+      "weight": 0.0,
+      "override": false,
+      "title": "Terdaftar di OJK",
+      "explanation": "Nama ini ada di daftar penyelenggara pinjaman berizin OJK. Tetap baca syaratnya dengan teliti.",
+      "technical_note": "Cocok dengan daftar pinjol berizin",
+      "modus": []
     }
   ],
   "combos": [
@@ -615,6 +707,24 @@
       "modus": [
         "MOD_OTP"
       ]
+    },
+    {
+      "code": "COMBO_PAY_REPORTED",
+      "weight": 0.7,
+      "title": "Meminta transfer ke nomor yang pernah dilaporkan",
+      "explanation": "Pesan meminta transfer, dan nomor tujuannya pernah dilaporkan orang lain.",
+      "all_of": [
+        [
+          "TXT_TRANSFER_REQUEST"
+        ],
+        [
+          "ID_REPORTED_1",
+          "ID_REPORTED_2"
+        ]
+      ],
+      "modus": [
+        "MOD_JUAL_BELI"
+      ]
     }
   ],
   "keyword_lists": {
@@ -681,6 +791,33 @@
       "claim",
       "otp",
       "aktivasi"
+    ],
+    "lending_context_keywords": [
+      "pinjaman",
+      "pinjol",
+      "dana cair",
+      "cair cepat",
+      "limit kredit",
+      "limit pinjaman",
+      "tenor",
+      "bunga rendah",
+      "tanpa jaminan",
+      "pinjam uang",
+      "kredit tunai",
+      "pencairan"
+    ],
+    "account_context_keywords": [
+      "rek",
+      "rekening",
+      "norek",
+      "no. rek",
+      "a.n",
+      "a/n",
+      "atas nama",
+      "transfer ke",
+      "tf ke",
+      "va",
+      "virtual account"
     ]
   },
   "lure_modus": {
@@ -944,6 +1081,304 @@
         "\\b(dp|uang\\s+muka)\\s+dulu",
         "kirim(kan)?\\s+(uang|dana)",
         "ke\\s+rekening\\s+(berikut|ini|a\\.?\\s?n\\.?)"
+      ]
+    }
+  ],
+  "institutions": [
+    {
+      "code": "014",
+      "name": "PT Bank Central Asia Tbk",
+      "short_name": "BCA",
+      "type": "bank",
+      "account_length": {
+        "min": 10,
+        "max": 10
+      },
+      "ocr_keywords": [
+        "bca",
+        "bank central asia"
+      ]
+    },
+    {
+      "code": "002",
+      "name": "PT Bank Rakyat Indonesia (Persero) Tbk",
+      "short_name": "BRI",
+      "type": "bank",
+      "account_length": {
+        "min": 15,
+        "max": 15
+      },
+      "ocr_keywords": [
+        "bri",
+        "bank rakyat indonesia",
+        "brimo"
+      ]
+    },
+    {
+      "code": "008",
+      "name": "PT Bank Mandiri (Persero) Tbk",
+      "short_name": "Mandiri",
+      "type": "bank",
+      "account_length": {
+        "min": 13,
+        "max": 13
+      },
+      "ocr_keywords": [
+        "mandiri",
+        "bank mandiri",
+        "livin"
+      ]
+    },
+    {
+      "code": "009",
+      "name": "PT Bank Negara Indonesia (Persero) Tbk",
+      "short_name": "BNI",
+      "type": "bank",
+      "account_length": {
+        "min": 10,
+        "max": 10
+      },
+      "ocr_keywords": [
+        "bni",
+        "bank negara indonesia"
+      ]
+    },
+    {
+      "code": "451",
+      "name": "PT Bank Syariah Indonesia Tbk",
+      "short_name": "BSI",
+      "type": "bank",
+      "account_length": {
+        "min": 10,
+        "max": 10
+      },
+      "ocr_keywords": [
+        "bsi",
+        "bank syariah indonesia"
+      ]
+    },
+    {
+      "code": "022",
+      "name": "PT Bank CIMB Niaga Tbk",
+      "short_name": "CIMB Niaga",
+      "type": "bank",
+      "account_length": {
+        "min": 12,
+        "max": 14
+      },
+      "ocr_keywords": [
+        "cimb",
+        "cimb niaga"
+      ]
+    },
+    {
+      "code": "013",
+      "name": "PT Bank Permata Tbk",
+      "short_name": "Permata",
+      "type": "bank",
+      "account_length": {
+        "min": 10,
+        "max": 10
+      },
+      "ocr_keywords": [
+        "permata",
+        "bank permata"
+      ]
+    },
+    {
+      "code": "011",
+      "name": "PT Bank Danamon Indonesia Tbk",
+      "short_name": "Danamon",
+      "type": "bank",
+      "account_length": {
+        "min": 10,
+        "max": 12
+      },
+      "ocr_keywords": [
+        "danamon"
+      ]
+    },
+    {
+      "code": "200",
+      "name": "PT Bank Tabungan Negara (Persero) Tbk",
+      "short_name": "BTN",
+      "type": "bank",
+      "account_length": {
+        "min": 16,
+        "max": 16
+      },
+      "ocr_keywords": [
+        "btn",
+        "bank tabungan negara"
+      ]
+    },
+    {
+      "code": "542",
+      "name": "PT Bank Jago Tbk",
+      "short_name": "Bank Jago",
+      "type": "bank",
+      "account_length": {
+        "min": 12,
+        "max": 12
+      },
+      "ocr_keywords": [
+        "jago",
+        "bank jago"
+      ]
+    },
+    {
+      "code": "535",
+      "name": "PT Bank Seabank Indonesia",
+      "short_name": "SeaBank",
+      "type": "bank",
+      "account_length": {
+        "min": 12,
+        "max": 12
+      },
+      "ocr_keywords": [
+        "seabank"
+      ]
+    },
+    {
+      "code": "028",
+      "name": "PT Bank OCBC NISP Tbk",
+      "short_name": "OCBC",
+      "type": "bank",
+      "account_length": {
+        "min": 12,
+        "max": 12
+      },
+      "ocr_keywords": [
+        "ocbc",
+        "ocbc nisp"
+      ]
+    },
+    {
+      "code": "EW_DANA",
+      "name": "DANA",
+      "short_name": "DANA",
+      "type": "ewallet",
+      "account_length": null,
+      "ocr_keywords": [
+        "dana"
+      ]
+    },
+    {
+      "code": "EW_OVO",
+      "name": "OVO",
+      "short_name": "OVO",
+      "type": "ewallet",
+      "account_length": null,
+      "ocr_keywords": [
+        "ovo"
+      ]
+    },
+    {
+      "code": "EW_GOPAY",
+      "name": "GoPay",
+      "short_name": "GoPay",
+      "type": "ewallet",
+      "account_length": null,
+      "ocr_keywords": [
+        "gopay",
+        "go-pay"
+      ]
+    },
+    {
+      "code": "EW_SHOPEE",
+      "name": "ShopeePay",
+      "short_name": "ShopeePay",
+      "type": "ewallet",
+      "account_length": null,
+      "ocr_keywords": [
+        "shopeepay",
+        "shopee pay"
+      ]
+    },
+    {
+      "code": "EW_LINKAJA",
+      "name": "LinkAja",
+      "short_name": "LinkAja",
+      "type": "ewallet",
+      "account_length": null,
+      "ocr_keywords": [
+        "linkaja",
+        "link aja"
+      ]
+    }
+  ],
+  "lenders": {
+    "source_date": null,
+    "sample": true,
+    "note": "Data contoh untuk pengembangan. Ganti dengan daftar resmi OJK lewat impor CSV (M5).",
+    "items": [
+      {
+        "name": "AdaKami",
+        "company_name": "PT Pembiayaan Digital Indonesia",
+        "status": "berizin"
+      },
+      {
+        "name": "Kredit Pintar",
+        "company_name": "PT Kredit Pintar Indonesia",
+        "status": "berizin"
+      },
+      {
+        "name": "EasyCash",
+        "company_name": "PT Indonesia Fintopia Technology",
+        "status": "berizin"
+      },
+      {
+        "name": "Rupiah Cepat",
+        "company_name": "PT Kredit Utama Fintech Indonesia",
+        "status": "berizin"
+      },
+      {
+        "name": "KoinWorks",
+        "company_name": "PT Lunaria Annua Teknologi",
+        "status": "berizin"
+      },
+      {
+        "name": "Modalku",
+        "company_name": "PT Mitrausaha Indonesia Grup",
+        "status": "berizin"
+      },
+      {
+        "name": "Amartha",
+        "company_name": "PT Amartha Mikro Fintek",
+        "status": "berizin"
+      },
+      {
+        "name": "Danamas",
+        "company_name": "PT Pasar Dana Pinjaman",
+        "status": "berizin"
+      }
+    ]
+  },
+  "report_channels": [
+    {
+      "key": "cekrekening",
+      "name": "CekRekening.id (Komdigi)",
+      "url": "https://cekrekening.id",
+      "applies_to": [
+        "bank_account",
+        "ewallet"
+      ]
+    },
+    {
+      "key": "aduannomor",
+      "name": "AduanNomor.id (Komdigi)",
+      "url": "https://aduannomor.id",
+      "applies_to": [
+        "phone"
+      ]
+    },
+    {
+      "key": "kredibel",
+      "name": "Kredibel",
+      "url": "https://www.kredibel.com",
+      "applies_to": [
+        "bank_account",
+        "phone"
       ]
     }
   ]

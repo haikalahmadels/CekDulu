@@ -1,3 +1,4 @@
+import 'identifier.dart';
 import 'verdict.dart';
 
 /// One item of `POST /signals/batch` (API.md §8).
@@ -23,4 +24,5 @@ class RemoteResult {
 typedef FetchSignals = Future<Map<String, RemoteResult>?> Function({
   List<(String ref, String url)> urls,
   List<(String ref, String sha256)> apkHashes,
+  List<(String ref, IdentifierRef id)> identifiers,
 });

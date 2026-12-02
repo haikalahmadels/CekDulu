@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../domain/entities/identifier.dart';
 import '../../domain/entities/remote_signals.dart';
 import '../../domain/entities/verdict.dart';
 
@@ -14,6 +15,7 @@ class SignalsApi {
   Future<Map<String, RemoteResult>?> fetch({
     List<(String ref, String url)> urls = const [],
     List<(String ref, String sha256)> apkHashes = const [],
+    List<(String ref, IdentifierRef id)> identifiers = const [],
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
@@ -22,6 +24,17 @@ class SignalsApi {
           if (urls.isNotEmpty)
             'urls': [
               for (final (r, u) in urls) {'ref': r, 'url': u},
+            ],
+          if (identifiers.isNotEmpty)
+            'identifiers': [
+              for (final (r, id) in identifiers)
+                {
+                  'ref': r,
+                  'type': id.apiType,
+                  'value': id.number,
+                  if (id.institution != null)
+                    'institution_code': id.institution!.code,
+                },
             ],
           if (apkHashes.isNotEmpty)
             'apk_hashes': [
@@ -50,7 +63,11 @@ class SignalsApi {
                 ),
             ],
             info: Map<String, Object?>.from(
-              (item['url_info'] ?? item['hash_info'] ?? const {}) as Map,
+              (item['url_info'] ??
+                      item['hash_info'] ??
+                      item['identifier_info'] ??
+                      const {})
+                  as Map,
             ),
           ),
       };

@@ -17,6 +17,14 @@ class HomeScreen extends StatelessWidget {
     context.push('/scan', extra: input);
   }
 
+  Future<void> _pickImages(BuildContext context) async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    final paths = [for (final f in files) ?f.path];
+    if (paths.isEmpty || !context.mounted) return;
+    // PRD F-06 AC4: up to 5 images per check.
+    context.push('/scan', extra: ImagesInput(paths.take(5).toList()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -48,9 +56,21 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _ActionTile(
+              icon: Icons.pin_rounded,
+              label: 'Cek nomor HP / rekening',
+              onTap: () => context.push('/input/identifier'),
+            ),
+            const SizedBox(height: 12),
+            _ActionTile(
               icon: Icons.inventory_2_rounded,
               label: 'Cek file aplikasi (APK)',
               onTap: () => _pickApk(context),
+            ),
+            const SizedBox(height: 12),
+            _ActionTile(
+              icon: Icons.image_search_rounded,
+              label: 'Cek screenshot',
+              onTap: () => _pickImages(context),
             ),
             const SizedBox(height: 24),
             Card(

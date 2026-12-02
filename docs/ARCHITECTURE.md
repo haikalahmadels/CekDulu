@@ -645,7 +645,7 @@ Dibangun backend dari tabel aturan dan disajikan sebagai satu dokumen JSON berve
 
 Format `all_of`: setiap elemen adalah grup OR; semua grup harus terpenuhi (AND-of-OR).
 
-Sampai M5 (paket dibangun dari tabel oleh `RulesPackBuilder`), sumber tunggal paket adalah `backend/resources/rules/default_rules_pack.json`; aset aplikasi `frontend/assets/rules/default_rules_pack.json` adalah salinannya dan tes `RulesPackSyncTest` memastikan keduanya identik.
+Sampai M5 (paket dibangun dari tabel oleh `RulesPackBuilder`), sumber tunggal paket adalah `backend/resources/rules/default_rules_pack.json`; aset aplikasi `frontend/assets/rules/default_rules_pack.json` adalah salinannya dan tes `RulesPackSyncTest` memastikan keduanya identik. Seeder `ReferenceDataSeeder` mengisi tabel `financial_institutions` dan `modus` dari file yang sama. Daftar pinjol (`lenders`) di paket masih **data contoh** (`sample: true`) sampai impor CSV OJK di M5.
 
 Versi dinaikkan otomatis setiap kali admin mengubah aturan, modus, merek, TLD, atau pinjol. Perangkat memeriksa versi lewat `GET /rules/version` dan mengunduh paket penuh hanya jika berbeda (ETag).
 

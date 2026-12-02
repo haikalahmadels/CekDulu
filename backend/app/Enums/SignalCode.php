@@ -23,6 +23,11 @@ enum SignalCode: string
     case InfoOfficialDomain = 'INFO_OFFICIAL_DOMAIN';
     case ApkVtMalicious = 'APK_VT_MALICIOUS';
     case ApkVtFlagged = 'APK_VT_FLAGGED';
+    case IdVerifiedReported = 'ID_VERIFIED_REPORTED';
+    case IdReported2 = 'ID_REPORTED_2';
+    case IdReported1 = 'ID_REPORTED_1';
+    case IdUnderReview = 'ID_UNDER_REVIEW';
+    case PhoneForeign = 'PHONE_FOREIGN';
 
     /** @param  array<string, mixed>  $evidence */
     public function signal(array $evidence = [], float $confidence = 1.0): array
