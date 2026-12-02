@@ -7,7 +7,6 @@ use App\Models\Report;
 use Filament\Widgets\ChartWidget;
 
 /** Top scam types reported in the last 7 days (DESIGN §12). */
-// shortcut: check-volume charts need the anonymous telemetry endpoint (F-17); add them with it.
 class ReportsByModusChart extends ChartWidget
 {
     protected ?string $heading = 'Laporan per modus, 7 hari terakhir';

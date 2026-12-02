@@ -8,6 +8,8 @@ class AppSettingsState {
     this.textScale = 1.0,
     this.retentionDays = 90,
     this.offlineOnly = false,
+    this.shareStats = true,
+    this.statsNoticeSeen = true,
   });
 
   /// DESIGN §6.2: 1.0 normal, 1.15 large, 1.3 extra large (times the system scale).
@@ -16,6 +18,12 @@ class AppSettingsState {
 
   /// PRD F-17 AC5: never contact the server for checks.
   final bool offlineOnly;
+
+  /// PRD F-17 AC6: anonymous counts for the admin dashboard, on by default.
+  final bool shareStats;
+
+  /// The first-start explanation of [shareStats] was dismissed.
+  final bool statsNoticeSeen;
 }
 
 final settingsProvider =
@@ -31,6 +39,8 @@ class SettingsController extends AsyncNotifier<AppSettingsState> {
     textScale: double.tryParse(await _repo.setting('text_scale') ?? '') ?? 1.0,
     retentionDays: await _repo.retentionDays(),
     offlineOnly: await _repo.setting('offline_only') == 'true',
+    shareStats: await _repo.setting('share_stats') != 'false',
+    statsNoticeSeen: await _repo.setting('stats_notice_seen') == 'true',
   );
 
   Future<void> setTextScale(double v) async {
@@ -46,6 +56,12 @@ class SettingsController extends AsyncNotifier<AppSettingsState> {
 
   Future<void> setOfflineOnly(bool v) async {
     await _repo.setSetting('offline_only', '$v');
+    ref.invalidateSelf();
+  }
+
+  Future<void> setShareStats(bool v) async {
+    await _repo.setSetting('share_stats', '$v');
+    await _repo.setSetting('stats_notice_seen', 'true');
     ref.invalidateSelf();
   }
 }

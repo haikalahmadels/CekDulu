@@ -105,6 +105,15 @@ class SettingsScreen extends ConsumerWidget {
             value: s.offlineOnly,
             onChanged: c.setOfflineOnly,
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Kirim statistik anonim'),
+            subtitle: const Text(
+              'Hanya jenis pemeriksaan, tingkat risiko, dan kode modus per hari. Tanpa isi pesan, nomor, link, atau identitas HP. Dipakai untuk dasbor admin.',
+            ),
+            value: s.shareStats,
+            onChanged: c.setShareStats,
+          ),
           const Divider(height: 32),
           ListTile(
             contentPadding: EdgeInsets.zero,

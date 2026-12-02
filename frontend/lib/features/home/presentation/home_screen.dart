@@ -1,8 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/scan_input.dart';
+import '../../settings/application/settings_controller.dart';
 
 /// S-10 Beranda Periksa. Other entry points arrive with their milestones.
 class HomeScreen extends StatelessWidget {
@@ -39,6 +41,7 @@ class HomeScreen extends StatelessWidget {
               'Ragu dengan pesan, file, atau nomor? Cek dulu di sini.',
               style: t.titleLarge,
             ),
+            const _StatsNotice(),
             const SizedBox(height: 24),
             _ActionTile(
               icon: Icons.content_paste_rounded,
@@ -127,6 +130,46 @@ class _ActionTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// PRD F-17 AC6: anonymous statistics are on by default and explained once.
+class _StatsNotice extends ConsumerWidget {
+  const _StatsNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(settingsProvider).value;
+    if (s == null || s.statsNoticeSeen) return const SizedBox.shrink();
+    final c = ref.read(settingsProvider.notifier);
+    return Card(
+      margin: const EdgeInsets.only(top: 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CekDulu mengirim statistik anonim: jenis pemeriksaan dan tingkat risikonya saja, tanpa isi pesan, nomor, atau link. Bisa dimatikan kapan saja di Pengaturan.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => c.setShareStats(false),
+                  child: const Text('Matikan'),
+                ),
+                TextButton(
+                  onPressed: () => c.setShareStats(true),
+                  child: const Text('Mengerti'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

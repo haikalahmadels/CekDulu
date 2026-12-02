@@ -26,18 +26,22 @@ Map<String, dynamic>? guardianAlertPayload(
   if (level == null) return null;
   return {
     'client_event_id': eventId ?? uuidV4(),
-    'scan_type': switch ((inputType, v.overall.entity.type)) {
-      ('image', _) => 'image',
-      (_, EntityType.apk) => 'apk',
-      (_, EntityType.url) => 'link',
-      (_, EntityType.text) => 'text',
-      _ => 'identifier',
-    },
+    'scan_type': scanTypeOf(v, inputType),
     'level': level,
     'modus_codes': v.overall.modusCodes.take(2).toList(),
     'occurred_at': v.createdAt.toUtc().toIso8601String(),
   };
 }
+
+/// API `ScanType` of a check: apk, link, identifier, text or image.
+String scanTypeOf(ScanVerdict v, String inputType) =>
+    switch ((inputType, v.overall.entity.type)) {
+      ('image', _) => 'image',
+      (_, EntityType.apk) => 'apk',
+      (_, EntityType.url) => 'link',
+      (_, EntityType.text) => 'text',
+      _ => 'identifier',
+    };
 
 String uuidV4() {
   final r = Random.secure();

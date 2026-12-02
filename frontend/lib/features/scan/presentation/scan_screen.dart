@@ -14,6 +14,7 @@ import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/entity_extractor.dart';
 import '../../../domain/scan/scan_orchestrator.dart';
+import '../../../core/telemetry/telemetry.dart';
 import '../../guardian/application/guardian_notifier.dart';
 import '../../history/data/history_repository.dart';
 import '../../settings/application/settings_controller.dart';
@@ -152,6 +153,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       ref
           .read(guardianNotifierProvider)
           .afterScan(verdict, inputType: inputType);
+      ref.read(telemetryProvider).record(verdict, inputType: inputType);
       try {
         await ref
             .read(historyRepositoryProvider)

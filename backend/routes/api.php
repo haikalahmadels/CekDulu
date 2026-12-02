@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RulesController;
 use App\Http\Controllers\Api\V1\SignalsController;
+use App\Http\Controllers\Api\V1\TelemetryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -17,6 +18,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/rules/pack', [RulesController::class, 'pack']);
     });
     Route::post('/signals/batch', [SignalsController::class, 'batch'])->middleware('throttle:signals');
+    Route::post('/telemetry/events', [TelemetryController::class, 'store'])->middleware('throttle:telemetry');
 
     Route::middleware('throttle:auth')->group(function () {
         Route::post('/auth/register', [AuthController::class, 'register']);

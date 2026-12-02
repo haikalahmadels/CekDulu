@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
 
         // NFR-S2 / API.md §4
         RateLimiter::for('signals', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('telemetry', fn (Request $request) => Limit::perHour(20)->by($request->ip()));
         RateLimiter::for('rules', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
         // A 6-digit code space is small: redeeming is throttled hard per account (ERD §4.6).
