@@ -645,7 +645,7 @@ Dibangun backend dari tabel aturan dan disajikan sebagai satu dokumen JSON berve
 
 Format `all_of`: setiap elemen adalah grup OR; semua grup harus terpenuhi (AND-of-OR).
 
-Sampai M5 (paket dibangun dari tabel oleh `RulesPackBuilder`), sumber tunggal paket adalah `backend/resources/rules/default_rules_pack.json`; aset aplikasi `frontend/assets/rules/default_rules_pack.json` adalah salinannya dan tes `RulesPackSyncTest` memastikan keduanya identik. Seeder `ReferenceDataSeeder` mengisi tabel `financial_institutions` dan `modus` dari file yang sama. Daftar pinjol (`lenders`) berisi 94 penyelenggara berizin dari Direktori LPBBTI OJK per 14 Agustus 2026 (CSV sumber di `backend/database/data/`); impor dari dashboard admin menyusul di M5.
+`RulesPackBuilder` menyusun paket dari file dasar `backend/resources/rules/default_rules_pack.json` ditambah data yang dikelola admin: `risk_signals` (+ `signal_modus`), `modus`, dan `licensed_lenders`. Pola teks, daftar kata, ambang, merek, dan lembaga keuangan masih dari file dasar (belum bisa diubah dari dashboard). Versi baru hanya diterbitkan bila checksum berubah. Aset aplikasi `frontend/assets/rules/default_rules_pack.json` sama dengan file dasar (dijaga `RulesPackSyncTest`) dan menjadi cadangan sebelum aplikasi pertama kali tersinkron.
 
 Versi dinaikkan otomatis setiap kali admin mengubah aturan, modus, merek, TLD, atau pinjol. Perangkat memeriksa versi lewat `GET /rules/version` dan mengunduh paket penuh hanya jika berbeda (ETag).
 

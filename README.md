@@ -37,6 +37,8 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 
 Tes: `cd backend && ./vendor/bin/pest` · `cd frontend && flutter test`.
 
+Dashboard admin (Filament): `http://127.0.0.1:8000/admin`, masuk dengan akun admin atau moderator di bawah. Perubahan sinyal, modus, atau impor CSV pinjol menerbitkan versi aturan baru; aplikasi mengunduhnya saat dibuka.
+
 ## Akun demo (lokal)
 
 Dibuat oleh `UserSeeder`; kata sandi = `DEMO_PASSWORD` di `.env`, atau nilai bawaan di `backend/database/seeders/UserSeeder.php`. Umur akun dimundurkan 3 hari agar bisa langsung melapor.

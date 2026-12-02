@@ -159,6 +159,7 @@ class Lender {
 class RulesPack {
   const RulesPack({
     required this.version,
+    this.checksum,
     required this.caution,
     required this.danger,
     required this.overrideMin,
@@ -178,6 +179,9 @@ class RulesPack {
   });
 
   final String version;
+
+  /// SHA-256 of a server-published pack; null for the bundled asset.
+  final String? checksum;
   final int caution;
   final int danger;
   final int overrideMin;
@@ -211,6 +215,7 @@ class RulesPack {
     final lists = (j['keyword_lists'] as Map<String, dynamic>?) ?? const {};
     return RulesPack(
       version: j['version'] as String,
+      checksum: j['checksum'] as String?,
       caution: t['caution'] as int,
       danger: t['danger'] as int,
       overrideMin: t['override_min'] as int,

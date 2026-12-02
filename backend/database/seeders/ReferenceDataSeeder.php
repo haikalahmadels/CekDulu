@@ -12,7 +12,7 @@ class ReferenceDataSeeder extends Seeder
 {
     public function run(RulesPack $rules): void
     {
-        foreach ($rules->all()['institutions'] as $i) {
+        foreach ($rules->base()['institutions'] as $i) {
             FinancialInstitution::updateOrCreate(['code' => $i['code']], [
                 'name' => $i['name'],
                 'short_name' => $i['short_name'],
@@ -22,7 +22,7 @@ class ReferenceDataSeeder extends Seeder
                 'ocr_keywords' => $i['ocr_keywords'],
             ]);
         }
-        foreach ($rules->all()['modus'] as $order => $m) {
+        foreach ($rules->base()['modus'] as $order => $m) {
             Modus::updateOrCreate(['code' => $m['code']], [
                 'title' => $m['title'],
                 'summary' => $m['summary'],

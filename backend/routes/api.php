@@ -4,11 +4,16 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DisputeController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\RulesController;
 use App\Http\Controllers\Api\V1\SignalsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::get('/health', HealthController::class);
+    Route::middleware('throttle:rules')->group(function () {
+        Route::get('/rules/version', [RulesController::class, 'version']);
+        Route::get('/rules/pack', [RulesController::class, 'pack']);
+    });
     Route::post('/signals/batch', [SignalsController::class, 'batch'])->middleware('throttle:signals');
 
     Route::middleware('throttle:auth')->group(function () {

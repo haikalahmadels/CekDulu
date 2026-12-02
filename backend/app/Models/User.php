@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\AlertThreshold;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password', 'contact_phone_encrypted'])]
 #[Hidden(['password', 'remember_token', 'contact_phone_encrypted'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -39,6 +41,12 @@ class User extends Authenticatable
             'guardian_paused_until' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    /** Only active admins and moderators reach the dashboard (PRD F-16 AC1). */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active && in_array($this->role, [UserRole::Admin, UserRole::Moderator], true);
     }
 
     public function reports(): HasMany

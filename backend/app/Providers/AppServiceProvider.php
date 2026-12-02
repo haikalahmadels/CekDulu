@@ -15,6 +15,7 @@ use App\Models\Dispute;
 use App\Models\Report;
 use App\Services\Identifier\BlindIndexer;
 use App\Services\Rules\RulesPack;
+use App\Services\Rules\RulesPackBuilder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RulesPack::class, fn () => new RulesPack(config('cekdulu.rules_pack_path')));
+        $this->app->singleton(RulesPackBuilder::class, fn () => new RulesPackBuilder(config('cekdulu.rules_pack_path')));
         $this->app->singleton(BlindIndexer::class, fn () => new BlindIndexer(config('cekdulu.identifier_hmac_key')));
 
         // ADR-009: every external service has a Fake for tests, demos and missing keys.
@@ -49,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
 
         // NFR-S2 / API.md §4
         RateLimiter::for('signals', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('rules', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
         RateLimiter::for('disputes', fn (Request $request) => Limit::perDay(3)->by((string) $request->user()?->id));
 

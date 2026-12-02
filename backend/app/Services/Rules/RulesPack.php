@@ -2,20 +2,37 @@
 
 namespace App\Services\Rules;
 
+use App\Models\RulesVersion;
+use Throwable;
+
 /**
- * Read access to the rules pack (brands, keyword lists). The JSON file is the
- * single source shared with the app's bundled asset; a test keeps them equal.
+ * Read access to the current rules pack: the latest published version, or the
+ * base file before anything is published (fresh install, tests).
  */
-// shortcut: file-backed; M5 builds the pack from admin-managed tables (RulesPackBuilder).
 class RulesPack
 {
     private ?array $pack = null;
 
-    public function __construct(private readonly string $path) {}
+    public function __construct(private readonly string $basePath) {}
 
     public function all(): array
     {
-        return $this->pack ??= json_decode(file_get_contents($this->path), true, flags: JSON_THROW_ON_ERROR);
+        if ($this->pack !== null) {
+            return $this->pack;
+        }
+        try {
+            $published = RulesVersion::latestPublished()?->pack_json;
+        } catch (Throwable) {
+            $published = null; // no database or table yet: use the base file
+        }
+
+        return $this->pack = json_decode($published ?? file_get_contents($this->basePath), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** The shipped base file, identical to the app's bundled asset. */
+    public function base(): array
+    {
+        return json_decode(file_get_contents($this->basePath), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /** @return list<string> */
@@ -28,5 +45,10 @@ class RulesPack
     public function brands(): array
     {
         return $this->all()['brands'] ?? [];
+    }
+
+    public function forget(): void
+    {
+        $this->pack = null;
     }
 }
