@@ -42,4 +42,10 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /** An account older than the 24-hour reporting cooldown (PRD F-13 AC2). */
+    public function canReport(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->forceFill(['created_at' => now()->subDays(2)])->saveQuietly());
+    }
 }

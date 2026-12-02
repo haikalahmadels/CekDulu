@@ -11,9 +11,13 @@ use App\Clients\SafeBrowsing\SafeBrowsingClient;
 use App\Clients\VirusTotal\FakeVirusTotalClient;
 use App\Clients\VirusTotal\HttpVirusTotalClient;
 use App\Clients\VirusTotal\VirusTotalClient;
+use App\Models\Dispute;
+use App\Models\Report;
 use App\Services\Identifier\BlindIndexer;
 use App\Services\Rules\RulesPack;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -40,7 +44,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // ERD §4.2: short morph names in evidences.evidenceable_type.
+        Relation::morphMap(['report' => Report::class, 'dispute' => Dispute::class]);
+
         // NFR-S2 / API.md §4
         RateLimiter::for('signals', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
+        RateLimiter::for('disputes', fn (Request $request) => Limit::perDay(3)->by((string) $request->user()?->id));
+
+        // The app has no web reset page: the e-mail carries the code to type in the app.
+        ResetPassword::createUrlUsing(fn ($user, string $token) => "cekdulu://reset-password?token={$token}&email=".urlencode($user->email));
     }
 }

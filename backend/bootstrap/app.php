@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ApiException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -29,12 +30,16 @@ return Application::configure(basePath: dirname(__DIR__))
             $status,
         );
 
+        // Business refusals are expected answers, not errors worth logging.
+        $exceptions->dontReport(ApiException::class);
+
         $exceptions->render(function (Throwable $e, Request $request) use ($error) {
             if (! $request->is('api/*')) {
                 return null;
             }
 
             return match (true) {
+                $e instanceof ApiException => $error($e->status, $e->errorCode, $e->getMessage(), $e->details),
                 $e instanceof ValidationException => $error(422, 'VALIDATION_FAILED', 'Data yang dikirim belum valid.', ['fields' => $e->errors()]),
                 $e instanceof AuthenticationException => $error(401, 'UNAUTHENTICATED', 'Silakan masuk terlebih dahulu.'),
                 $e instanceof AuthorizationException => $error(403, 'FORBIDDEN', 'Anda tidak berhak melakukan ini.'),

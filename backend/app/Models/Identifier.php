@@ -6,6 +6,7 @@ use App\Enums\IdentifierStatus;
 use App\Enums\IdentifierType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A reported number. Looked up only by blind_index; the raw value is encrypted (ARCHITECTURE §10.4). */
 class Identifier extends Model
@@ -35,5 +36,15 @@ class Identifier extends Model
     public function topModus(): BelongsTo
     {
         return $this->belongsTo(Modus::class, 'top_modus_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class);
     }
 }
