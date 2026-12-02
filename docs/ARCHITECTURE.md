@@ -150,7 +150,7 @@ flowchart TB
 | Admin panel | Filament (versi stabil yang kompatibel) | — |
 | Antrean | Queue driver `database` | Tanpa Redis |
 | Penjadwal | Laravel Scheduler | Purge data kedaluwarsa |
-| Parsing domain | `jeremykendall/php-domain-parser` | Menentukan *registrable domain* (eTLD+1) secara benar |
+| Parsing domain | Daftar sufiks dua tingkat di `DomainInspector` (`co.id`, `go.id`, `ac.id`, …) | Cukup untuk domain Indonesia; ganti ke `jeremykendall/php-domain-parser` bila domain non-ID perlu akurat |
 | IDN/punycode | Ekstensi PHP `intl` (`idn_to_ascii`/`idn_to_utf8`) | Deteksi homograf |
 | Push | `kreait/laravel-firebase` (FCM HTTP v1) | Di balik interface `PushNotifier` |
 | Email (dev) | Mailpit / driver `log` | Reset kata sandi |
@@ -481,7 +481,7 @@ flowchart TB
     AGG --> OUT[Response: sinyal + rantai redirect + domain akhir]
 ```
 
-- **SafeUrlFetcher** memakai redirect manual (`allow_redirects: false`), timeout 3 dtk per lompatan & 8 dtk total, metode `HEAD` lalu `GET` dengan batas unduhan 64 KB (cukup untuk membaca header `Content-Type`/`Content-Disposition` guna mendeteksi unduhan APK).
+- **SafeUrlFetcher** memakai redirect manual (`allow_redirects: false`), timeout 3 dtk per lompatan & 8 dtk total, metode `GET` yang **dihentikan begitu header diterima** (opsi Guzzle `on_headers`), sehingga body tidak pernah diunduh; header `Content-Type`/`Content-Disposition` cukup untuk mendeteksi unduhan APK. Opsi `stream` tidak dipakai karena mengganti handler cURL dan membuat `CURLOPT_RESOLVE` (pin IP) diabaikan.
 - **SsrfGuard** (lihat §10.3) dipanggil **pada setiap lompatan**.
 - Kegagalan Safe Browsing/RDAP tidak menggagalkan respons; respons menandai sumber yang gagal di `sources`.
 
@@ -644,6 +644,8 @@ Dibangun backend dari tabel aturan dan disajikan sebagai satu dokumen JSON berve
 ```
 
 Format `all_of`: setiap elemen adalah grup OR; semua grup harus terpenuhi (AND-of-OR).
+
+Sampai M5 (paket dibangun dari tabel oleh `RulesPackBuilder`), sumber tunggal paket adalah `backend/resources/rules/default_rules_pack.json`; aset aplikasi `frontend/assets/rules/default_rules_pack.json` adalah salinannya dan tes `RulesPackSyncTest` memastikan keduanya identik.
 
 Versi dinaikkan otomatis setiap kali admin mengubah aturan, modus, merek, TLD, atau pinjol. Perangkat memeriksa versi lewat `GET /rules/version` dan mengunduh paket penuh hanya jika berbeda (ETag).
 

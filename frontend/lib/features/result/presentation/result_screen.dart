@@ -9,7 +9,7 @@ import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/verdict.dart';
 import 'result_copy.dart';
 
-/// S-15: result of a single-entity check.
+/// S-15 (single entity) and S-16 (message with several parts).
 class ResultScreen extends ConsumerStatefulWidget {
   const ResultScreen({super.key, required this.id});
 
@@ -33,6 +33,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final scan = ref.watch(verdictStoreProvider)[widget.id];
     final pack = ref.watch(rulesPackProvider).value;
     final t = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     if (scan == null) {
       return Scaffold(
@@ -45,8 +46,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     }
 
     final v = scan.overall;
+    final multi = scan.entities.length > 1;
+    final message = scan.entities
+        .where((e) => e.entity.type == EntityType.text)
+        .firstOrNull;
     final modus = [for (final code in v.modusCodes) ?pack?.modus[code]];
-    final details = v.entity.details.entries.where((e) => e.value != null);
+    final isApk = v.entity.type == EntityType.apk;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Hasil Pemeriksaan')),
@@ -54,21 +59,26 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            RiskHeroCard(verdict: v, decision: decisionSentence(v)),
-            if (v.failedSources.isNotEmpty ||
-                v.confidence != Confidence.high) ...[
+            RiskHeroCard(
+              verdict: v,
+              decision: decisionSentence(v),
+              subject: multi
+                  ? 'Pesan berisi ${scan.entities.length - (message == null ? 0 : 1)} link'
+                  : subjectOf(v.entity),
+            ),
+            if (v.confidence != Confidence.high) ...[
               const SizedBox(height: 12),
               Text(
-                'Hasil ini memakai pemeriksaan di HP Anda saja.',
-                style: t.bodySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                v.failedSources.isEmpty
+                    ? 'Hasil ini memakai pemeriksaan di HP Anda.'
+                    : 'Server CekDulu tidak bisa dihubungi atau belum lengkap. Hasil ini sebagian besar memakai pemeriksaan di HP Anda.',
+                style: t.bodySmall!.copyWith(color: muted),
               ),
             ],
             const SizedBox(height: 24),
             Text('Yang perlu Anda lakukan', style: t.titleMedium),
             const SizedBox(height: 8),
-            for (final (i, step) in apkSteps(v.level).indexed)
+            for (final (i, step) in nextSteps(v.entity.type, v.level).indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text('${i + 1}. $step', style: t.bodyMedium),
@@ -80,27 +90,41 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   foregroundColor: RiskPalette.danger.accent,
                   side: BorderSide(color: RiskPalette.danger.accent),
                 ),
-                onPressed: () => context.push('/result/${widget.id}/emergency'),
-                child: const Text('Saya sudah telanjur menginstal'),
+                onPressed: () => context.push(
+                  '/result/${widget.id}/emergency',
+                  extra: isApk ? 0 : 1,
+                ),
+                child: Text(
+                  isApk
+                      ? 'Saya sudah telanjur menginstal'
+                      : 'Saya sudah telanjur…',
+                ),
               ),
             ],
-            if (v.signals.isNotEmpty) ...[
+            if (multi) ...[
               const SizedBox(height: 24),
-              Text(
-                '${v.level == RiskLevel.safe ? 'Catatan' : 'Kenapa ${v.level == RiskLevel.danger ? 'berbahaya' : 'mencurigakan'}'}? '
-                '(${v.signals.length} temuan)',
-                style: t.titleMedium,
-              ),
+              Text('Rincian per bagian', style: t.titleMedium),
+              const SizedBox(height: 8),
+              for (final e in scan.entities)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _EntityCard(verdict: e),
+                ),
+            ] else ...[
+              _Findings(v),
+              _Details(v.entity),
+            ],
+            if (message != null &&
+                message.signals.any(
+                  (s) => s.signal.evidence['start'] != null,
+                )) ...[
+              const SizedBox(height: 24),
+              Text('Bagian pesan yang mencurigakan', style: t.titleMedium),
               const SizedBox(height: 8),
               Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final (i, s) in v.signals.indexed) ...[
-                      if (i > 0) const Divider(height: 1),
-                      FindingTile(signal: s),
-                    ],
-                  ],
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _HighlightedText(message),
                 ),
               ),
             ],
@@ -120,33 +144,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   ),
                 ),
             ],
-            if (details.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ExpansionTile(
-                  title: const Text('Detail teknis'),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final e in details)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: SelectableText(
-                          '${e.key}\n${e.value}',
-                          style: t.bodySmall,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
             const SizedBox(height: 24),
             Text(
               'Hasil ini adalah indikasi dari pemeriksaan otomatis, bukan kepastian.',
-              style: t.bodySmall!.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: t.bodySmall!.copyWith(color: muted),
             ),
             const SizedBox(height: 16),
             FilledButton(
@@ -157,5 +158,156 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         ),
       ),
     );
+  }
+}
+
+class _Findings extends StatelessWidget {
+  const _Findings(this.v);
+
+  final EntityVerdict v;
+
+  @override
+  Widget build(BuildContext context) {
+    if (v.signals.isEmpty) return const SizedBox.shrink();
+    final title = switch (v.level) {
+      RiskLevel.danger => 'Kenapa berbahaya?',
+      RiskLevel.caution => 'Kenapa mencurigakan?',
+      RiskLevel.safe => 'Catatan',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '$title (${v.signals.length} temuan)',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (i, s) in v.signals.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  FindingTile(signal: s),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Details extends StatelessWidget {
+  const _Details(this.entity);
+
+  final Entity entity;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = entity.details.entries.where((e) => e.value != null);
+    if (details.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          title: const Text('Detail teknis'),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final e in details)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SelectableText(
+                  '${e.key}\n${e.value}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// DESIGN §7 `EntityResultCard`: one part of a message, expandable to its findings.
+class _EntityCard extends StatelessWidget {
+  const _EntityCard({required this.verdict});
+
+  final EntityVerdict verdict;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RiskBadge(verdict: verdict),
+            const SizedBox(height: 6),
+            Text(entityTypeLabel(verdict.entity.type), style: t.bodySmall),
+            Text(
+              subjectOf(verdict.entity),
+              style: t.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+            ),
+            if (verdict.signals.isNotEmpty)
+              Text(verdict.signals.first.title, style: t.bodySmall),
+          ],
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
+        children: [
+          for (final s in verdict.signals) FindingTile(signal: s),
+          if (verdict.signals.isEmpty)
+            const ListTile(title: Text('Tidak ada temuan.')),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _Details(verdict.entity),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The original message with trigger phrases marked (PRD F-08 AC3).
+class _HighlightedText extends StatelessWidget {
+  const _HighlightedText(this.message);
+
+  final EntityVerdict message;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = message.entity.value;
+    final ranges = [
+      for (final s in message.signals)
+        if (s.signal.evidence['start'] case final int start)
+          (start, s.signal.evidence['end'] as int),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+
+    final base = Theme.of(context).textTheme.bodyMedium!;
+    final mark = base.copyWith(
+      backgroundColor: RiskPalette.caution.container,
+      color: RiskPalette.caution.onContainer,
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline, // not colour alone (NFR-A4)
+    );
+    final spans = <TextSpan>[];
+    var at = 0;
+    for (final (start, end) in ranges) {
+      if (start < at) continue; // overlapping match already marked
+      spans
+        ..add(TextSpan(text: text.substring(at, start)))
+        ..add(TextSpan(text: text.substring(start, end), style: mark));
+      at = end;
+    }
+    spans.add(TextSpan(text: text.substring(at)));
+    return SelectableText.rich(TextSpan(style: base, children: spans));
   }
 }

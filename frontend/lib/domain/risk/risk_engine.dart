@@ -15,9 +15,17 @@ class RiskEngine {
     bool onlineChecked = false,
     List<String> failedSources = const [],
     bool minimalData = false,
+    Set<String> comboContext = const {},
   }) {
-    final scored = <ScoredSignal>[];
+    // The same code from device and server counts once, at its best confidence.
+    final unique = <String, Signal>{};
     for (final s in signals) {
+      final seen = unique[s.code];
+      if (seen == null || s.confidence > seen.confidence) unique[s.code] = s;
+    }
+
+    final scored = <ScoredSignal>[];
+    for (final s in unique.values) {
       final rule = pack.signals[s.code];
       if (rule == null) continue; // no active rule → ignored
       scored.add(
@@ -34,9 +42,13 @@ class RiskEngine {
       );
     }
 
-    final codes = {for (final s in scored) s.signal.code};
+    // comboContext: codes found elsewhere in the same message (cross-entity
+    // combos, PRD §7.4). A combo still needs at least one code of its own here.
+    final own = {for (final s in scored) s.signal.code};
+    final codes = {...own, ...comboContext};
     for (final c in pack.combos) {
-      if (c.allOf.every((group) => group.any(codes.contains))) {
+      if (c.allOf.every((group) => group.any(codes.contains)) &&
+          c.allOf.any((group) => group.any(own.contains))) {
         scored.add(
           ScoredSignal(
             signal: Signal(c.code),

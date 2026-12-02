@@ -42,6 +42,12 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             _ActionTile(
+              icon: Icons.content_paste_rounded,
+              label: 'Tempel pesan atau link',
+              onTap: () => context.push('/input/text'),
+            ),
+            const SizedBox(height: 12),
+            _ActionTile(
               icon: Icons.inventory_2_rounded,
               label: 'Cek file aplikasi (APK)',
               onTap: () => _pickApk(context),

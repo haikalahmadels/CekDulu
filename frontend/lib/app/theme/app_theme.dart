@@ -65,6 +65,7 @@ abstract final class AppTheme {
     );
     return ThemeData(
       colorScheme: scheme,
+      fontFamily: 'PlusJakartaSans', // bundled (DESIGN §6.2), works offline
       scaffoldBackgroundColor: const Color(0xFFF7F8F7),
       textTheme: text,
       materialTapTargetSize: MaterialTapTargetSize.padded,

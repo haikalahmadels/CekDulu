@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 /// S-18 "Saya sudah telanjur…" (PRD F-09 AC8). Static, works offline.
 class EmergencyScreen extends StatelessWidget {
-  const EmergencyScreen({super.key});
+  const EmergencyScreen({super.key, this.initialCase = 0});
+
+  /// Which case opens first: 0 APK, 1 link, 2 transfer, 3 OTP.
+  final int initialCase;
 
   static const _cases = [
     (
@@ -59,7 +62,7 @@ class EmergencyScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(top: 16),
                 clipBehavior: Clip.antiAlias,
                 child: ExpansionTile(
-                  initiallyExpanded: i == 0,
+                  initiallyExpanded: i == initialCase,
                   title: Text(title, style: t.titleMedium),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,

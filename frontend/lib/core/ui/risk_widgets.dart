@@ -23,10 +23,12 @@ class RiskHeroCard extends StatelessWidget {
     super.key,
     required this.verdict,
     required this.decision,
+    required this.subject,
   });
 
   final EntityVerdict verdict;
   final String decision;
+  final String subject;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class RiskHeroCard extends StatelessWidget {
       container: true,
       label:
           '$label, skor ${verdict.score} dari 100. $decision '
-          '${verdict.entity.value}. Keyakinan $confidence.',
+          '$subject. Keyakinan $confidence.',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -73,7 +75,7 @@ class RiskHeroCard extends StatelessWidget {
             Text(decision, style: t.bodyLarge!.copyWith(color: p.onContainer)),
             const SizedBox(height: 12),
             Text(
-              verdict.entity.value,
+              subject,
               style: t.bodyMedium!.copyWith(
                 color: p.onContainer,
                 fontWeight: FontWeight.w600,
@@ -181,6 +183,39 @@ class PrivacyNote extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Small level label for lists (DESIGN §7 `RiskBadge`): icon + text, never colour alone.
+class RiskBadge extends StatelessWidget {
+  const RiskBadge({super.key, required this.verdict});
+
+  final EntityVerdict verdict;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RiskPalette.of(verdict.level);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: p.container,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(p.icon, size: 18, color: p.accent),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '${levelLabel(verdict)} · ${verdict.score}',
+              style: Theme.of(context).textTheme.labelLarge!
+                  .copyWith(color: p.onContainer),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

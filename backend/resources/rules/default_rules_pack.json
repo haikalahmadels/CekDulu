@@ -1,0 +1,950 @@
+{
+  "version": "2026.12.03-bundled-2",
+  "checksum": null,
+  "thresholds": {
+    "caution": 30,
+    "danger": 70,
+    "override_min": 85
+  },
+  "signals": [
+    {
+      "code": "APK_SMS_RECEIVE",
+      "category": "apk",
+      "weight": 0.45,
+      "override": false,
+      "title": "Bisa membaca SMS masuk",
+      "explanation": "Aplikasi ini bisa menangkap SMS masuk, termasuk kode OTP bank Anda.",
+      "technical_note": "Meminta izin android.permission.RECEIVE_SMS",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_TAGIHAN"
+      ]
+    },
+    {
+      "code": "APK_SMS_READ",
+      "category": "apk",
+      "weight": 0.45,
+      "override": false,
+      "title": "Bisa membaca semua SMS",
+      "explanation": "Aplikasi ini bisa membaca semua SMS Anda, termasuk kode OTP.",
+      "technical_note": "Meminta izin android.permission.READ_SMS",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_TAGIHAN"
+      ]
+    },
+    {
+      "code": "APK_SMS_SEND",
+      "category": "apk",
+      "weight": 0.35,
+      "override": false,
+      "title": "Bisa mengirim SMS diam-diam",
+      "explanation": "Aplikasi ini bisa mengirim SMS tanpa sepengetahuan Anda.",
+      "technical_note": "Meminta izin android.permission.SEND_SMS",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_TAGIHAN"
+      ]
+    },
+    {
+      "code": "APK_ACCESSIBILITY",
+      "category": "apk",
+      "weight": 0.6,
+      "override": false,
+      "title": "Bisa mengendalikan layar",
+      "explanation": "Aplikasi ini bisa melihat dan mengendalikan layar HP Anda.",
+      "technical_note": "Memiliki service dengan izin android.permission.BIND_ACCESSIBILITY_SERVICE",
+      "modus": [
+        "MOD_APK_BANK_PALSU",
+        "MOD_APK_UNDANGAN"
+      ]
+    },
+    {
+      "code": "APK_NOTIF_LISTENER",
+      "category": "apk",
+      "weight": 0.45,
+      "override": false,
+      "title": "Bisa membaca semua notifikasi",
+      "explanation": "Aplikasi ini bisa membaca semua notifikasi, termasuk kode OTP.",
+      "technical_note": "Memiliki service dengan izin android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
+      ]
+    },
+    {
+      "code": "APK_DEVICE_ADMIN",
+      "category": "apk",
+      "weight": 0.5,
+      "override": false,
+      "title": "Bisa mengunci HP dan sulit dihapus",
+      "explanation": "Aplikasi ini meminta akses admin perangkat, sehingga bisa mengunci HP dan sulit dihapus.",
+      "technical_note": "Memiliki receiver dengan izin android.permission.BIND_DEVICE_ADMIN",
+      "modus": [
+        "MOD_APK_BANK_PALSU"
+      ]
+    },
+    {
+      "code": "APK_OVERLAY",
+      "category": "apk",
+      "weight": 0.3,
+      "override": false,
+      "title": "Bisa menampilkan layar palsu",
+      "explanation": "Aplikasi ini bisa menampilkan layar palsu di atas aplikasi lain, misalnya layar login bank.",
+      "technical_note": "Meminta izin android.permission.SYSTEM_ALERT_WINDOW",
+      "modus": [
+        "MOD_APK_BANK_PALSU"
+      ]
+    },
+    {
+      "code": "APK_INSTALL_OTHERS",
+      "category": "apk",
+      "weight": 0.3,
+      "override": false,
+      "title": "Bisa memasang aplikasi lain",
+      "explanation": "Aplikasi ini bisa memasang aplikasi lain ke HP Anda.",
+      "technical_note": "Meminta izin android.permission.REQUEST_INSTALL_PACKAGES",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
+      ]
+    },
+    {
+      "code": "APK_CONTACTS",
+      "category": "apk",
+      "weight": 0.15,
+      "override": false,
+      "title": "Bisa membaca daftar kontak",
+      "explanation": "Aplikasi ini bisa membaca daftar kontak Anda.",
+      "technical_note": "Meminta izin android.permission.READ_CONTACTS",
+      "modus": [
+        "MOD_APK_UNDANGAN"
+      ]
+    },
+    {
+      "code": "APK_PHONE_STATE",
+      "category": "apk",
+      "weight": 0.15,
+      "override": false,
+      "title": "Bisa membaca info telepon",
+      "explanation": "Aplikasi ini bisa membaca info telepon dan riwayat panggilan Anda.",
+      "technical_note": "Meminta izin android.permission.READ_PHONE_STATE atau READ_CALL_LOG",
+      "modus": []
+    },
+    {
+      "code": "APK_BOOT",
+      "category": "apk",
+      "weight": 0.1,
+      "override": false,
+      "title": "Berjalan otomatis saat HP menyala",
+      "explanation": "Aplikasi ini langsung berjalan setiap kali HP dinyalakan.",
+      "technical_note": "Meminta izin android.permission.RECEIVE_BOOT_COMPLETED",
+      "modus": []
+    },
+    {
+      "code": "APK_DECEPTIVE_NAME",
+      "category": "apk",
+      "weight": 0.4,
+      "override": false,
+      "title": "Nama file meniru dokumen",
+      "explanation": "Nama file dibuat mirip dokumen agar Anda mau membukanya. Dokumen asli tidak berbentuk file aplikasi (APK).",
+      "technical_note": "Nama file mengandung kata umpan atau ekstensi ganda",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_TAGIHAN"
+      ]
+    },
+    {
+      "code": "APK_RANDOM_PACKAGE",
+      "category": "apk",
+      "weight": 0.2,
+      "override": false,
+      "title": "Identitas aplikasi tidak jelas",
+      "explanation": "Nama paket aplikasi ini berupa huruf acak, tidak seperti aplikasi resmi.",
+      "technical_note": "Nama paket terdiri dari segmen tanpa huruf vokal",
+      "modus": []
+    },
+    {
+      "code": "APK_LOW_TARGET_SDK",
+      "category": "apk",
+      "weight": 0.2,
+      "override": false,
+      "title": "Dibuat untuk Android lama",
+      "explanation": "Aplikasi ini dibuat untuk Android versi lama agar izinnya diberikan otomatis tanpa bertanya.",
+      "technical_note": "targetSdkVersion di bawah 23",
+      "modus": []
+    },
+    {
+      "code": "APK_BRAND_MISMATCH",
+      "category": "apk",
+      "weight": 0.55,
+      "override": false,
+      "title": "Mengaku aplikasi resmi, tetapi bukan",
+      "explanation": "Aplikasi ini memakai nama merek resmi, tetapi bukan aplikasi asli dari merek tersebut.",
+      "technical_note": "Label memuat kata merek, nama paket tidak ada di daftar paket resmi",
+      "modus": [
+        "MOD_APK_BANK_PALSU"
+      ]
+    },
+    {
+      "code": "APK_UNPARSEABLE",
+      "category": "apk",
+      "weight": 0.5,
+      "override": false,
+      "title": "File tidak bisa dibaca",
+      "explanation": "File ini tidak bisa dibaca. File rusak atau sengaja disamarkan, jadi jangan diinstal.",
+      "technical_note": "PackageManager.getPackageArchiveInfo gagal mengurai berkas",
+      "modus": []
+    },
+    {
+      "code": "APK_VT_FLAGGED",
+      "category": "apk",
+      "weight": 0.5,
+      "override": false,
+      "title": "Ditandai beberapa antivirus",
+      "explanation": "Beberapa antivirus menandai file ini.",
+      "technical_note": "VirusTotal: 1–2 mesin mendeteksi",
+      "modus": []
+    },
+    {
+      "code": "APK_VT_MALICIOUS",
+      "category": "apk",
+      "weight": 1.0,
+      "override": true,
+      "title": "Dideteksi berbahaya oleh banyak antivirus",
+      "explanation": "Banyak antivirus mendeteksi file ini sebagai berbahaya.",
+      "technical_note": "VirusTotal: 3 mesin atau lebih mendeteksi",
+      "modus": []
+    },
+    {
+      "code": "LINK_SAFEBROWSING",
+      "category": "link",
+      "weight": 1.0,
+      "override": true,
+      "title": "Ditandai berbahaya oleh Google",
+      "explanation": "Google menandai situs ini sebagai berbahaya atau penipuan.",
+      "technical_note": "Cocok di Google Safe Browsing",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_TYPOSQUAT",
+      "category": "link",
+      "weight": 0.65,
+      "override": false,
+      "title": "Alamat meniru situs resmi",
+      "explanation": "Alamat situs ini sangat mirip situs resmi, hanya beda satu-dua huruf.",
+      "technical_note": "Jarak edit ≤ 2 dari domain resmi",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_BRAND_IMPERSONATION",
+      "category": "link",
+      "weight": 0.6,
+      "override": false,
+      "title": "Memakai nama merek, tetapi bukan situs resmi",
+      "explanation": "Link ini memakai nama bank atau perusahaan, tetapi bukan situs resminya.",
+      "technical_note": "Kata merek ada di domain yang bukan milik merek",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_APK_DOWNLOAD",
+      "category": "link",
+      "weight": 0.55,
+      "override": false,
+      "title": "Link ini mengunduh aplikasi",
+      "explanation": "Membuka link ini akan mengunduh file aplikasi (APK).",
+      "technical_note": "Tujuan akhir berupa berkas .apk",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_BANK_PALSU"
+      ]
+    },
+    {
+      "code": "LINK_HOMOGRAPH",
+      "category": "link",
+      "weight": 0.5,
+      "override": false,
+      "title": "Huruf di alamat disamarkan",
+      "explanation": "Alamat situs memakai huruf yang mirip huruf biasa untuk mengelabui.",
+      "technical_note": "Domain punycode (xn--)",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "category": "link",
+      "weight": 0.45,
+      "override": false,
+      "title": "Situs baru dibuat",
+      "explanation": "Situs ini baru dibuat beberapa hari lalu. Situs penipuan biasanya berumur pendek.",
+      "technical_note": "Umur domain < 30 hari (RDAP)",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_DOMAIN_NEW",
+      "category": "link",
+      "weight": 0.2,
+      "override": false,
+      "title": "Situs relatif baru",
+      "explanation": "Situs ini baru dibuat beberapa bulan lalu.",
+      "technical_note": "Umur domain 30–180 hari (RDAP)",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_IP_HOST",
+      "category": "link",
+      "weight": 0.4,
+      "override": false,
+      "title": "Situs tanpa nama domain",
+      "explanation": "Link ini memakai angka alamat IP, bukan nama situs biasa.",
+      "technical_note": "Host berupa alamat IP",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_FREE_HOSTING_BRAND",
+      "category": "link",
+      "weight": 0.35,
+      "override": false,
+      "title": "Halaman gratisan memakai nama merek",
+      "explanation": "Halaman ini dibuat di layanan gratis, tetapi memakai nama merek resmi.",
+      "technical_note": "Hosting gratis + kata merek",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_RISKY_TLD",
+      "category": "link",
+      "weight": 0.2,
+      "override": false,
+      "title": "Akhiran alamat sering dipakai penipu",
+      "explanation": "Akhiran alamat situs ini sering dipakai situs penipuan.",
+      "technical_note": "TLD masuk daftar berisiko",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_SHORTENER",
+      "category": "link",
+      "weight": 0.15,
+      "override": false,
+      "title": "Tujuan link disembunyikan",
+      "explanation": "Link ini memakai pemendek link sehingga tujuan aslinya tersembunyi.",
+      "technical_note": "Layanan pemendek tautan",
+      "modus": []
+    },
+    {
+      "code": "LINK_LONG_REDIRECT",
+      "category": "link",
+      "weight": 0.15,
+      "override": false,
+      "title": "Link berpindah-pindah",
+      "explanation": "Link ini berpindah ke beberapa alamat sebelum sampai tujuan.",
+      "technical_note": "Lebih dari 3 redirect",
+      "modus": []
+    },
+    {
+      "code": "LINK_NO_HTTPS",
+      "category": "link",
+      "weight": 0.15,
+      "override": false,
+      "title": "Koneksi tidak aman",
+      "explanation": "Situs tujuan tidak memakai koneksi aman (HTTPS).",
+      "technical_note": "Tujuan akhir http://",
+      "modus": []
+    },
+    {
+      "code": "LINK_CREDENTIAL_PATH",
+      "category": "link",
+      "weight": 0.15,
+      "override": false,
+      "title": "Halaman tampak meminta data login",
+      "explanation": "Alamat halaman berisi kata seperti \"login\" atau \"verifikasi\".",
+      "technical_note": "Path berisi kata login/verifikasi/klaim",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "LINK_UNREACHABLE",
+      "category": "link",
+      "weight": 0.1,
+      "override": false,
+      "title": "Situs tidak bisa diperiksa",
+      "explanation": "Situs ini tidak bisa dibuka saat diperiksa.",
+      "technical_note": "Gagal terhubung ke host",
+      "modus": []
+    },
+    {
+      "code": "INFO_OFFICIAL_DOMAIN",
+      "category": "link",
+      "weight": 0.0,
+      "override": false,
+      "title": "Domain resmi",
+      "explanation": "Alamat ini terdaftar sebagai domain resmi. Tetap waspada, situs resmi pun bisa disalahgunakan.",
+      "technical_note": "Domain ada di daftar domain resmi merek",
+      "modus": []
+    },
+    {
+      "code": "TXT_OTP_REQUEST",
+      "category": "text",
+      "weight": 0.6,
+      "override": false,
+      "title": "Meminta kode OTP",
+      "explanation": "Pesan ini meminta kode OTP. Bank dan aplikasi resmi tidak pernah memintanya.",
+      "technical_note": "Pola permintaan OTP",
+      "modus": [
+        "MOD_OTP"
+      ]
+    },
+    {
+      "code": "TXT_BANK_FEE_CHANGE",
+      "category": "text",
+      "weight": 0.45,
+      "override": false,
+      "title": "Modus perubahan tarif bank",
+      "explanation": "Pesan ini membahas perubahan tarif transfer bank, modus yang sering dipakai penipu.",
+      "technical_note": "Pola perubahan tarif",
+      "modus": [
+        "MOD_TARIF_BANK"
+      ]
+    },
+    {
+      "code": "TXT_JOB_TASK",
+      "category": "text",
+      "weight": 0.4,
+      "override": false,
+      "title": "Modus lowongan kerja atau tugas",
+      "explanation": "Pesan ini menawarkan bayaran untuk tugas ringan seperti like atau subscribe.",
+      "technical_note": "Pola kerja/tugas berbayar",
+      "modus": [
+        "MOD_KERJA_TUGAS"
+      ]
+    },
+    {
+      "code": "TXT_PRIZE",
+      "category": "text",
+      "weight": 0.3,
+      "override": false,
+      "title": "Menjanjikan hadiah",
+      "explanation": "Pesan ini menjanjikan hadiah yang tidak pernah Anda ikuti.",
+      "technical_note": "Pola hadiah/undian",
+      "modus": [
+        "MOD_HADIAH"
+      ]
+    },
+    {
+      "code": "TXT_FILE_LURE",
+      "category": "text",
+      "weight": 0.25,
+      "override": false,
+      "title": "Membujuk membuka file",
+      "explanation": "Pesan ini membujuk Anda membuka undangan, resi, atau foto.",
+      "technical_note": "Pola bujukan membuka berkas",
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
+      ]
+    },
+    {
+      "code": "TXT_URGENCY",
+      "category": "text",
+      "weight": 0.15,
+      "override": false,
+      "title": "Membuat Anda terburu-buru",
+      "explanation": "Pesan ini mendesak Anda agar cepat bertindak tanpa berpikir.",
+      "technical_note": "Pola urgensi",
+      "modus": []
+    },
+    {
+      "code": "TXT_IMPERSONATION",
+      "category": "text",
+      "weight": 0.15,
+      "override": false,
+      "title": "Mengaku pihak resmi",
+      "explanation": "Pengirim mengaku dari bank, kurir, atau instansi.",
+      "technical_note": "Pola mengaku petugas resmi",
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "TXT_TRANSFER_REQUEST",
+      "category": "text",
+      "weight": 0.15,
+      "override": false,
+      "title": "Meminta transfer uang",
+      "explanation": "Pesan ini meminta Anda mentransfer uang.",
+      "technical_note": "Pola permintaan transfer",
+      "modus": [
+        "MOD_JUAL_BELI"
+      ]
+    }
+  ],
+  "combos": [
+    {
+      "code": "COMBO_OTP_STEALER",
+      "weight": 0.85,
+      "title": "Pola pencuri kode OTP",
+      "explanation": "Aplikasi ini bisa membaca SMS sekaligus melihat layar atau notifikasi. Pola ini dipakai untuk mencuri kode OTP bank.",
+      "all_of": [
+        [
+          "APK_SMS_RECEIVE",
+          "APK_SMS_READ"
+        ],
+        [
+          "APK_ACCESSIBILITY",
+          "APK_NOTIF_LISTENER"
+        ]
+      ],
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
+      ]
+    },
+    {
+      "code": "COMBO_LURE_APK",
+      "weight": 0.8,
+      "title": "File umpan yang mencuri SMS",
+      "explanation": "Nama file meniru dokumen, padahal isinya aplikasi yang bisa membaca SMS Anda.",
+      "all_of": [
+        [
+          "APK_DECEPTIVE_NAME"
+        ],
+        [
+          "APK_SMS_RECEIVE",
+          "APK_SMS_READ",
+          "APK_SMS_SEND"
+        ]
+      ],
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR",
+        "MOD_APK_TAGIHAN"
+      ]
+    },
+    {
+      "code": "COMBO_FAKE_BRAND_APP",
+      "weight": 0.8,
+      "title": "Pola aplikasi bank palsu",
+      "explanation": "Aplikasi ini meniru merek resmi dan bisa mengendalikan atau menutupi layar Anda.",
+      "all_of": [
+        [
+          "APK_BRAND_MISMATCH"
+        ],
+        [
+          "APK_ACCESSIBILITY",
+          "APK_OVERLAY"
+        ]
+      ],
+      "modus": [
+        "MOD_APK_BANK_PALSU"
+      ]
+    },
+    {
+      "code": "COMBO_FRESH_PHISH",
+      "weight": 0.85,
+      "title": "Pola situs bank palsu",
+      "explanation": "Link ini meniru merek resmi dan situsnya baru dibuat. Pola ini khas phishing.",
+      "all_of": [
+        [
+          "LINK_BRAND_IMPERSONATION",
+          "LINK_TYPOSQUAT"
+        ],
+        [
+          "LINK_DOMAIN_VERY_NEW",
+          "LINK_DOMAIN_NEW"
+        ]
+      ],
+      "modus": [
+        "MOD_PHISHING_BANK"
+      ]
+    },
+    {
+      "code": "COMBO_LINK_TO_APK",
+      "weight": 0.8,
+      "title": "Link penyebar aplikasi",
+      "explanation": "Pesan membujuk Anda membuka sesuatu, dan link-nya mengunduh aplikasi.",
+      "all_of": [
+        [
+          "LINK_APK_DOWNLOAD"
+        ],
+        [
+          "TXT_FILE_LURE",
+          "TXT_IMPERSONATION"
+        ]
+      ],
+      "modus": [
+        "MOD_APK_UNDANGAN",
+        "MOD_APK_KURIR"
+      ]
+    },
+    {
+      "code": "COMBO_OTP_SOCIAL",
+      "weight": 0.8,
+      "title": "Rekayasa sosial meminta OTP",
+      "explanation": "Pesan meminta kode OTP sambil mendesak atau mengaku petugas resmi.",
+      "all_of": [
+        [
+          "TXT_OTP_REQUEST"
+        ],
+        [
+          "TXT_URGENCY",
+          "TXT_IMPERSONATION"
+        ]
+      ],
+      "modus": [
+        "MOD_OTP"
+      ]
+    }
+  ],
+  "keyword_lists": {
+    "lure_keywords": [
+      "undangan",
+      "resi",
+      "paket",
+      "tilang",
+      "surat",
+      "tagihan",
+      "foto",
+      "dokumen",
+      "bpjs",
+      "pajak"
+    ],
+    "risky_tlds": [
+      "xyz",
+      "top",
+      "icu",
+      "click",
+      "buzz",
+      "rest",
+      "cfd",
+      "sbs",
+      "lol",
+      "monster",
+      "cyou",
+      "info"
+    ],
+    "url_shorteners": [
+      "bit.ly",
+      "s.id",
+      "tinyurl.com",
+      "t.co",
+      "cutt.ly",
+      "is.gd",
+      "shorturl.at",
+      "rb.gy",
+      "ow.ly",
+      "t.ly",
+      "lnk.bio"
+    ],
+    "free_hosting_domains": [
+      "blogspot.com",
+      "weebly.com",
+      "wixsite.com",
+      "000webhostapp.com",
+      "github.io",
+      "netlify.app",
+      "vercel.app",
+      "pages.dev",
+      "web.app",
+      "firebaseapp.com",
+      "glitch.me",
+      "framer.website"
+    ],
+    "credential_path_keywords": [
+      "login",
+      "signin",
+      "verifikasi",
+      "verify",
+      "update-data",
+      "klaim",
+      "claim",
+      "otp",
+      "aktivasi"
+    ]
+  },
+  "lure_modus": {
+    "undangan": "MOD_APK_UNDANGAN",
+    "foto": "MOD_APK_UNDANGAN",
+    "resi": "MOD_APK_KURIR",
+    "paket": "MOD_APK_KURIR",
+    "tilang": "MOD_APK_TAGIHAN",
+    "surat": "MOD_APK_TAGIHAN",
+    "tagihan": "MOD_APK_TAGIHAN",
+    "dokumen": "MOD_APK_TAGIHAN",
+    "bpjs": "MOD_APK_TAGIHAN",
+    "pajak": "MOD_APK_TAGIHAN"
+  },
+  "brands": [
+    {
+      "name": "BCA",
+      "category": "bank",
+      "keywords": [
+        "bca",
+        "klikbca"
+      ],
+      "official_domains": [
+        "bca.co.id",
+        "klikbca.com"
+      ],
+      "official_packages": [
+        "com.bca"
+      ]
+    },
+    {
+      "name": "BRI",
+      "category": "bank",
+      "keywords": [
+        "bri",
+        "brimo"
+      ],
+      "official_domains": [
+        "bri.co.id"
+      ],
+      "official_packages": [
+        "id.co.bri.brimo"
+      ]
+    },
+    {
+      "name": "Bank Mandiri",
+      "category": "bank",
+      "keywords": [
+        "mandiri",
+        "livin"
+      ],
+      "official_domains": [
+        "bankmandiri.co.id"
+      ],
+      "official_packages": [
+        "id.bmri.livin"
+      ]
+    },
+    {
+      "name": "BNI",
+      "category": "bank",
+      "keywords": [
+        "bni",
+        "wondr"
+      ],
+      "official_domains": [
+        "bni.co.id"
+      ],
+      "official_packages": [
+        "src.com.bni",
+        "id.bni.wondr"
+      ]
+    },
+    {
+      "name": "DANA",
+      "category": "ewallet",
+      "keywords": [
+        "dana"
+      ],
+      "official_domains": [
+        "dana.id"
+      ],
+      "official_packages": [
+        "id.dana"
+      ]
+    },
+    {
+      "name": "OVO",
+      "category": "ewallet",
+      "keywords": [
+        "ovo"
+      ],
+      "official_domains": [
+        "ovo.id"
+      ],
+      "official_packages": [
+        "ovo.id"
+      ]
+    },
+    {
+      "name": "Gojek",
+      "category": "ewallet",
+      "keywords": [
+        "gojek",
+        "gopay"
+      ],
+      "official_domains": [
+        "gojek.com",
+        "gopay.co.id"
+      ],
+      "official_packages": [
+        "com.gojek.app",
+        "com.gojek.gopay"
+      ]
+    },
+    {
+      "name": "Shopee",
+      "category": "marketplace",
+      "keywords": [
+        "shopee"
+      ],
+      "official_domains": [
+        "shopee.co.id"
+      ],
+      "official_packages": [
+        "com.shopee.id"
+      ]
+    },
+    {
+      "name": "Tokopedia",
+      "category": "marketplace",
+      "keywords": [
+        "tokopedia"
+      ],
+      "official_domains": [
+        "tokopedia.com"
+      ],
+      "official_packages": [
+        "com.tokopedia.tkpd"
+      ]
+    }
+  ],
+  "modus": [
+    {
+      "code": "MOD_APK_UNDANGAN",
+      "title": "APK berkedok undangan pernikahan",
+      "summary": "File aplikasi dikirim lewat WhatsApp seolah undangan atau foto, lalu mencuri SMS dan kode OTP."
+    },
+    {
+      "code": "MOD_APK_KURIR",
+      "title": "APK berkedok resi atau paket kurir",
+      "summary": "File aplikasi dikirim seolah bukti resi pengiriman, lalu mencuri SMS dan kode OTP."
+    },
+    {
+      "code": "MOD_APK_TAGIHAN",
+      "title": "APK berkedok surat tilang atau tagihan",
+      "summary": "File aplikasi dikirim seolah surat tilang, tagihan, pajak, atau BPJS agar Anda panik dan membukanya."
+    },
+    {
+      "code": "MOD_APK_BANK_PALSU",
+      "title": "Aplikasi bank atau instansi palsu",
+      "summary": "Aplikasi meniru bank atau instansi resmi untuk mencuri data login dan mengambil alih akun."
+    },
+    {
+      "code": "MOD_PHISHING_BANK",
+      "title": "Situs login bank atau e-wallet palsu",
+      "summary": "Link menuju halaman yang meniru bank atau e-wallet untuk mencuri data login."
+    },
+    {
+      "code": "MOD_TARIF_BANK",
+      "title": "Perubahan tarif transfer bank",
+      "summary": "Pesan mengaku dari bank dan meminta Anda memilih tarif baru lewat link palsu."
+    },
+    {
+      "code": "MOD_HADIAH",
+      "title": "Undian atau hadiah palsu",
+      "summary": "Pesan menyatakan Anda menang hadiah yang tidak pernah Anda ikuti."
+    },
+    {
+      "code": "MOD_OTP",
+      "title": "Permintaan kode OTP",
+      "summary": "Seseorang meminta kode OTP Anda. Bank dan aplikasi resmi tidak pernah memintanya."
+    },
+    {
+      "code": "MOD_PINJOL_ILEGAL",
+      "title": "Pinjaman online ilegal",
+      "summary": "Tawaran pinjaman cepat cair dari pihak yang tidak terdaftar di OJK."
+    },
+    {
+      "code": "MOD_KERJA_TUGAS",
+      "title": "Lowongan kerja atau tugas palsu",
+      "summary": "Tawaran dibayar untuk like atau tugas harian, lalu diminta setor uang."
+    },
+    {
+      "code": "MOD_JUAL_BELI",
+      "title": "Penipuan jual-beli online",
+      "summary": "Penjual meminta transfer di luar platform lalu barang tidak pernah dikirim."
+    }
+  ],
+  "text_patterns": [
+    {
+      "signal": "TXT_OTP_REQUEST",
+      "patterns": [
+        "(kirim|sebut|bagi|kasih|beri|info|fotokan|screenshot)(kan|in)?\\s+(\\w+\\s+){0,3}(kode\\s+)?(otp|verifikasi|aktivasi)\\b",
+        "\\b(otp|kode verifikasi)\\s+yang\\s+(masuk|kami kirim|diterima)"
+      ]
+    },
+    {
+      "signal": "TXT_BANK_FEE_CHANGE",
+      "patterns": [
+        "tarif\\s+(transfer|transaksi)\\s+(baru|berubah|naik)",
+        "(perubahan|penyesuaian)\\s+tarif",
+        "tarif\\s+(lama|baru)\\s+(atau|/)"
+      ]
+    },
+    {
+      "signal": "TXT_JOB_TASK",
+      "patterns": [
+        "\\b(like|subscribe|follow)\\s+(dan|&|\\+)\\s+(like|subscribe|follow)",
+        "tugas\\s+harian",
+        "komisi\\s+(per|setiap)\\s+tugas",
+        "dibayar\\s+(per|setiap)\\s+(tugas|like|video)",
+        "kerja\\s+(paruh\\s+waktu|part\\s*-?\\s*time)"
+      ]
+    },
+    {
+      "signal": "TXT_PRIZE",
+      "patterns": [
+        "selamat[\\s,!]+(anda|nomor\\s+anda|kamu)\\s+(terpilih|mendapat|memenangkan|menang)",
+        "pemenang\\s+(undian|hadiah|program|giveaway)",
+        "(memenangkan|mendapatkan)\\s+hadiah"
+      ]
+    },
+    {
+      "signal": "TXT_FILE_LURE",
+      "patterns": [
+        "(buka|cek|lihat|klik|download|unduh)\\s+(file\\s+)?(undangan|resi|foto|surat|tagihan|dokumen|paket)"
+      ]
+    },
+    {
+      "signal": "TXT_URGENCY",
+      "patterns": [
+        "\\bsegera\\b",
+        "1\\s*x\\s*24\\s*jam",
+        "akan\\s+(di)?(blokir|nonaktifkan|tutup|hangus)",
+        "batas\\s+waktu",
+        "hari\\s+ini\\s+juga"
+      ]
+    },
+    {
+      "signal": "TXT_IMPERSONATION",
+      "patterns": [
+        "(kami|saya)\\s+(dari|petugas|admin|cs|customer\\s+service)\\s+(bank|bca|bri|mandiri|bni|jne|j&t|jnt|pos\\s+indonesia|polri|polisi|kantor\\s+pajak|bpjs|ojk|shopee|tokopedia)",
+        "\\b(cs|customer\\s+service|admin)\\s+resmi\\b"
+      ]
+    },
+    {
+      "signal": "TXT_TRANSFER_REQUEST",
+      "patterns": [
+        "transfer\\s+(ke|dulu|sekarang)",
+        "\\b(dp|uang\\s+muka)\\s+dulu",
+        "kirim(kan)?\\s+(uang|dana)",
+        "ke\\s+rekening\\s+(berikut|ini|a\\.?\\s?n\\.?)"
+      ]
+    }
+  ]
+}

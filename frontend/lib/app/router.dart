@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../domain/entities/scan_input.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/home/presentation/text_input_screen.dart';
 import '../features/result/presentation/emergency_screen.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
@@ -25,9 +26,14 @@ final router = GoRouter(
       routes: [
         GoRoute(
           path: 'emergency',
-          builder: (context, state) => const EmergencyScreen(),
+          builder: (context, state) =>
+              EmergencyScreen(initialCase: (state.extra as int?) ?? 0),
         ),
       ],
+    ),
+    GoRoute(
+      path: '/input/text',
+      builder: (context, state) => const TextInputScreen(),
     ),
     GoRoute(
       path: '/settings/about',

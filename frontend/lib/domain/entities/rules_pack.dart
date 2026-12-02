@@ -63,16 +63,19 @@ class Brand {
     required this.name,
     required this.keywords,
     required this.officialPackages,
+    this.officialDomains = const [],
   });
 
   final String name;
   final List<String> keywords;
   final List<String> officialPackages;
+  final List<String> officialDomains;
 
   factory Brand.fromJson(Map<String, dynamic> j) => Brand(
     name: j['name'] as String,
     keywords: _strings(j['keywords']),
     officialPackages: _strings(j['official_packages']),
+    officialDomains: _strings(j['official_domains']),
   );
 }
 
@@ -94,6 +97,17 @@ class ModusInfo {
   );
 }
 
+class TextPattern {
+  TextPattern(this.signal, List<String> patterns)
+    : patterns = [
+        for (final p in patterns)
+          RegExp(p, caseSensitive: false, unicode: true),
+      ];
+
+  final String signal;
+  final List<RegExp> patterns;
+}
+
 class RulesPack {
   const RulesPack({
     required this.version,
@@ -106,6 +120,8 @@ class RulesPack {
     required this.lureModus,
     required this.brands,
     required this.modus,
+    this.textPatterns = const [],
+    this.lists = const {},
   });
 
   final String version;
@@ -118,6 +134,12 @@ class RulesPack {
   final Map<String, String> lureModus;
   final List<Brand> brands;
   final Map<String, ModusInfo> modus;
+  final List<TextPattern> textPatterns;
+
+  /// `keyword_lists`: risky_tlds, url_shorteners, credential_path_keywords, …
+  final Map<String, List<String>> lists;
+
+  List<String> list(String name) => lists[name] ?? const [];
 
   factory RulesPack.fromJson(Map<String, dynamic> j) {
     final t = j['thresholds'] as Map<String, dynamic>;
@@ -136,6 +158,11 @@ class RulesPack {
           ComboRule.fromJson(c as Map<String, dynamic>),
       ],
       lureKeywords: _strings(lists['lure_keywords']),
+      lists: {for (final e in lists.entries) e.key: _strings(e.value)},
+      textPatterns: [
+        for (final t in (j['text_patterns'] as List?) ?? const [])
+          TextPattern(t['signal'] as String, _strings(t['patterns'])),
+      ],
       lureModus: {
         for (final e
             in ((j['lure_modus'] as Map<String, dynamic>?) ?? const {}).entries)

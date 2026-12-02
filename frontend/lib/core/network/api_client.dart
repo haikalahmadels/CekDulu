@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
+import 'signals_api.dart';
 
 final dioProvider = Provider<Dio>(
   (ref) => Dio(
@@ -12,4 +13,8 @@ final dioProvider = Provider<Dio>(
       headers: {'Accept': 'application/json'},
     ),
   ),
+);
+
+final signalsApiProvider = Provider<SignalsApi>(
+  (ref) => SignalsApi(ref.watch(dioProvider)),
 );
