@@ -37,9 +37,19 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 
 Tes: `cd backend && ./vendor/bin/pest` · `cd frontend && flutter test`.
 
+## Akun demo (lokal)
+
+Dibuat oleh `UserSeeder`; kata sandi = `DEMO_PASSWORD` di `.env`, atau nilai bawaan di `backend/database/seeders/UserSeeder.php`. Umur akun dimundurkan 3 hari agar bisa langsung melapor.
+
+| Email | Peran |
+|---|---|
+| `demo@cekdulu.test` | Pengguna (skenario demo 5) |
+| `moderator@cekdulu.test` | Moderator (dashboard M5) |
+| `admin@cekdulu.test` | Admin (dashboard M5) |
+
 ## Data demo (fiktif)
 
-Dibuat oleh `DemoIdentifierSeeder`. Semua nomor fiktif, hanya untuk demo lokal.
+Dibuat oleh `DemoIdentifierSeeder` dari laporan akun-akun fiktif, lalu statusnya dihitung `RecomputeIdentifierStatus`. Semua nomor fiktif, hanya untuk demo lokal.
 
 | Jenis | Nomor | Status |
 |---|---|---|

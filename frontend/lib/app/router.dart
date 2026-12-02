@@ -1,6 +1,15 @@
 import 'package:go_router/go_router.dart';
 
+import '../domain/entities/identifier.dart';
 import '../domain/entities/scan_input.dart';
+import '../features/auth/presentation/account_screen.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
+import '../features/report/presentation/dispute_form_screen.dart';
+import '../features/report/presentation/my_cases_screen.dart';
+import '../features/report/presentation/report_form_screen.dart';
+import '../features/settings/presentation/more_screen.dart';
 import '../domain/extraction/found_entity.dart';
 import '../features/home/presentation/identifier_input_screen.dart';
 import '../features/ocr_review/presentation/ocr_review_screen.dart';
@@ -48,6 +57,39 @@ final router = GoRouter(
     GoRoute(
       path: '/input/identifier',
       builder: (context, state) => const IdentifierInputScreen(),
+    ),
+    GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+    GoRoute(
+      path: '/auth/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/auth/register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/auth/forgot',
+      builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/account',
+      builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: '/report/new',
+      builder: (context, state) =>
+          ReportFormScreen(initial: state.extra as IdentifierRef?),
+    ),
+    GoRoute(
+      path: '/dispute/new',
+      builder: (context, state) =>
+          DisputeFormScreen(initial: state.extra as IdentifierRef?),
+    ),
+    GoRoute(
+      path: '/cases',
+      builder: (context, state) => MyCasesScreen(
+        initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+      ),
     ),
     GoRoute(
       path: '/settings/about',

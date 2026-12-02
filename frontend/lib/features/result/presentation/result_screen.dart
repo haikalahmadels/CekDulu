@@ -7,8 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/rules/rules_providers.dart';
 import '../../../core/ui/risk_widgets.dart';
+import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
+import '../../auth/presentation/login_gate.dart';
 import 'result_copy.dart';
 
 /// S-15 (single entity) and S-16 (message with several parts).
@@ -120,6 +122,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 ),
             ] else ...[
               _ExternalChecks(v.entity),
+              _NumberActions(v.entity),
               _Findings(v),
               _Details(v.entity),
             ],
@@ -272,6 +275,67 @@ class _ExternalChecks extends ConsumerWidget {
   }
 }
 
+/// Report this number (PRD F-13) or, if it was reported, dispute it.
+class _NumberActions extends ConsumerWidget {
+  const _NumberActions(this.entity);
+
+  final Entity entity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pack = ref.watch(rulesPackProvider).value;
+    final isNumber =
+        entity.type == EntityType.phone ||
+        entity.type == EntityType.bankAccount ||
+        entity.type == EntityType.ewallet;
+    if (!isNumber || pack == null) return const SizedBox.shrink();
+    final code = entity.value.contains(':')
+        ? entity.value.split(':').first
+        : null;
+    final id = IdentifierRef(
+      entity.type,
+      entity.value,
+      institution: code == null ? null : pack.institution(code),
+    );
+    final reported = const {
+      'reported',
+      'verified',
+    }.contains(entity.details['_status']);
+
+    Future<void> open(String route, String reason) async {
+      if (await ensureSignedIn(context, ref, reason: reason) &&
+          context.mounted) {
+        context.push(route, extra: id);
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.flag_rounded),
+            label: const Text('Laporkan nomor ini'),
+            onPressed: () => open(
+              '/report/new',
+              'Untuk melapor, Anda perlu akun agar laporan tidak disalahgunakan.',
+            ),
+          ),
+          if (reported)
+            TextButton(
+              onPressed: () => open(
+                '/dispute/new',
+                'Untuk mengajukan sanggahan, Anda perlu akun.',
+              ),
+              child: const Text('Ini nomor saya? Ajukan sanggahan'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Details extends StatelessWidget {
   const _Details(this.entity);
 
@@ -338,7 +402,13 @@ class _EntityCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _ExternalChecks(verdict.entity),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ExternalChecks(verdict.entity),
+                _NumberActions(verdict.entity),
+              ],
+            ),
           ),
           for (final s in verdict.signals) FindingTile(signal: s),
           if (verdict.signals.isEmpty)

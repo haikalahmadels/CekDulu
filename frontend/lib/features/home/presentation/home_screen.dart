@@ -34,9 +34,9 @@ class HomeScreen extends StatelessWidget {
         title: const Text('CekDulu'),
         actions: [
           IconButton(
-            tooltip: 'Tentang & koneksi server',
-            icon: const Icon(Icons.info_outline_rounded),
-            onPressed: () => context.push('/settings/about'),
+            tooltip: 'Lainnya',
+            icon: const Icon(Icons.menu_rounded),
+            onPressed: () => context.push('/more'),
           ),
         ],
       ),

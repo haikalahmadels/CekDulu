@@ -487,7 +487,7 @@ flowchart TB
 
 ### 7.4 Verifikasi Otomatis Laporan
 
-`RecomputeIdentifierStatus` dijalankan (via job) setiap ada laporan baru, laporan dibatalkan, atau sanggahan berubah status:
+`RecomputeIdentifierStatus` dijalankan setiap ada laporan baru, laporan dibatalkan, atau sanggahan berubah status. Implementasi saat ini memanggilnya **langsung** setelah transaksi (satu query terindeks), sehingga demo lokal tidak butuh *queue worker*; pindahkan ke job bila bebannya bertambah:
 
 ```
 jika ada sanggahan berstatus "ditinjau"          → status = under_review

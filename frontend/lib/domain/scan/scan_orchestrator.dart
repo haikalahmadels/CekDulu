@@ -177,6 +177,8 @@ class ScanOrchestrator {
                   status,
                   r.info['reporter_count'],
                 ),
+              // Raw status for the report/dispute buttons; '_' keys are not displayed.
+              if (online) '_status': status,
             },
           ),
           r?.signals ?? const [],
