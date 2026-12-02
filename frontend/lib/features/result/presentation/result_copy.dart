@@ -1,4 +1,5 @@
 import '../../../domain/entities/identifier.dart';
+import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
 
 /// Decision sentence per level (DESIGN §9.3), from the strongest finding.
@@ -136,4 +137,26 @@ String plainNumber(Entity e) {
       ? e.value.substring(e.value.indexOf(':') + 1)
       : e.value;
   return v.startsWith('+62') ? '0${v.substring(3)}' : v;
+}
+
+/// "Bagikan hasil" (PRD F-09 AC7): a short summary without numbers in full or
+/// message text.
+String shareText(ScanVerdict scan, RulesPack? pack) {
+  final v = scan.overall;
+  final level = switch (v.level) {
+    RiskLevel.danger => 'BAHAYA',
+    RiskLevel.caution => 'WASPADA',
+    RiskLevel.safe => 'Belum ditemukan tanda bahaya',
+  };
+  final subject = v.entity.type == EntityType.text
+      ? 'Sebuah pesan'
+      : subjectOf(v.entity);
+  final modus = [for (final c in v.modusCodes) ?pack?.modus[c]?.title];
+  return [
+    'Hasil cek CekDulu: $level (${v.score}/100)',
+    subject,
+    if (v.signals.isNotEmpty) 'Alasan utama: ${v.signals.first.title}',
+    if (modus.isNotEmpty) 'Modus mirip: ${modus.join(', ')}',
+    'Hasil ini indikasi otomatis, bukan kepastian.',
+  ].join('\n');
 }

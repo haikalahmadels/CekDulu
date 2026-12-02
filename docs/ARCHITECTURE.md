@@ -425,6 +425,8 @@ Implementasi (Kotlin):
 
 Detail skema lokal dijelaskan di `ERD.md` bagian "Basis Data Lokal".
 
+Implementasi saat ini: `scan_history` dan `app_settings` di Drift. Paket aturan yang diunduh disimpan sebagai berkas `rules_pack.json` di direktori dukungan aplikasi (pengganti `rules_cache`), PDF langsung dibagikan/disimpan lewat lembar sistem (tanpa `pdf_exports`), dan `outbox` menyusul bersama peringatan pendamping (M7).
+
 ---
 
 ## 7. Arsitektur Backend

@@ -26,6 +26,10 @@ class ReferenceDataSeeder extends Seeder
             Modus::updateOrCreate(['code' => $m['code']], [
                 'title' => $m['title'],
                 'summary' => $m['summary'],
+                'characteristics' => $m['characteristics'] ?? null,
+                'prevention' => $m['prevention'] ?? null,
+                'if_victim' => $m['if_victim'] ?? null,
+                'example_message' => $m['example_message'] ?? null,
                 'sort_order' => $order,
             ]);
         }

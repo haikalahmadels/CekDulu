@@ -6,8 +6,6 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/login_gate.dart';
 
 /// S-60 Lainnya.
-// shortcut: reached from the home app bar; becomes the 4th bottom tab once
-// Riwayat and Pendamping exist (DESIGN §2.1, M6–M7).
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -59,6 +57,21 @@ class MoreScreen extends ConsumerWidget {
               '/dispute/new',
               'Untuk mengajukan sanggahan, Anda perlu akun.',
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.menu_book_rounded),
+            title: const Text('Pustaka modus penipuan'),
+            onTap: () => context.push('/modus'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_rounded),
+            title: const Text('Pengaturan'),
+            onTap: () => context.push('/settings'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Cara kerja & privasi'),
+            onTap: () => context.push('/settings/privacy'),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline_rounded),

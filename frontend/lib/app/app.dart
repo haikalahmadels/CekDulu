@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/platform/platform_channels.dart';
 import '../core/rules/rules_providers.dart';
 import '../domain/entities/scan_input.dart';
+import '../features/history/data/history_repository.dart';
+import '../features/settings/application/settings_controller.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 
@@ -25,6 +27,7 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
     ref.read(
       rulesSyncProvider,
     ); // PRD §7.6: fetch newer rules in the background
+    ref.read(historyRepositoryProvider).purgeOld(); // PRD F-11 AC4: retention
     // PRD F-01: a share opens the check right away, cold or warm start.
     IntakeChannel.initial().then((input) {
       if (input != null) _open(input);
@@ -36,10 +39,21 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
 
   @override
   Widget build(BuildContext context) {
+    final scale = ref.watch(settingsProvider).value?.textScale ?? 1.0;
     return MaterialApp.router(
       title: 'CekDulu',
       theme: AppTheme.light(),
       routerConfig: router,
+      // DESIGN §6.2: the app's text size multiplies the system's.
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(media.textScaler.scale(1) * scale),
+          ),
+          child: child!,
+        );
+      },
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/entities/identifier.dart';
@@ -18,13 +19,64 @@ import '../features/home/presentation/text_input_screen.dart';
 import '../features/result/presentation/emergency_screen.dart';
 import '../features/result/presentation/result_screen.dart';
 import '../features/scan/presentation/scan_screen.dart';
+import '../features/evidence_pdf/presentation/evidence_screen.dart';
+import '../features/history/presentation/history_screen.dart';
+import '../features/modus_library/presentation/modus_screens.dart';
 import '../features/settings/presentation/about_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 
-// shortcut: plain routes; StatefulShellRoute with the 4 tabs (DESIGN §2.1)
-// arrives once Riwayat/Pendamping/Lainnya exist (M4–M6).
+/// DESIGN §2.1: bottom tabs; checks and results open above them, full screen.
+// shortcut: 3 tabs; the Pendamping tab joins with Mode Pendamping (M7).
 final router = GoRouter(
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _TabsScaffold(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/history',
+              builder: (context, state) => const HistoryScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/more',
+              builder: (context, state) => const MoreScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/modus',
+      builder: (context, state) => const ModusLibraryScreen(),
+    ),
+    GoRoute(
+      path: '/modus/:code',
+      builder: (context, state) =>
+          ModusDetailScreen(code: state.pathParameters['code']!),
+    ),
+    GoRoute(
+      path: '/evidence/:id',
+      builder: (context, state) =>
+          EvidenceScreen(scanId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/settings/privacy',
+      builder: (context, state) => const PrivacyScreen(),
+    ),
     GoRoute(
       path: '/scan',
       builder: (context, state) => ScanScreen(
@@ -58,7 +110,6 @@ final router = GoRouter(
       path: '/input/identifier',
       builder: (context, state) => const IdentifierInputScreen(),
     ),
-    GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
     GoRoute(
       path: '/auth/login',
       builder: (context, state) => const LoginScreen(),
@@ -97,3 +148,38 @@ final router = GoRouter(
     ),
   ],
 );
+
+class _TabsScaffold extends StatelessWidget {
+  const _TabsScaffold({required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        // Labels always visible, not icons alone (DESIGN §2.1).
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (i) =>
+            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.shield_outlined),
+            selectedIcon: Icon(Icons.shield_rounded),
+            label: 'Periksa',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history_rounded),
+            label: 'Riwayat',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_rounded),
+            label: 'Lainnya',
+          ),
+        ],
+      ),
+    );
+  }
+}

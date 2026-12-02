@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.03-bundled-4",
+  "version": "2026.12.03-bundled-5",
   "checksum": null,
   "thresholds": {
     "caution": 30,
@@ -964,57 +964,101 @@
     {
       "code": "MOD_APK_UNDANGAN",
       "title": "APK berkedok undangan pernikahan",
-      "summary": "File aplikasi dikirim lewat WhatsApp seolah undangan atau foto, lalu mencuri SMS dan kode OTP."
+      "summary": "File aplikasi dikirim lewat WhatsApp seolah undangan atau foto, lalu mencuri SMS dan kode OTP.",
+      "characteristics": "Dikirim lewat WhatsApp dari nomor tak dikenal.\nNama file seperti \"Undangan Pernikahan.apk\" atau \"Foto Kondangan.apk\".\nMeminta Anda membuka atau menginstal file.",
+      "prevention": "Undangan asli berupa gambar, PDF, atau link, bukan file .apk.\nJangan instal aplikasi di luar Play Store.\nTanyakan langsung ke pengirim lewat telepon.",
+      "if_victim": "Matikan internet, hapus aplikasinya, lalu hubungi bank lewat nomor resmi untuk memblokir m-banking.\nGanti PIN dan kata sandi dari HP lain.",
+      "example_message": "Assalamualaikum, mohon kehadirannya di acara pernikahan kami. Undangan_Pernikahan.apk"
     },
     {
       "code": "MOD_APK_KURIR",
       "title": "APK berkedok resi atau paket kurir",
-      "summary": "File aplikasi dikirim seolah bukti resi pengiriman, lalu mencuri SMS dan kode OTP."
+      "summary": "File aplikasi dikirim seolah bukti resi pengiriman, lalu mencuri SMS dan kode OTP.",
+      "characteristics": "Mengaku kurir dan menyebut paket Anda tertahan.\nMengirim file \"Resi\" atau \"Cek Paket\" berakhiran .apk.",
+      "prevention": "Lacak paket hanya di aplikasi atau situs resmi kurir.\nResi asli berupa nomor, bukan file aplikasi.",
+      "if_victim": "Matikan internet, hapus aplikasinya, hubungi bank lewat nomor resmi, ganti PIN dan kata sandi.",
+      "example_message": "Paket Anda tertahan karena alamat kurang jelas. Silakan cek foto resi: Resi_JNT.apk"
     },
     {
       "code": "MOD_APK_TAGIHAN",
       "title": "APK berkedok surat tilang atau tagihan",
-      "summary": "File aplikasi dikirim seolah surat tilang, tagihan, pajak, atau BPJS agar Anda panik dan membukanya."
+      "summary": "File aplikasi dikirim seolah surat tilang, tagihan, pajak, atau BPJS agar Anda panik dan membukanya.",
+      "characteristics": "Mengaku polisi, kantor pajak, PLN, atau BPJS.\nMengirim \"surat tilang\" atau \"tagihan\" berakhiran .apk dan membuat Anda panik.",
+      "prevention": "Surat tilang elektronik dikirim lewat situs resmi, bukan file aplikasi di WhatsApp.\nCek tagihan langsung di aplikasi atau situs resmi instansi.",
+      "if_victim": "Matikan internet, hapus aplikasinya, hubungi bank lewat nomor resmi, ganti PIN dan kata sandi.",
+      "example_message": "Anda terkena tilang elektronik. Lihat bukti pelanggaran: Surat_Tilang.apk"
     },
     {
       "code": "MOD_APK_BANK_PALSU",
       "title": "Aplikasi bank atau instansi palsu",
-      "summary": "Aplikasi meniru bank atau instansi resmi untuk mencuri data login dan mengambil alih akun."
+      "summary": "Aplikasi meniru bank atau instansi resmi untuk mencuri data login dan mengambil alih akun.",
+      "characteristics": "Aplikasi memakai nama dan logo bank, tetapi didapat dari link atau file kiriman.\nMeminta izin aksesibilitas atau tampil di atas aplikasi lain.",
+      "prevention": "Pasang aplikasi bank hanya dari Play Store, cek nama pengembangnya.\nBank tidak pernah mengirim aplikasi lewat WhatsApp.",
+      "if_victim": "Hapus aplikasinya, hubungi bank lewat nomor resmi, blokir m-banking, dan ganti PIN.",
+      "example_message": "Pembaruan BCA Mobile versi terbaru wajib diinstal hari ini. Unduh: bca-update.apk"
     },
     {
       "code": "MOD_PHISHING_BANK",
       "title": "Situs login bank atau e-wallet palsu",
-      "summary": "Link menuju halaman yang meniru bank atau e-wallet untuk mencuri data login."
+      "summary": "Link menuju halaman yang meniru bank atau e-wallet untuk mencuri data login.",
+      "characteristics": "Link menuju halaman login yang mirip situs bank atau e-wallet.\nAlamat situsnya berbeda tipis dari yang resmi, atau baru dibuat.",
+      "prevention": "Ketik sendiri alamat situs resmi atau pakai aplikasinya.\nPerhatikan ejaan alamat sebelum mengisi data.",
+      "if_victim": "Segera ganti kata sandi dan PIN, lalu hubungi bank lewat nomor resmi.",
+      "example_message": "Akun Anda akan diblokir. Verifikasi data di klikbcca-verifikasi.xyz/login"
     },
     {
       "code": "MOD_TARIF_BANK",
       "title": "Perubahan tarif transfer bank",
-      "summary": "Pesan mengaku dari bank dan meminta Anda memilih tarif baru lewat link palsu."
+      "summary": "Pesan mengaku dari bank dan meminta Anda memilih tarif baru lewat link palsu.",
+      "characteristics": "Mengaku dari bank dan menyebut tarif transfer berubah.\nMeminta Anda memilih tarif lama atau baru lewat link.",
+      "prevention": "Bank mengumumkan perubahan tarif di aplikasi dan situs resmi, bukan lewat chat pribadi.",
+      "if_victim": "Jangan isi apa pun di link itu. Jika sudah mengisi, ganti PIN dan hubungi bank.",
+      "example_message": "Mulai besok tarif transfer menjadi Rp150.000/bulan. Pilih tarif lama di link berikut."
     },
     {
       "code": "MOD_HADIAH",
       "title": "Undian atau hadiah palsu",
-      "summary": "Pesan menyatakan Anda menang hadiah yang tidak pernah Anda ikuti."
+      "summary": "Pesan menyatakan Anda menang hadiah yang tidak pernah Anda ikuti.",
+      "characteristics": "Menyatakan Anda menang undian yang tidak pernah Anda ikuti.\nMeminta biaya pajak atau administrasi lebih dulu.",
+      "prevention": "Undian resmi tidak meminta biaya di depan.\nCek pengumuman di akun resmi penyelenggara.",
+      "if_victim": "Jangan transfer apa pun. Simpan bukti dan laporkan nomornya.",
+      "example_message": "Selamat! Nomor Anda memenangkan mobil. Transfer biaya pajak Rp2.500.000 untuk klaim."
     },
     {
       "code": "MOD_OTP",
       "title": "Permintaan kode OTP",
-      "summary": "Seseorang meminta kode OTP Anda. Bank dan aplikasi resmi tidak pernah memintanya."
+      "summary": "Seseorang meminta kode OTP Anda. Bank dan aplikasi resmi tidak pernah memintanya.",
+      "characteristics": "Meminta kode OTP atau kode verifikasi yang masuk ke HP Anda.\nMengaku petugas bank, kurir, atau teman.",
+      "prevention": "Kode OTP hanya untuk Anda. Tidak ada petugas resmi yang memintanya.",
+      "if_victim": "Segera hubungi penyedia layanan untuk memblokir akun, lalu ganti kata sandi.",
+      "example_message": "Maaf kode OTP saya terkirim ke nomor Anda, tolong kirimkan kodenya ya."
     },
     {
       "code": "MOD_PINJOL_ILEGAL",
       "title": "Pinjaman online ilegal",
-      "summary": "Tawaran pinjaman cepat cair dari pihak yang tidak terdaftar di OJK."
+      "summary": "Tawaran pinjaman cepat cair dari pihak yang tidak terdaftar di OJK.",
+      "characteristics": "Menawarkan pinjaman cepat cair tanpa syarat.\nMeminta akses kontak dan galeri, atau biaya di depan.\nNamanya tidak ada di daftar OJK.",
+      "prevention": "Cek nama penyelenggara di daftar resmi OJK sebelum meminjam.\nJangan beri akses kontak dan galeri.",
+      "if_victim": "Jangan bayar biaya apa pun. Laporkan ke OJK (157) dan simpan bukti ancaman bila ada.",
+      "example_message": "Pinjaman Rp10 juta cair 5 menit tanpa jaminan! Download aplikasi DanaKilat sekarang."
     },
     {
       "code": "MOD_KERJA_TUGAS",
       "title": "Lowongan kerja atau tugas palsu",
-      "summary": "Tawaran dibayar untuk like atau tugas harian, lalu diminta setor uang."
+      "summary": "Tawaran dibayar untuk like atau tugas harian, lalu diminta setor uang.",
+      "characteristics": "Menawarkan gaji dari like, subscribe, atau ulasan.\nAwalnya dibayar kecil, lalu diminta setor uang untuk \"tugas premium\".",
+      "prevention": "Pekerjaan asli tidak meminta Anda menyetor uang.",
+      "if_victim": "Berhenti menyetor, simpan bukti, dan laporkan rekening tujuannya.",
+      "example_message": "Kerja paruh waktu dari HP: like dan subscribe dibayar Rp50.000 per tugas."
     },
     {
       "code": "MOD_JUAL_BELI",
       "title": "Penipuan jual-beli online",
-      "summary": "Penjual meminta transfer di luar platform lalu barang tidak pernah dikirim."
+      "summary": "Penjual meminta transfer di luar platform lalu barang tidak pernah dikirim.",
+      "characteristics": "Harga jauh di bawah pasaran.\nMeminta transfer di luar marketplace atau DP dulu.",
+      "prevention": "Bayar lewat fitur pembayaran marketplace atau rekening bersama.\nCek nomor rekening penjual sebelum transfer.",
+      "if_victim": "Hubungi bank Anda untuk memblokir rekening tujuan dan laporkan ke CekRekening.id.",
+      "example_message": "HP masih segel, harga miring. DP dulu 50% ke rek BCA a.n. Toko Murah ya kak."
     }
   ],
   "text_patterns": [

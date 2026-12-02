@@ -84,16 +84,30 @@ class ModusInfo {
     required this.code,
     required this.title,
     required this.summary,
+    this.characteristics,
+    this.prevention,
+    this.ifVictim,
+    this.exampleMessage,
   });
 
   final String code;
   final String title;
   final String summary;
+  final String? characteristics;
+  final String? prevention;
+  final String? ifVictim;
+
+  /// Always fictional (PRD F-15 AC1).
+  final String? exampleMessage;
 
   factory ModusInfo.fromJson(Map<String, dynamic> j) => ModusInfo(
     code: j['code'] as String,
     title: j['title'] as String,
     summary: (j['summary'] as String?) ?? '',
+    characteristics: j['characteristics'] as String?,
+    prevention: j['prevention'] as String?,
+    ifVictim: j['if_victim'] as String?,
+    exampleMessage: j['example_message'] as String?,
   );
 }
 

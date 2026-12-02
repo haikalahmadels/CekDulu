@@ -30,16 +30,7 @@ class HomeScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CekDulu'),
-        actions: [
-          IconButton(
-            tooltip: 'Lainnya',
-            icon: const Icon(Icons.menu_rounded),
-            onPressed: () => context.push('/more'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('CekDulu')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

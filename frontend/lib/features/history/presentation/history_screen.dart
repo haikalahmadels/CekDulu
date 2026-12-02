@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../core/storage/app_database.dart';
+import '../../../core/ui/format.dart';
+import '../../../domain/entities/verdict.dart';
+import '../data/history_repository.dart';
+
+typedef _Filter = ({RiskLevel? level, EntityType? type, String query});
+
+final _historyProvider = FutureProvider.autoDispose
+    .family<List<HistoryRow>, _Filter>(
+      (ref, f) => ref
+          .watch(historyRepositoryProvider)
+          .list(level: f.level, type: f.type, query: f.query),
+    );
+
+/// S-20 Riwayat (PRD F-11): stored on this phone only.
+class HistoryScreen extends ConsumerStatefulWidget {
+  const HistoryScreen({super.key});
+
+  @override
+  ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  RiskLevel? _level;
+  EntityType? _type;
+  String _query = '';
+
+  static const _levels = {
+    RiskLevel.danger: 'Bahaya',
+    RiskLevel.caution: 'Waspada',
+    RiskLevel.safe: 'Aman',
+  };
+  static const _types = {
+    EntityType.apk: 'APK',
+    EntityType.url: 'Link',
+    EntityType.text: 'Pesan',
+    EntityType.phone: 'Nomor HP',
+    EntityType.bankAccount: 'Rekening',
+    EntityType.lenderName: 'Pinjol',
+  };
+
+  _Filter get _filter => (level: _level, type: _type, query: _query);
+
+  Future<bool> _confirm(String title, String body, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: RiskPalette.danger.accent,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final rows = ref.watch(_historyProvider(_filter));
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Riwayat'),
+        actions: [
+          IconButton(
+            tooltip: 'Hapus semua riwayat',
+            icon: const Icon(Icons.delete_sweep_rounded),
+            onPressed: () async {
+              if (!await _confirm(
+                'Hapus semua riwayat?',
+                'Semua hasil pemeriksaan di HP ini dihapus.',
+                'Hapus semua',
+              )) {
+                return;
+              }
+              await ref.read(historyRepositoryProvider).clear();
+              ref.invalidate(_historyProvider);
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            decoration: const InputDecoration(
+              labelText: 'Cari',
+              prefixIcon: Icon(Icons.search_rounded),
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (v) => setState(() => _query = v),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final e in _levels.entries)
+                FilterChip(
+                  label: Text(e.value),
+                  selected: _level == e.key,
+                  onSelected: (on) =>
+                      setState(() => _level = on ? e.key : null),
+                ),
+              for (final e in _types.entries)
+                FilterChip(
+                  label: Text(e.value),
+                  selected: _type == e.key,
+                  onSelected: (on) => setState(() => _type = on ? e.key : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...rows.when(
+            loading: () => [const Center(child: CircularProgressIndicator())],
+            error: (e, _) => [Text('Riwayat tidak bisa dibuka: $e')],
+            data: (items) => items.isEmpty
+                ? [
+                    const SizedBox(height: 24),
+                    Text(
+                      _level == null && _type == null && _query.isEmpty
+                          ? 'Belum ada pemeriksaan. Hasil pemeriksaan Anda tersimpan di HP ini.'
+                          : 'Tidak ada yang cocok dengan filter.',
+                      style: t.bodyLarge,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.go('/'),
+                      child: const Text('Mulai periksa'),
+                    ),
+                  ]
+                : [
+                    for (final r in items)
+                      Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: _LevelIcon(RiskLevel.values.byName(r.level)),
+                          title: Text(
+                            r.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            '${_levels[RiskLevel.values.byName(r.level)]} · ${r.score}/100 · '
+                            '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
+                          ),
+                          onTap: () => context.push('/result/${r.id}'),
+                          trailing: IconButton(
+                            tooltip: 'Hapus dari riwayat',
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            onPressed: () async {
+                              if (!await _confirm(
+                                'Hapus dari riwayat?',
+                                r.title,
+                                'Hapus',
+                              )) {
+                                return;
+                              }
+                              await ref
+                                  .read(historyRepositoryProvider)
+                                  .delete(r.id);
+                              ref.invalidate(_historyProvider);
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LevelIcon extends StatelessWidget {
+  const _LevelIcon(this.level);
+
+  final RiskLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RiskPalette.of(level);
+    return Icon(p.icon, color: p.accent, size: 32);
+  }
+}

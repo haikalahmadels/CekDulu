@@ -14,6 +14,8 @@ import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/entity_extractor.dart';
 import '../../../domain/scan/scan_orchestrator.dart';
+import '../../history/data/history_repository.dart';
+import '../../settings/application/settings_controller.dart';
 
 /// S-13: progress of one check, then hands over to the result screen.
 class ScanScreen extends ConsumerStatefulWidget {
@@ -125,12 +127,35 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       final orchestrator = ScanOrchestrator(
         pack: pack,
         inspectApk: ApkInspectorChannel.inspect,
-        fetchSignals: ref.read(signalsApiProvider).fetch,
+        // PRD F-17 AC5: offline-only never contacts the server.
+        fetchSignals: (await ref.read(settingsProvider.future)).offlineOnly
+            ? ({
+                urls = const [],
+                apkHashes = const [],
+                identifiers = const [],
+              }) async => null
+            : ref.read(signalsApiProvider).fetch,
       );
       final verdict = await check(orchestrator, (step, status) {
         if (mounted) setState(() => _status[step] = status);
       });
       ref.read(verdictStoreProvider)[verdict.id] = verdict;
+      // PRD F-11: keep it on this phone; a storage problem must not hide the result.
+      try {
+        await ref
+            .read(historyRepositoryProvider)
+            .save(
+              verdict,
+              inputType: switch (widget.input) {
+                ApkInput() => 'apk',
+                ReviewedInput(:final text) when text.trim().isEmpty => 'manual',
+                ReviewedInput() => 'image',
+                _ => 'text',
+              },
+            );
+      } catch (e) {
+        debugPrint('history save failed: $e');
+      }
       if (mounted) context.pushReplacement('/result/${verdict.id}');
     } catch (e, st) {
       debugPrint('scan failed: $e $st');

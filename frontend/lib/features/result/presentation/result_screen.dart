@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -11,6 +12,8 @@ import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../auth/presentation/login_gate.dart';
+import '../../history/application/recheck.dart';
+import '../../history/data/history_repository.dart';
 import 'result_copy.dart';
 
 /// S-15 (single entity) and S-16 (message with several parts).
@@ -34,11 +37,15 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scan = ref.watch(verdictStoreProvider)[widget.id];
+    final loading = ref.watch(verdictProvider(widget.id));
+    final scan = loading.value;
     final pack = ref.watch(rulesPackProvider).value;
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
+    if (scan == null && loading.isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     if (scan == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Hasil Pemeriksaan')),
@@ -56,6 +63,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         .firstOrNull;
     final modus = [for (final code in v.modusCodes) ?pack?.modus[code]];
     final isApk = v.entity.type == EntityType.apk;
+    final again = pack == null ? null : recheckInput(scan, pack);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Hasil Pemeriksaan')),
@@ -152,6 +160,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                       leading: const Icon(Icons.mail_rounded),
                       title: Text(m.title),
                       subtitle: Text(m.summary),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/modus/${m.code}'),
                     ),
                   ),
                 ),
@@ -161,6 +171,28 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               'Hasil ini adalah indikasi dari pemeriksaan otomatis, bukan kepastian.',
               style: t.bodySmall!.copyWith(color: muted),
             ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: const Text('Buat bukti PDF'),
+              onPressed: () => context.push('/evidence/${scan.id}'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.share_rounded),
+              label: const Text('Bagikan hasil'),
+              onPressed: () => SharePlus.instance.share(
+                ShareParams(text: shareText(scan, pack)),
+              ),
+            ),
+            if (again != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Periksa ulang'),
+                onPressed: () => context.push('/scan', extra: again),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => context.go('/'),
