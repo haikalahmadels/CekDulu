@@ -1,4 +1,6 @@
+import 'package:cekdulu/core/network/api_error.dart';
 import 'package:cekdulu/domain/entities/app_user.dart';
+import 'package:cekdulu/main.dart';
 import 'package:cekdulu/features/auth/application/auth_controller.dart';
 import 'package:cekdulu/features/guardian/data/guardian_api.dart';
 import 'package:cekdulu/features/guardian/presentation/guardian_screens.dart';
@@ -44,5 +46,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nadia ingin menjadi pendamping Anda.'), findsOneWidget);
     expect(find.text('Setujui'), findsOneWidget);
+  });
+
+  testWidgets('a failed overview shows the error, not an endless spinner', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: noRetry,
+        overrides: [
+          authProvider.overrideWith(_SignedIn.new),
+          guardianOverviewProvider.overrideWith(
+            (ref) async =>
+                throw const ApiError('NETWORK', 'Server tidak terjangkau.'),
+          ),
+        ],
+        child: const MaterialApp(home: GuardianScreen()),
+      ),
+    );
+    // Within a second: auto-retry would keep the spinner for ~40 seconds.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Server tidak terjangkau.'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsOneWidget);
   });
 }
