@@ -197,28 +197,28 @@ class _Overview extends ConsumerWidget {
                     style: t.bodyMedium,
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      FilledButton(
-                        onPressed: () => _act(
-                          context,
-                          ref,
-                          (api) => api.approve(p.id),
-                          done: '${p.name} sekarang pendamping Anda.',
-                        ),
-                        child: const Text('Setujui'),
+                  // Stacked: the theme makes filled buttons full width, which
+                  // a Row cannot lay out.
+                  FilledButton(
+                    onPressed: () => _act(
+                      context,
+                      ref,
+                      (api) => api.approve(p.id),
+                      done: '${p.name} sekarang pendamping Anda.',
+                    ),
+                    child: const Text('Setujui'),
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _act(
+                        context,
+                        ref,
+                        (api) => api.decline(p.id),
+                        done: 'Permintaan ditolak.',
                       ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        onPressed: () => _act(
-                          context,
-                          ref,
-                          (api) => api.decline(p.id),
-                          done: 'Permintaan ditolak.',
-                        ),
-                        child: const Text('Tolak'),
-                      ),
-                    ],
+                      child: const Text('Tolak'),
+                    ),
                   ),
                 ],
               ),

@@ -1,3 +1,4 @@
+import 'package:cekdulu/app/theme/app_theme.dart';
 import 'package:cekdulu/core/network/api_error.dart';
 import 'package:cekdulu/domain/entities/app_user.dart';
 import 'package:cekdulu/main.dart';
@@ -40,12 +41,16 @@ void main() {
           authProvider.overrideWith(_SignedIn.new),
           guardianOverviewProvider.overrideWith((ref) async => o),
         ],
-        child: const MaterialApp(home: GuardianScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const GuardianScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Nadia ingin menjadi pendamping Anda.'), findsOneWidget);
     expect(find.text('Setujui'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a failed overview shows the error, not an endless spinner', (
@@ -61,7 +66,10 @@ void main() {
                 throw const ApiError('NETWORK', 'Server tidak terjangkau.'),
           ),
         ],
-        child: const MaterialApp(home: GuardianScreen()),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const GuardianScreen(),
+        ),
       ),
     );
     // Within a second: auto-retry would keep the spinner for ~40 seconds.
