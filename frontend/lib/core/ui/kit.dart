@@ -200,6 +200,11 @@ class BottomActions extends StatelessWidget {
     return Material(
       color: scheme.surface,
       child: Container(
+        // Scaffold leaves bottomNavigationBar under the keyboard; lift it so
+        // "Periksa" stays tappable while typing (seen on device).
+        margin: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: scheme.outlineVariant)),
         ),
@@ -234,11 +239,15 @@ class BottomActions extends StatelessWidget {
 }
 
 /// "Sri Wahyuni" -> "SW", for avatar circles.
-String initialsOf(String name) => name
-    .trim()
-    .split(RegExp(r'\s+'))
+String initialsOf(String name) => RegExp(r'\p{L}', unicode: true)
+    .allMatches(name)
+    .where(
+      (m) =>
+          m.start == 0 ||
+          !RegExp(r'\p{L}', unicode: true).hasMatch(name[m.start - 1]),
+    )
     .take(2)
-    .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
+    .map((m) => m.group(0)!.toUpperCase())
     .join();
 
 /// Avatar circle with initials (or a person icon when there is no name).

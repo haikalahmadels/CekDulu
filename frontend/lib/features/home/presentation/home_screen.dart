@@ -94,6 +94,9 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 22),
                 GridView.count(
                   crossAxisCount: columns,
+                  // No default padding: it adds the status-bar inset again
+                  // (an empty band under the header on device).
+                  padding: EdgeInsets.zero,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 12,
