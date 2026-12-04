@@ -9,10 +9,12 @@ import '../../../core/network/api_client.dart';
 import '../../../core/platform/ocr.dart';
 import '../../../core/platform/platform_channels.dart';
 import '../../../core/rules/rules_providers.dart';
+import '../../../core/ui/kit.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/entity_extractor.dart';
+import '../../../domain/extraction/found_entity.dart';
 import '../../../domain/scan/scan_orchestrator.dart';
 import '../../../core/telemetry/telemetry.dart';
 import '../../guardian/application/guardian_notifier.dart';
@@ -198,6 +200,36 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 child: const Text('Kembali ke beranda'),
               ),
             ] else ...[
+              switch (widget.input) {
+                ApkInput(:final name) => IllustrationCard(
+                  image: 'ic_paket',
+                  tint: const Color(0xFFFFF4DC),
+                  title: name,
+                  subtitle: 'File aplikasi · diperiksa di HP Anda',
+                ),
+                ImagesInput(:final paths) => IllustrationCard(
+                  image: 'ic_foto',
+                  tint: const Color(0xFFE6F1FF),
+                  title: 'Membaca ${paths.length} gambar',
+                  subtitle: 'Tulisan di gambar dibaca di HP Anda',
+                ),
+                ReviewedInput(:final entities)
+                    when entities.length == 1 &&
+                        entities.first is FoundIdentifier =>
+                  const IllustrationCard(
+                    image: 'ic_nomor',
+                    tint: Color(0xFFE6F7EE),
+                    title: 'Memeriksa nomor',
+                    subtitle: 'Dicocokkan dengan laporan di CekDulu',
+                  ),
+                _ => const IllustrationCard(
+                  image: 'ic_pesan',
+                  tint: Color(0xFFFFEAF1),
+                  title: 'Memeriksa pesan',
+                  subtitle: 'Link dan nomor di dalamnya ikut diperiksa',
+                ),
+              },
+              const SizedBox(height: 16),
               for (final step in ScanStep.values)
                 _StepRow(
                   (switch (widget.input) {
@@ -243,28 +275,56 @@ class _StepRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final scheme = Theme.of(context).colorScheme;
+    final risk = context.risk;
+    Widget dot(Color bg, Widget child, {bool dashed = false}) => Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: dashed ? null : bg,
+        shape: BoxShape.circle,
+        border: dashed ? Border.all(color: scheme.outline, width: 2) : null,
+      ),
+      child: child,
+    );
     final (Widget icon, String text, String state) = switch (status) {
       StepStatus.waiting => (
-        Icon(Icons.radio_button_unchecked_rounded, color: muted),
+        dot(Colors.transparent, const SizedBox.shrink(), dashed: true),
         label,
         'menunggu',
       ),
       StepStatus.running => (
-        const SizedBox.square(
-          dimension: 24,
-          child: CircularProgressIndicator(strokeWidth: 3),
+        dot(
+          scheme.primaryContainer,
+          SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: scheme.primary,
+            ),
+          ),
         ),
         '$label…',
         'berjalan',
       ),
       StepStatus.done => (
-        Icon(Icons.check_circle_rounded, color: context.risk.safe.accent),
+        dot(
+          risk.safe.container,
+          Icon(Icons.check_rounded, size: 20, color: risk.safe.accent),
+        ),
         label,
         'selesai',
       ),
       StepStatus.skipped => (
-        Icon(Icons.warning_rounded, color: context.risk.caution.accent),
+        dot(
+          risk.caution.container,
+          Icon(
+            Icons.priority_high_rounded,
+            size: 20,
+            color: risk.caution.accent,
+          ),
+        ),
         'Belum bisa memeriksa ke server. Hasil memakai pemeriksaan di HP.',
         'dilewati',
       ),
@@ -278,9 +338,22 @@ class _StepRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             icon,
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
-              child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    fontWeight: status == StepStatus.waiting
+                        ? FontWeight.w400
+                        : FontWeight.w600,
+                    color: status == StepStatus.waiting
+                        ? scheme.onSurfaceVariant
+                        : null,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

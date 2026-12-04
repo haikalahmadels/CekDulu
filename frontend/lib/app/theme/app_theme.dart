@@ -66,7 +66,7 @@ abstract final class AppTheme {
       ),
       titleMedium: TextStyle(
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 1.4,
       ),
       bodyLarge: TextStyle(
@@ -90,7 +90,11 @@ abstract final class AppTheme {
         height: 1.4,
       ),
     ).apply(fontFamily: 'Onest');
-    const pill = StadiumBorder();
+    // Radius 28 = a full pill at one line, a rounded box when large text
+    // wraps the label (a StadiumBorder would clip the second line).
+    final pill = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(28),
+    );
     final light = scheme.brightness == Brightness.light;
     return ThemeData(
       colorScheme: scheme,
@@ -136,12 +140,16 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
         side: BorderSide(color: scheme.outline),
       ),
+      // Outlined like the mockup: a 3:1 edge (outline) tells elderly users
+      // where to tap, on a plain surface.
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: scheme.surfaceContainerLow,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: scheme.outline, width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.outline, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -151,6 +159,42 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: risk.danger.accent, width: 2),
         ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: risk.danger.accent, width: 2),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        minVerticalPadding: 12,
+        titleTextStyle: text.bodyLarge!.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+        subtitleTextStyle: text.bodySmall!.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+        iconColor: scheme.onSurfaceVariant,
+      ),
+      // Expansion tiles live inside cards; no extra lines when opened.
+      expansionTileTheme: const ExpansionTileThemeData(
+        shape: Border(),
+        collapsedShape: Border(),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          shape: pill,
+          side: BorderSide(color: scheme.outline),
+          selectedBackgroundColor: scheme.primaryContainer,
+          selectedForegroundColor: scheme.onPrimaryContainer,
+          minimumSize: const Size(0, 48),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: light ? Colors.white : scheme.surfaceContainer,

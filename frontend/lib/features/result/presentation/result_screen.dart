@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/rules/rules_providers.dart';
+import '../../../core/ui/kit.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/rules_pack.dart';
@@ -100,14 +101,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 style: t.bodySmall!.copyWith(color: muted),
               ),
             ],
-            const SizedBox(height: 24),
-            Text('Yang perlu Anda lakukan', style: t.titleMedium),
-            const SizedBox(height: 8),
-            for (final (i, step) in nextSteps(v.entity.type, v.level).indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('${i + 1}. $step', style: t.bodyMedium),
-              ),
+            const SectionTitle('Yang perlu Anda lakukan'),
+            NumberedSteps(nextSteps(v.entity.type, v.level)),
             if (v.level == RiskLevel.danger) ...[
               const SizedBox(height: 12),
               OutlinedButton(
@@ -134,8 +129,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             ],
             if (multi) ...[
               const SizedBox(height: 24),
-              Text('Rincian per bagian', style: t.titleMedium),
-              const SizedBox(height: 8),
+              SectionTitle('Rincian per bagian', top: 0),
               for (final e in scan.entities)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -152,8 +146,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   (s) => s.signal.evidence['start'] != null,
                 )) ...[
               const SizedBox(height: 24),
-              Text('Bagian pesan yang mencurigakan', style: t.titleMedium),
-              const SizedBox(height: 8),
+              SectionTitle('Bagian pesan yang mencurigakan', top: 0),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -163,14 +156,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             ],
             if (modus.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Text('Modus yang mirip', style: t.titleMedium),
-              const SizedBox(height: 8),
+              SectionTitle('Modus yang mirip', top: 0),
               for (final m in modus)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Card(
                     child: ListTile(
-                      leading: const Icon(Icons.mail_rounded),
+                      leading: const IconTile(Icons.menu_book_rounded),
                       title: Text(m.title),
                       subtitle: Text(m.summary),
                       trailing: const Icon(Icons.chevron_right_rounded),
@@ -186,12 +178,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              icon: const Icon(Icons.picture_as_pdf_rounded),
-              label: const Text('Buat bukti PDF'),
-              onPressed: () => context.push('/evidence/${scan.id}'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
               icon: const Icon(Icons.share_rounded),
               label: const Text('Bagikan hasil'),
               onPressed: () => SharePlus.instance.share(
@@ -206,14 +192,21 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 onPressed: () => context.push('/scan', extra: again),
               ),
             ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Selesai'),
-            ),
           ],
         ),
       ),
+      // Sticky actions (mockup S-15): evidence and done stay one tap away.
+      bottomNavigationBar: BottomActions([
+        OutlinedButton.icon(
+          icon: const Icon(Icons.picture_as_pdf_rounded),
+          label: const Text('Bukti PDF'),
+          onPressed: () => context.push('/evidence/${scan.id}'),
+        ),
+        FilledButton(
+          onPressed: () => context.go('/'),
+          child: const Text('Selesai'),
+        ),
+      ]),
     );
   }
 }

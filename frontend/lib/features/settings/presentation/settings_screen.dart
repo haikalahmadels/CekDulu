@@ -55,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
                 : 90,
             isExpanded:
                 true, // long labels ellipsize instead of overflowing at 2x text
-            decoration: const InputDecoration(border: OutlineInputBorder()),
+            decoration: const InputDecoration(),
             items: [
               for (final e in _retention.entries)
                 DropdownMenuItem(value: e.key, child: Text(e.value)),

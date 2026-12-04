@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../application/auth_controller.dart';
+import '../../../core/ui/risk_widgets.dart';
+import '../../../domain/entities/verdict.dart';
 
 /// S-30 Masuk. Pops `true` when signed in.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -51,14 +53,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              const Center(child: RiskIcon3D(RiskLevel.safe, size: 72)),
+              const SizedBox(height: 12),
+              Text(
+                'Masuk ke CekDulu',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall!
+                    .copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Akun hanya diperlukan untuk melapor dan Mode Pendamping.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 24),
               TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Email'),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -68,7 +84,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: 'Kata sandi',
-                  border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     tooltip: _hide
                         ? 'Tampilkan kata sandi'

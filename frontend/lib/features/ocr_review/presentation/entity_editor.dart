@@ -125,10 +125,7 @@ class _EntityFormState extends State<EntityForm> {
         if (widget.kinds.length > 1) ...[
           DropdownButtonFormField<EditorKind>(
             initialValue: _kind,
-            decoration: const InputDecoration(
-              labelText: 'Jenis',
-              border: OutlineInputBorder(),
-            ),
+            decoration: const InputDecoration(labelText: 'Jenis'),
             items: [
               for (final k in widget.kinds)
                 DropdownMenuItem(value: k, child: Text(editorKindLabels[k]!)),
@@ -150,7 +147,6 @@ class _EntityFormState extends State<EntityForm> {
             isExpanded: true,
             decoration: InputDecoration(
               labelText: _kind == EditorKind.ewallet ? 'E-wallet' : 'Bank',
-              border: const OutlineInputBorder(),
             ),
             items: [
               for (final i in institutions)
@@ -170,7 +166,6 @@ class _EntityFormState extends State<EntityForm> {
             labelText: editorKindLabels[_kind],
             errorText: _error,
             errorMaxLines: 3,
-            border: const OutlineInputBorder(),
           ),
           onSubmitted: (_) => _submit(),
         ),

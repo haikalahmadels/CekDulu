@@ -58,7 +58,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         helperMaxLines: 2,
         errorText: _error?.field(key),
         errorMaxLines: 3,
-        border: const OutlineInputBorder(),
       );
 
   @override

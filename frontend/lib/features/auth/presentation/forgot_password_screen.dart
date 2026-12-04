@@ -61,7 +61,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               decoration: InputDecoration(
                 labelText: 'Email akun',
                 errorText: _error?.field('email'),
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -86,7 +85,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 decoration: InputDecoration(
                   labelText: 'Kode reset',
                   errorText: _error?.field('token'),
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -98,7 +96,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   helperText: 'Minimal 8 karakter, berisi huruf dan angka.',
                   errorText: _error?.field('password'),
                   errorMaxLines: 3,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),

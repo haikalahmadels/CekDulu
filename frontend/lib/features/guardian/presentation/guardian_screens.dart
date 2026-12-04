@@ -608,7 +608,6 @@ class _GuardianJoinScreenState extends ConsumerState<GuardianJoinScreen> {
                   decoration: InputDecoration(
                     labelText: 'Kode',
                     errorText: _error,
-                    border: const OutlineInputBorder(),
                   ),
                   onSubmitted: (_) => _submit(),
                 ),

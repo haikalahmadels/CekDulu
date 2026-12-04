@@ -147,7 +147,9 @@ class HomeScreen extends ConsumerWidget {
                               horizontal: 16,
                               vertical: 4,
                             ),
-                            leading: RiskIcon3D(RiskLevel.values.byName(r.level)),
+                            leading: RiskIcon3D(
+                              RiskLevel.values.byName(r.level),
+                            ),
                             title: Text(
                               r.title,
                               maxLines: 2,

@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+
+/// Small building blocks of the Super-app design (DESIGN §7), shared by screens.
+
+/// Numbered next steps with filled green numbers ("Yang perlu Anda lakukan").
+class NumberedSteps extends StatelessWidget {
+  const NumberedSteps(this.steps, {super.key});
+
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, s) in steps.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: t.labelLarge!.copyWith(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                      textScaler: TextScaler.noScaling, // the circle is fixed
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(s, style: t.bodyMedium),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Leading icon on a tinted rounded square, for list rows.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.tint, this.color});
+
+  final IconData icon;
+  final Color? tint;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: tint ?? scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, color: color ?? scheme.primary),
+    );
+  }
+}
+
+/// List rows grouped in one card, thin dividers between them.
+class MenuGroup extends StatelessWidget {
+  const MenuGroup(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final (i, c) in children.indexed) ...[
+            if (i > 0) const Divider(height: 1, indent: 72),
+            c,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Section title used between groups.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.top = 24});
+
+  final String text;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: top, bottom: 10),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    ),
+  );
+}
+
+/// Tinted card with a 3D illustration, a title and a line under it.
+class IllustrationCard extends StatelessWidget {
+  const IllustrationCard({
+    super.key,
+    required this.image,
+    required this.tint,
+    required this.title,
+    this.subtitle,
+  });
+
+  final String image;
+  final Color tint;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    // Light tints in both themes, so the text on them is always dark.
+    const ink = Color(0xFF111814);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Image.asset(
+              'assets/images/$image.webp',
+              width: 84,
+              height: 84,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: t.titleMedium!.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle!,
+                    style: t.bodySmall!.copyWith(
+                      color: const Color(0xFF4A554F),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Actions pinned to the bottom of a screen (Scaffold.bottomNavigationBar).
+/// Wraps to rows when large text leaves no room side by side.
+class BottomActions extends StatelessWidget {
+  const BottomActions(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    return Material(
+      color: scheme.surface,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: stacked
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, c) in children.indexed) ...[
+                        if (i > 0) const SizedBox(height: 8),
+                        c,
+                      ],
+                    ],
+                  )
+                : Row(
+                    children: [
+                      for (final (i, c) in children.indexed) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(child: c),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -268,7 +268,13 @@ class _GaugePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, math.pi, math.pi, false, arc(color.withValues(alpha: .25)));
+    canvas.drawArc(
+      rect,
+      math.pi,
+      math.pi,
+      false,
+      arc(color.withValues(alpha: .25)),
+    );
     if (value > 0) {
       canvas.drawArc(rect, math.pi, math.pi * value, false, arc(color));
     }

@@ -155,7 +155,6 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                 decoration: InputDecoration(
                   labelText: 'Jenis penipuan *',
                   errorText: _error?.field('modus_code'),
-                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   for (final m in pack.modus.values)
@@ -174,7 +173,6 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                   helperText: 'Minimal 20 karakter',
                   errorText: _error?.field('chronology'),
                   alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),

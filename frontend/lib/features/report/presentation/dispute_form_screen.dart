@@ -131,7 +131,6 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                   helperText: 'Minimal 20 karakter',
                   errorText: _error?.field('reason'),
                   alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -140,7 +139,6 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                 maxLength: 255,
                 decoration: const InputDecoration(
                   labelText: 'Kontak untuk peninjau (opsional)',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),

@@ -102,7 +102,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             decoration: const InputDecoration(
               labelText: 'Cari',
               prefixIcon: Icon(Icons.search_rounded),
-              border: OutlineInputBorder(),
             ),
             onChanged: (v) => setState(() => _query = v),
           ),
@@ -187,4 +186,3 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     );
   }
 }
-

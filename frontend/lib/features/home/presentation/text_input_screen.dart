@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-11 Tempel pesan atau link (PRD F-02).
 class TextInputScreen extends StatefulWidget {
@@ -44,12 +45,6 @@ class _TextInputScreenState extends State<TextInputScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            OutlinedButton.icon(
-              onPressed: _paste,
-              icon: const Icon(Icons.content_paste_rounded),
-              label: const Text('Tempel dari papan klip'),
-            ),
-            const SizedBox(height: 16),
             TextField(
               controller: _controller,
               minLines: 6,
@@ -61,21 +56,40 @@ class _TextInputScreenState extends State<TextInputScreen> {
                 hintText:
                     'Contoh: Selamat! Anda mendapat hadiah. Klaim di bit.ly/…',
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.content_paste_rounded),
+                  label: const Text('Tempel'),
+                  tooltip: 'Tempel dari papan klip',
+                  onPressed: _paste,
+                ),
+                if (_controller.text.isNotEmpty)
+                  ActionChip(
+                    avatar: const Icon(Icons.close_rounded),
+                    label: const Text('Hapus'),
+                    onPressed: () => setState(_controller.clear),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
             const PrivacyNote(
               'Isi pesan diperiksa di HP Anda. Yang dikirim ke server hanya link-nya.',
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _controller.text.trim().isEmpty ? null : _check,
-              child: const Text('Periksa'),
             ),
           ],
         ),
       ),
+      bottomNavigationBar: BottomActions([
+        FilledButton.icon(
+          icon: const Icon(Icons.search_rounded),
+          onPressed: _controller.text.trim().isEmpty ? null : _check,
+          label: const Text('Periksa pesan'),
+        ),
+      ]),
     );
   }
 }

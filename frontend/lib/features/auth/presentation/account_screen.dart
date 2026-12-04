@@ -32,10 +32,7 @@ class AccountScreen extends ConsumerWidget {
                 TextField(
                   controller: password,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Kata sandi',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(labelText: 'Kata sandi'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -44,7 +41,6 @@ class AccountScreen extends ConsumerWidget {
                     labelText: 'Ketik HAPUS',
                     errorText: error,
                     errorMaxLines: 3,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],

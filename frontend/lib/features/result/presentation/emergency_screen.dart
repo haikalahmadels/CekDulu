@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/kit.dart';
+
 /// S-18 "Saya sudah telanjur…" (PRD F-09 AC8). Static, works offline.
 class EmergencyScreen extends StatelessWidget {
   const EmergencyScreen({super.key, this.initialCase = 0});
@@ -66,13 +68,7 @@ class EmergencyScreen extends StatelessWidget {
                   title: Text(title, style: t.titleMedium),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (n, s) in steps.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text('${n + 1}. $s', style: t.bodyMedium),
-                      ),
-                  ],
+                  children: [NumberedSteps(steps)],
                 ),
               ),
           ],

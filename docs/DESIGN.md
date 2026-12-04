@@ -658,6 +658,10 @@ Komponen kustom ditempatkan di `lib/app/theme/widgets/` (atau `lib/core/ui/`) da
 | `EmptyState` | Tampilan kosong | Ilustrasi sederhana + kalimat + satu aksi |
 | `OfflineBanner` | Banner mode offline | "Anda sedang offline. Pemeriksaan file & pesan tetap bisa dilakukan." |
 | `ConfirmDialog` | Dialog konfirmasi tindakan berisiko | Tombol destruktif berwarna Bahaya, teks tombol berupa kata kerja ("Hapus akun"), bukan "Ya" |
+| `NumberedSteps` | Langkah bernomor (hasil, "telanjur", modus) | Angka putih di lingkaran hijau `primary`; `lib/core/ui/kit.dart` |
+| `MenuGroup` + `IconTile` | Baris daftar dikelompokkan dalam satu kartu, ikon di kotak berwarna lembut | Menu Lainnya, Tentang, modus |
+| `IllustrationCard` | Kartu berwarna lembut + ilustrasi 3D | Layar progres (jenis kiriman) |
+| `BottomActions` | Tombol menempel di bawah | Hasil (Bukti PDF · Selesai), Tempel pesan; bertumpuk pada teks > 1,3× |
 
 ### 7.1 Anatomi `RiskHeroCard`
 

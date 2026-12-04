@@ -106,24 +106,17 @@ class _EvidenceScreenState extends ConsumerState<EvidenceScreen> {
               decoration: const InputDecoration(
                 labelText: 'Kronologi singkat',
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'Nama pelapor',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Nama pelapor'),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _contact,
-              decoration: const InputDecoration(
-                labelText: 'Kontak pelapor',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Kontak pelapor'),
             ),
             const SizedBox(height: 20),
             Text('Lampiran screenshot (maks. 5)', style: t.titleMedium),
