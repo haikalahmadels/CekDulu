@@ -53,6 +53,8 @@ class SettingsScreen extends ConsumerWidget {
             initialValue: _retention.containsKey(s.retentionDays)
                 ? s.retentionDays
                 : 90,
+            isExpanded:
+                true, // long labels ellipsize instead of overflowing at 2x text
             decoration: const InputDecoration(border: OutlineInputBorder()),
             items: [
               for (final e in _retention.entries)
@@ -63,7 +65,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-              foregroundColor: RiskPalette.danger.accent,
+              foregroundColor: context.risk.danger.accent,
             ),
             onPressed: () async {
               final yes = await showDialog<bool>(

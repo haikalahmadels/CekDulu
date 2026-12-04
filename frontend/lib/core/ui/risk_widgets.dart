@@ -32,7 +32,7 @@ class RiskHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = RiskPalette.of(verdict.level);
+    final p = context.risk.of(verdict.level);
     final t = Theme.of(context).textTheme;
     final label = levelLabel(verdict);
     final confidence = confidenceLabel(verdict.confidence);
@@ -103,10 +103,10 @@ class FindingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strong = signal.override || signal.contribution >= 0.5;
     final dot = strong
-        ? RiskPalette.danger.accent
+        ? context.risk.danger.accent
         : signal.contribution >= 0.25
-        ? RiskPalette.caution.accent
-        : RiskPalette.unknown.accent;
+        ? context.risk.caution.accent
+        : context.risk.unknown.accent;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Icon(Icons.circle, size: 12, color: dot),
@@ -195,7 +195,7 @@ class RiskBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = RiskPalette.of(verdict.level);
+    final p = context.risk.of(verdict.level);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

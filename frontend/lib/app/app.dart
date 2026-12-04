@@ -47,6 +47,7 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
     return MaterialApp.router(
       title: 'CekDulu',
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       routerConfig: router,
       // DESIGN §6.2: the app's text size multiplies the system's.
       builder: (context, child) {

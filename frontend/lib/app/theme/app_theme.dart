@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/verdict.dart';
 
-/// Tokens from DESIGN.md §6 (light theme first).
+/// Tokens from DESIGN.md §6. Dark follows the system setting (§6.1).
 abstract final class AppTheme {
   static const primary = Color(0xFF0B5D57);
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(seedColor: primary).copyWith(
+  static ThemeData light() => _build(
+    ColorScheme.fromSeed(seedColor: primary).copyWith(
       primary: primary,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFCDEDE8),
@@ -17,7 +17,24 @@ abstract final class AppTheme {
       onSurfaceVariant: const Color(0xFF454B49),
       outline: const Color(0xFF8A928F),
       outlineVariant: const Color(0xFFD3D9D6),
+    ),
+    background: const Color(0xFFF7F8F7),
+    risk: RiskColors.light,
+  );
+
+  static ThemeData dark() {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: Brightness.dark,
     );
+    return _build(scheme, background: scheme.surface, risk: RiskColors.dark);
+  }
+
+  static ThemeData _build(
+    ColorScheme scheme, {
+    required Color background,
+    required RiskColors risk,
+  }) {
     const text = TextTheme(
       displaySmall: TextStyle(
         fontSize: 32,
@@ -66,14 +83,17 @@ abstract final class AppTheme {
     return ThemeData(
       colorScheme: scheme,
       fontFamily: 'PlusJakartaSans', // bundled (DESIGN §6.2), works offline
-      scaffoldBackgroundColor: const Color(0xFFF7F8F7),
+      scaffoldBackgroundColor: background,
       textTheme: text,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7F8F7)),
+      appBarTheme: AppBarTheme(backgroundColor: background),
+      extensions: [risk],
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: Colors.white,
+        color: scheme.brightness == Brightness.light
+            ? Colors.white
+            : scheme.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: scheme.outlineVariant),
@@ -105,35 +125,86 @@ class RiskPalette {
   final Color container;
   final Color onContainer;
   final IconData icon;
+}
 
-  static const danger = RiskPalette(
-    Color(0xFFB3261E),
-    Color(0xFFFCE8E6),
-    Color(0xFF5C1410),
-    Icons.dangerous_rounded,
-  );
-  static const caution = RiskPalette(
-    Color(0xFF8F5300),
-    Color(0xFFFFF1DC),
-    Color(0xFF4A2B00),
-    Icons.warning_rounded,
-  );
-  static const safe = RiskPalette(
-    Color(0xFF1E6B34),
-    Color(0xFFE3F3E7),
-    Color(0xFF0E3A1B),
-    Icons.check_circle_rounded,
-  );
-  static const unknown = RiskPalette(
-    Color(0xFF5B6360),
-    Color(0xFFECEFEE),
-    Color(0xFF2B302E),
-    Icons.help_rounded,
-  );
+/// The four risk palettes for the current brightness: `context.risk.danger`.
+class RiskColors extends ThemeExtension<RiskColors> {
+  const RiskColors(this.danger, this.caution, this.safe, this.unknown);
 
-  static RiskPalette of(RiskLevel level) => switch (level) {
+  final RiskPalette danger;
+  final RiskPalette caution;
+  final RiskPalette safe;
+  final RiskPalette unknown;
+
+  RiskPalette of(RiskLevel level) => switch (level) {
     RiskLevel.danger => danger,
     RiskLevel.caution => caution,
     RiskLevel.safe => safe,
   };
+
+  static const light = RiskColors(
+    RiskPalette(
+      Color(0xFFB3261E),
+      Color(0xFFFCE8E6),
+      Color(0xFF5C1410),
+      Icons.dangerous_rounded,
+    ),
+    RiskPalette(
+      Color(0xFF8F5300),
+      Color(0xFFFFF1DC),
+      Color(0xFF4A2B00),
+      Icons.warning_rounded,
+    ),
+    RiskPalette(
+      Color(0xFF1E6B34),
+      Color(0xFFE3F3E7),
+      Color(0xFF0E3A1B),
+      Icons.check_circle_rounded,
+    ),
+    RiskPalette(
+      Color(0xFF5B6360),
+      Color(0xFFECEFEE),
+      Color(0xFF2B302E),
+      Icons.help_rounded,
+    ),
+  );
+
+  /// DESIGN §6.1: dark containers, light text; accents lightened for dark surfaces.
+  static const dark = RiskColors(
+    RiskPalette(
+      Color(0xFFFFB4AB),
+      Color(0xFF5C1410),
+      Color(0xFFFFDAD6),
+      Icons.dangerous_rounded,
+    ),
+    RiskPalette(
+      Color(0xFFFFB95C),
+      Color(0xFF4A2B00),
+      Color(0xFFFFDDB3),
+      Icons.warning_rounded,
+    ),
+    RiskPalette(
+      Color(0xFF7FD99A),
+      Color(0xFF0E3A1B),
+      Color(0xFFC8F0D2),
+      Icons.check_circle_rounded,
+    ),
+    RiskPalette(
+      Color(0xFFBFC9C5),
+      Color(0xFF2B302E),
+      Color(0xFFDDE4E1),
+      Icons.help_rounded,
+    ),
+  );
+
+  @override
+  RiskColors copyWith() => this;
+
+  @override
+  RiskColors lerp(RiskColors? other, double t) =>
+      other == null || t < .5 ? this : other;
+}
+
+extension RiskColorsOf on BuildContext {
+  RiskColors get risk => Theme.of(this).extension<RiskColors>()!;
 }

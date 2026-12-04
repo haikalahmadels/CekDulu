@@ -59,7 +59,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: RiskPalette.danger.accent,
+                foregroundColor: context.risk.danger.accent,
               ),
               onPressed: () => Navigator.pop(context, true),
               child: Text(action),
@@ -194,7 +194,7 @@ class _LevelIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = RiskPalette.of(level);
+    final p = context.risk.of(level);
     return Icon(p.icon, color: p.accent, size: 32);
   }
 }

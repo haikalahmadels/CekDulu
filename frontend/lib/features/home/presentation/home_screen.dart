@@ -156,8 +156,9 @@ class _StatsNotice extends ConsumerWidget {
               'CekDulu mengirim statistik anonim: jenis pemeriksaan dan tingkat risikonya saja, tanpa isi pesan, nomor, atau link. Bisa dimatikan kapan saja di Pengaturan.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Wrap, not Row: at 2x text the two buttons do not fit one line.
+            Wrap(
+              alignment: WrapAlignment.end,
               children: [
                 TextButton(
                   onPressed: () => c.setShareStats(false),

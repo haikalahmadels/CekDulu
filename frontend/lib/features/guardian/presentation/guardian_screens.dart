@@ -226,11 +226,11 @@ class _Overview extends ConsumerWidget {
           ),
         if (o.unreadAlerts > 0)
           Card(
-            color: RiskPalette.danger.container,
+            color: context.risk.danger.container,
             child: ListTile(
               leading: Icon(
-                RiskPalette.danger.icon,
-                color: RiskPalette.danger.accent,
+                context.risk.danger.icon,
+                color: context.risk.danger.accent,
               ),
               title: Text('${o.unreadAlerts} peringatan baru'),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -683,8 +683,8 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
                 Card(
                   color:
                       (a.level == 'danger'
-                              ? RiskPalette.danger
-                              : RiskPalette.caution)
+                              ? context.risk.danger
+                              : context.risk.caution)
                           .container,
                   child: Padding(
                     padding: const EdgeInsets.all(16),

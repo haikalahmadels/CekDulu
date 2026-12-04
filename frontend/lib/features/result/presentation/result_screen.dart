@@ -112,8 +112,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               const SizedBox(height: 12),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: RiskPalette.danger.accent,
-                  side: BorderSide(color: RiskPalette.danger.accent),
+                  foregroundColor: context.risk.danger.accent,
+                  side: BorderSide(color: context.risk.danger.accent),
                 ),
                 onPressed: () => context.push(
                   '/result/${widget.id}/emergency',
@@ -485,8 +485,8 @@ class _HighlightedText extends StatelessWidget {
 
     final base = Theme.of(context).textTheme.bodyMedium!;
     final mark = base.copyWith(
-      backgroundColor: RiskPalette.caution.container,
-      color: RiskPalette.caution.onContainer,
+      backgroundColor: context.risk.caution.container,
+      color: context.risk.caution.onContainer,
       fontWeight: FontWeight.w700,
       decoration: TextDecoration.underline, // not colour alone (NFR-A4)
     );

@@ -57,7 +57,8 @@ class AccountScreen extends ConsumerWidget {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: RiskPalette.danger.accent,
+                backgroundColor: context.risk.danger.accent,
+                foregroundColor: context.risk.danger.container,
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () async {
@@ -117,7 +118,7 @@ class AccountScreen extends ConsumerWidget {
                   const SizedBox(height: 32),
                   TextButton(
                     style: TextButton.styleFrom(
-                      foregroundColor: RiskPalette.danger.accent,
+                      foregroundColor: context.risk.danger.accent,
                     ),
                     onPressed: () => _delete(context, ref),
                     child: const Text('Hapus akun'),

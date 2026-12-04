@@ -212,7 +212,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 Text(
                   _error!,
                   style: t.bodyMedium!.copyWith(
-                    color: RiskPalette.danger.accent,
+                    color: context.risk.danger.accent,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -259,12 +259,12 @@ class _StepRow extends StatelessWidget {
         'berjalan',
       ),
       StepStatus.done => (
-        Icon(Icons.check_circle_rounded, color: RiskPalette.safe.accent),
+        Icon(Icons.check_circle_rounded, color: context.risk.safe.accent),
         label,
         'selesai',
       ),
       StepStatus.skipped => (
-        Icon(Icons.warning_rounded, color: RiskPalette.caution.accent),
+        Icon(Icons.warning_rounded, color: context.risk.caution.accent),
         'Belum bisa memeriksa ke server. Hasil memakai pemeriksaan di HP.',
         'dilewati',
       ),
