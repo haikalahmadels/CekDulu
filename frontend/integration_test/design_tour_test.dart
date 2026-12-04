@@ -143,7 +143,10 @@ void main() {
       await repo.save(s, inputType: 'share');
     }
     await tester.pumpWidget(
+      // A new key per pass: re-pumping the same ProviderScope keeps the old
+      // container, so theme and text size would not change.
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           authProvider.overrideWith(_SignedIn.new),
           settingsProvider.overrideWith(() => _Settings(mode, scale)),
