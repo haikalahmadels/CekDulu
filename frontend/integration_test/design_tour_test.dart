@@ -2,7 +2,8 @@
 // the app's largest text size) and saves a screenshot of each.
 // Run: flutter drive --driver=test_driver/integration_test.dart \
 //        --target=integration_test/design_tour_test.dart -d <device>
-// Uses an in-memory database and sample data; the phone's own history is untouched.
+// Uses an in-memory database and sample data. Note: flutter drive uninstalls
+// the app first, which wipes its data (history, login) on the phone.
 import 'package:cekdulu/app/app.dart';
 import 'package:cekdulu/app/router.dart';
 import 'package:cekdulu/core/rules/rules_providers.dart';

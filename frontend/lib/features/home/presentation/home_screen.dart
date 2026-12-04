@@ -81,8 +81,9 @@ class HomeScreen extends ConsumerWidget {
         () => _pickImages(context),
       ),
     ];
-    // At large text four columns squeeze the labels; two fit.
-    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 4;
+    // Four columns break labels from the app's largest size (1.3x, seen on
+    // device: "Screensh/ot"); two fit.
+    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : 4;
 
     return Scaffold(
       body: ListView(
