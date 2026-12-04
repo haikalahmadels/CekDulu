@@ -11,7 +11,6 @@ import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../history/data/history_repository.dart';
-import '../../settings/application/settings_controller.dart';
 
 /// The three newest checks for "Terakhir dicek". Errors hide the section.
 final _recentProvider = FutureProvider.autoDispose<List<HistoryRow>>(
@@ -95,8 +94,7 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _StatsNotice(),
-                const SizedBox(height: 22),
+                const SizedBox(height: 2),
                 GridView.count(
                   crossAxisCount: columns,
                   // No default padding: it adds the status-bar inset again
@@ -416,47 +414,6 @@ class _ModusCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// PRD F-17 AC6: anonymous statistics are on by default and explained once.
-class _StatsNotice extends ConsumerWidget {
-  const _StatsNotice();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider).value;
-    if (s == null || s.statsNoticeSeen) return const SizedBox.shrink();
-    final c = ref.read(settingsProvider.notifier);
-    return Card(
-      margin: const EdgeInsets.only(top: 4),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'CekDulu mengirim statistik anonim: jenis pemeriksaan dan tingkat risikonya saja, tanpa isi pesan, nomor, atau link. Bisa dimatikan kapan saja di Pengaturan.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            // Wrap, not Row: at 2x text the two buttons do not fit one line.
-            Wrap(
-              alignment: WrapAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => c.setShareStats(false),
-                  child: const Text('Matikan'),
-                ),
-                TextButton(
-                  onPressed: () => c.setShareStats(true),
-                  child: const Text('Mengerti'),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

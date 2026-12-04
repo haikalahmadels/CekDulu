@@ -38,10 +38,17 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
     ref
         .read(pushServiceProvider)
         .start(open: (r) => r == '/guardian' ? router.go(r) : router.push(r));
-    // PRD F-01: a share opens the check right away, cold or warm start.
-    IntakeChannel.initial().then((input) {
-      if (input != null) _open(input);
-    });
+    _firstRunThenShares();
+  }
+
+  /// S-02/S-03 once (until the statistics choice is made), then PRD F-01: a
+  /// share opens the check right away, cold or warm start. Onboarding goes
+  /// first so a share that started the app lands on top of it, not under it.
+  Future<void> _firstRunThenShares() async {
+    final s = await ref.read(settingsProvider.future);
+    if (!s.statsNoticeSeen) router.go('/onboarding');
+    final input = await IntakeChannel.initial();
+    if (input != null) _open(input);
     IntakeChannel.listen(_open);
   }
 

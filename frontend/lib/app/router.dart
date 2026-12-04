@@ -27,6 +27,7 @@ import '../features/guardian/data/guardian_api.dart';
 import '../features/guardian/presentation/guardian_screens.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/modus_library/presentation/modus_screens.dart';
+import '../features/onboarding/presentation/onboarding_screens.dart';
 import '../features/settings/presentation/about_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 
@@ -66,6 +67,14 @@ final router = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding/privacy',
+      builder: (context, state) => const PrivacyConsentScreen(),
     ),
     GoRoute(
       path: '/modus',

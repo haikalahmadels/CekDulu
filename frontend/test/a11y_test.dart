@@ -90,6 +90,8 @@ void main() {
     '/result/abc',
     '/result/abc/emergency',
     '/guardian/join',
+    '/onboarding',
+    '/onboarding/privacy',
   ];
 
   for (final brightness in Brightness.values) {
