@@ -20,14 +20,18 @@ class ReviewStats extends StatsOverviewWidget
     {
         $reviewed = Report::whereNotNull('reviewed_at')->where('reviewed_at', '>=', now()->subDays(30))
             ->get(['created_at', 'reviewed_at']);
-        $hours = $reviewed->isEmpty() ? null
-            : round($reviewed->avg(fn (Report $r) => $r->created_at->diffInMinutes($r->reviewed_at) / 60), 1);
+        $minutes = $reviewed->avg(fn (Report $r) => $r->created_at->diffInMinutes($r->reviewed_at));
+        $turnaround = match (true) {
+            $minutes === null => '-',
+            $minutes < 60 => round($minutes).' menit', // "0 jam" read like a bug
+            default => number_format($minutes / 60, 1, ',', '.').' jam',
+        };
 
         return [
             Stat::make('Laporan menunggu', Report::where('status', ReportStatus::Pending)->count()),
             Stat::make('Sanggahan menunggu', Dispute::where('status', DisputeStatus::Pending)->count()),
             Stat::make('Nomor terverifikasi', Identifier::where('status', IdentifierStatus::Verified)->count()),
-            Stat::make('Rata-rata waktu tinjau (30 hari)', $hours === null ? '-' : "{$hours} jam"),
+            Stat::make('Rata-rata waktu tinjau (30 hari)', $turnaround),
         ];
     }
 }

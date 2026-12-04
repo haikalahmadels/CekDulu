@@ -6,6 +6,7 @@ use App\Enums\IdentifierStatus;
 use App\Enums\ReportStatus;
 use App\Filament\Resources\Reports\Pages\ManageReports;
 use App\Filament\Resources\RiskSignals\Pages\ManageRiskSignals;
+use App\Filament\Widgets\ReviewStats;
 use App\Models\AuditLog;
 use App\Models\Identifier;
 use App\Models\Report;
@@ -136,4 +137,15 @@ it('admins edit a signal weight and a new rules version is published', function 
 
     expect(RulesVersion::count())->toBe($before + 1)
         ->and(AuditLog::where('action', 'rule.updated')->exists())->toBeTrue();
+});
+
+it('shows review turnaround in minutes under an hour, else hours', function () {
+    $report = reportNumber('081255550000');
+    $this->actingAs($this->moderator, 'web');
+
+    $report->forceFill(['reviewed_at' => $report->created_at->copy()->addMinutes(12)])->save();
+    Livewire::test(ReviewStats::class)->assertSee('12 menit');
+
+    $report->forceFill(['reviewed_at' => $report->created_at->copy()->addMinutes(150)])->save();
+    Livewire::test(ReviewStats::class)->assertSee('2,5 jam');
 });

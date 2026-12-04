@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -28,6 +29,8 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('CekDulu Admin')
             ->colors(['primary' => Color::hex('#0B5D57')])
+            // Review tables have many row actions; the default 7xl cap cut them off on laptops.
+            ->maxContentWidth(Width::Full)
             ->navigationGroups(['Peninjauan', 'Aturan', 'Konten', 'Sistem'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
