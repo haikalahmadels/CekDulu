@@ -217,7 +217,7 @@ class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Privasi Anda')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: kPagePadding,
         children: [
           Text('Sebelum mulai, ini yang perlu Anda tahu:', style: t.bodyLarge),
           const SizedBox(height: 16),

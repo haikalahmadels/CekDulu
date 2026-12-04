@@ -71,7 +71,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       appBar: AppBar(title: const Text('Hasil Pemeriksaan')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: kPagePadding,
           children: [
             RiskHeroCard(
               verdict: v,
@@ -128,8 +128,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               ),
             ],
             if (multi) ...[
-              const SizedBox(height: 24),
-              SectionTitle('Rincian per bagian', top: 0),
+              const SectionTitle('Rincian per bagian'),
               for (final e in scan.entities)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -145,8 +144,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 message.signals.any(
                   (s) => s.signal.evidence['start'] != null,
                 )) ...[
-              const SizedBox(height: 24),
-              SectionTitle('Bagian pesan yang mencurigakan', top: 0),
+              const SectionTitle('Bagian pesan yang mencurigakan'),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -155,8 +153,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               ),
             ],
             if (modus.isNotEmpty) ...[
-              const SizedBox(height: 24),
-              SectionTitle('Modus yang mirip', top: 0),
+              const SectionTitle('Modus yang mirip'),
               for (final m in modus)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -224,29 +221,22 @@ class _Findings extends StatelessWidget {
       RiskLevel.caution => 'Kenapa mencurigakan?',
       RiskLevel.safe => 'Catatan',
     };
-    return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            '$title (${v.signals.length} temuan)',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, s) in v.signals.indexed) ...[
-                  if (i > 0) const Divider(height: 1),
-                  FindingTile(signal: s),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle('$title (${v.signals.length} temuan)'),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (i, s) in v.signals.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                FindingTile(signal: s),
               ],
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -273,42 +263,35 @@ class _ExternalChecks extends ConsumerWidget {
         if (c.appliesTo.contains(apiType)) c,
     ];
     if (channels.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Cek juga di tempat lain',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          for (final c in channels)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.open_in_new_rounded),
-                label: Text(c.name),
-                onPressed: () async {
-                  await Clipboard.setData(
-                    ClipboardData(text: plainNumber(entity)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionTitle('Cek juga di tempat lain'),
+        for (final c in channels)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: Text(c.name),
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: plainNumber(entity)),
+                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Nomor sudah disalin, tinggal tempel.'),
+                    ),
                   );
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Nomor sudah disalin, tinggal tempel.'),
-                      ),
-                    );
-                  }
-                  await launchUrl(
-                    Uri.parse(c.url),
-                    mode: LaunchMode.externalApplication,
-                  );
-                },
-              ),
+                }
+                await launchUrl(
+                  Uri.parse(c.url),
+                  mode: LaunchMode.externalApplication,
+                );
+              },
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

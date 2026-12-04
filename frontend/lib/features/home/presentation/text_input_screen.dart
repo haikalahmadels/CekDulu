@@ -43,7 +43,7 @@ class _TextInputScreenState extends State<TextInputScreen> {
       appBar: AppBar(title: const Text('Tempel pesan atau link')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: kPagePadding,
           children: [
             TextField(
               controller: _controller,

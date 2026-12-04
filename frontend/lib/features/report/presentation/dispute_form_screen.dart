@@ -89,7 +89,7 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
       appBar: AppBar(title: const Text('Ajukan sanggahan')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Text(
               'Nomor Anda dilaporkan, padahal tidak dipakai untuk menipu? Ajukan sanggahan. '

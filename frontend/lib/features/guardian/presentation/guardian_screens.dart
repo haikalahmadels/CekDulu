@@ -117,7 +117,7 @@ class GuardianScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('Pendamping')),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Text(
               'Hubungkan HP orang tua atau keluarga dengan HP Anda. Saat mereka menemukan sesuatu yang berbahaya, Anda langsung diberi tahu.',
@@ -154,7 +154,7 @@ class GuardianScreen extends ConsumerWidget {
           child: _Overview(o),
         ),
         AsyncError(:final error) => ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Text(ApiError.from(error).message, style: t.bodyLarge),
             const SizedBox(height: 12),
@@ -180,7 +180,7 @@ class _Overview extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final paused = o.pausedUntil;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: kPagePadding,
       children: [
         Text(
           'Keluarga yang Anda percaya diberi tahu saat Anda menemukan sesuatu yang berbahaya.',
@@ -256,7 +256,7 @@ class _Overview extends ConsumerWidget {
               onTap: () => context.push('/guardian/alerts'),
             ),
           ),
-        const SectionTitle('Yang saya dampingi', top: 16),
+        const SectionTitle('Yang saya dampingi'),
         if (o.lookingAfter.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -323,7 +323,6 @@ class _Overview extends ConsumerWidget {
         ),
         SectionTitle(
           'Pendamping saya (${o.myGuardians.length}/${o.maxGuardians})',
-          top: 16,
         ),
         if (o.myGuardians.isNotEmpty)
           MenuGroup([
@@ -467,7 +466,7 @@ class _GuardianInviteScreenState extends ConsumerState<GuardianInviteScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Tambah pendamping')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: kPagePadding,
         children: [
           Text(
             'Minta keluarga Anda membuka CekDulu → Pendamping → "Dampingi seseorang", lalu ketik kode ini:',
@@ -614,7 +613,7 @@ class _GuardianJoinScreenState extends ConsumerState<GuardianJoinScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Dampingi seseorang')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: kPagePadding,
         children: waiting != null
             ? [
                 Card(
@@ -718,7 +717,7 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
         builder: (context, snap) {
           if (snap.hasError) {
             return ListView(
-              padding: const EdgeInsets.all(20),
+              padding: kPagePadding,
               children: [
                 Text(ApiError.from(snap.error!).message, style: t.bodyLarge),
                 OutlinedButton(
@@ -739,7 +738,7 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: kPagePadding,
             children: [
               for (final a in alerts)
                 Card(

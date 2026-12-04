@@ -53,7 +53,7 @@ class EmergencyScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Saya sudah telanjur…')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: kPagePadding,
           children: [
             Text(
               'Tetap tenang. Lakukan langkah ini secepatnya.',

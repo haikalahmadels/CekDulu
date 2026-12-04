@@ -99,7 +99,7 @@ class _OcrReviewScreenState extends ConsumerState<OcrReviewScreen> {
       appBar: AppBar(title: const Text('Periksa hasil baca')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: kPagePadding,
           children: [
             IllustrationCard(
               icon: Icons.image_search_rounded,

@@ -98,7 +98,7 @@ class AccountScreen extends ConsumerWidget {
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: kPagePadding,
                 children: [
                   Card(
                     child: Padding(

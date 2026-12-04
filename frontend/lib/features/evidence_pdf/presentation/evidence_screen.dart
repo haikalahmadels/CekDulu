@@ -93,7 +93,7 @@ class _EvidenceScreenState extends ConsumerState<EvidenceScreen> {
       appBar: AppBar(title: const Text('Buat bukti PDF')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Row(
               children: [
@@ -127,8 +127,7 @@ class _EvidenceScreenState extends ConsumerState<EvidenceScreen> {
               controller: _contact,
               decoration: const InputDecoration(labelText: 'Kontak pelapor'),
             ),
-            const SizedBox(height: 20),
-            const SectionTitle('Lampiran screenshot (maks. 5)', top: 0),
+            const SectionTitle('Lampiran screenshot (maks. 5)'),
             for (final (i, (name, _)) in _attachments.indexed)
               ListTile(
                 contentPadding: EdgeInsets.zero,

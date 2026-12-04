@@ -121,10 +121,9 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
       appBar: AppBar(title: const Text('Laporkan')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
-            Text('Yang dilaporkan', style: t.titleMedium),
-            const SizedBox(height: 8),
+            const SectionTitle('Yang dilaporkan', top: 0),
             if (_id == null)
               EntityForm(
                 pack: pack,

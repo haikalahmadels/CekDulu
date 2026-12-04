@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../application/auth_controller.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-32/S-33: request a reset code by e-mail, then set a new password (PRD F-12 AC4).
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -52,7 +53,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       appBar: AppBar(title: const Text('Lupa kata sandi')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Text(
               'Masukkan email akun Anda. Kami kirim kode untuk membuat kata sandi baru.',

@@ -6,6 +6,7 @@ import '../../../core/rules/rules_providers.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
 import '../../ocr_review/presentation/entity_editor.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-12 Ketik nomor: phone, bank account or e-wallet (PRD F-02 AC3–4, F-05).
 class IdentifierInputScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class IdentifierInputScreen extends ConsumerWidget {
         child: pack == null
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.all(16),
+                padding: kPagePadding,
                 children: [
                   EntityForm(
                     pack: pack,

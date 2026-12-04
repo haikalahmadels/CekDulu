@@ -50,7 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: AutofillGroup(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: kPagePadding,
             children: [
               const Center(child: BrandMark()),
               const SizedBox(height: 12),

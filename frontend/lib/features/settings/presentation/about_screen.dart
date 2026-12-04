@@ -19,7 +19,7 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Tentang & koneksi server')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: kPagePadding,
         children: [
           Center(
             child: Column(

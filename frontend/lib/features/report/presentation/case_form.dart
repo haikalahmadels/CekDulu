@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/kit.dart';
+
 /// Optional proof images with the explicit consent PRD F-13 AC1 requires.
 class EvidencePicker extends StatelessWidget {
   const EvidencePicker({
@@ -24,13 +26,11 @@ class EvidencePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Bukti (opsional, maks. $max gambar)', style: t.titleMedium),
-        const SizedBox(height: 10),
+        const SectionTitle('Bukti (opsional, maks. $max gambar)'),
         Wrap(
           spacing: 10,
           runSpacing: 10,

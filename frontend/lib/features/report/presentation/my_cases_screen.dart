@@ -5,6 +5,7 @@ import '../../../core/network/api_error.dart';
 import '../../../core/ui/format.dart';
 import '../data/report_api.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/ui/kit.dart';
 
 final _myReports = FutureProvider.autoDispose(
   (ref) => ref.watch(reportApiProvider).mine('/reports/mine'),
@@ -91,7 +92,7 @@ class _CaseList extends ConsumerWidget {
               : RefreshIndicator(
                   onRefresh: () => ref.refresh(provider.future),
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: kPagePadding,
                     children: [
                       for (final c in items)
                         Card(

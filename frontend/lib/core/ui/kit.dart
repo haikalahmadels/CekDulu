@@ -104,19 +104,38 @@ class MenuGroup extends StatelessWidget {
   }
 }
 
-/// Section title used between groups.
+/// Padding of every screen's scrolling content: 20 at the sides, room
+/// below the last item so it clears pinned buttons and the nav bar.
+const kPagePadding = EdgeInsets.fromLTRB(20, 12, 20, 32);
+
+/// Section title. Sections after the first get a divider line above them so
+/// each part of a page is clearly separated (pass [top] 0..15 for the first
+/// section, which needs no line).
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.top = 24});
 
   final String text;
+
+  /// Space above; from 16 up a divider is drawn in the middle of it.
   final double top;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: top, bottom: 10),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (top >= 16) ...[
+          SizedBox(height: top),
+          const Divider(height: 1),
+          const SizedBox(height: 20),
+        ] else
+          SizedBox(height: top),
+        Semantics(
+          header: true,
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
     ),
   );
 }

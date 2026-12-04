@@ -8,6 +8,7 @@ import '../../../core/ui/format.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/verdict.dart';
 import '../data/history_repository.dart';
+import '../../../core/ui/kit.dart';
 
 typedef _Filter = ({RiskLevel? level, EntityType? type, String query});
 
@@ -135,47 +136,49 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: kPagePadding,
         children: [
+          // Type filter sits in the search field (rarely used); the level,
+          // used most, is one full-width segmented row that never wraps.
           TextField(
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Cari',
-              prefixIcon: Icon(Icons.search_rounded),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: IconButton(
+                tooltip: 'Filter jenis',
+                onPressed: _pickType,
+                icon: Badge(
+                  isLabelVisible: _type != null,
+                  smallSize: 8,
+                  child: const Icon(Icons.tune_rounded),
+                ),
+              ),
             ),
             onChanged: (v) => setState(() => _query = v),
           ),
-          const SizedBox(height: 8),
-          // One row: the level (what most people filter by) as single
-          // choice, the rarer type filter behind one chip (was 9 chips).
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Semua'),
-                selected: _level == null,
-                onSelected: (_) => setState(() => _level = null),
-              ),
+          const SizedBox(height: 12),
+          SegmentedButton<RiskLevel?>(
+            showSelectedIcon: false,
+            segments: [
+              const ButtonSegment(value: null, label: Text('Semua')),
               for (final e in _levels.entries)
-                ChoiceChip(
-                  label: Text(e.value),
-                  selected: _level == e.key,
-                  onSelected: (on) =>
-                      setState(() => _level = on ? e.key : null),
-                ),
-              InputChip(
-                avatar: const Icon(Icons.filter_list_rounded),
-                label: Text(_type == null ? 'Jenis' : _types[_type]!),
-                selected: _type != null,
-                showCheckmark: false,
+                ButtonSegment(value: e.key, label: Text(e.value)),
+            ],
+            selected: {_level},
+            onSelectionChanged: (v) => setState(() => _level = v.first),
+          ),
+          if (_type != null) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: InputChip(
+                label: Text('Jenis: ${_types[_type]}'),
                 onPressed: _pickType,
-                onDeleted: _type == null
-                    ? null
-                    : () => setState(() => _type = null),
+                onDeleted: () => setState(() => _type = null),
                 deleteButtonTooltipMessage: 'Hapus filter jenis',
               ),
-            ],
-          ),
+            ),
+          ],
           const SizedBox(height: 12),
           ...rows.when(
             loading: () => [const Center(child: CircularProgressIndicator())],

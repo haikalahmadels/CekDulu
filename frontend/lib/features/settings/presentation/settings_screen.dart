@@ -30,9 +30,9 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: kPagePadding,
         children: [
-          const SectionTitle('Ukuran teks', top: 8),
+          const SectionTitle('Ukuran teks', top: 0),
           SegmentedButton<double>(
             segments: [
               for (final e in _scales.entries)
@@ -185,7 +185,7 @@ class PrivacyScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Cara kerja & privasi')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: kPagePadding,
         children: [
           Text(
             'CekDulu memeriksa sebanyak mungkin di HP Anda sendiri.',

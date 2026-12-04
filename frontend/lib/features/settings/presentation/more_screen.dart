@@ -26,7 +26,7 @@ class MoreScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Lainnya')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: kPagePadding,
         children: [
           Card(
             clipBehavior: Clip.antiAlias,

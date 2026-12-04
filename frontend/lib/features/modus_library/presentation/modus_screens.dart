@@ -17,7 +17,7 @@ class ModusLibraryScreen extends ConsumerWidget {
       body: pack == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: kPagePadding,
               children: [
                 for (final m in pack.modus.values)
                   Card(
@@ -68,7 +68,7 @@ class ModusDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Modus penipuan')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: kPagePadding,
         children: [
           Container(
             padding: const EdgeInsets.all(20),

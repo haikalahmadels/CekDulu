@@ -27,7 +27,9 @@ abstract final class AppTheme {
       onSurface: const Color(0xFF111814),
       onSurfaceVariant: const Color(0xFF4A554F),
       outline: const Color(0xFF7C8A83),
-      outlineVariant: const Color(0xFFE8ECEA),
+      outlineVariant: const Color(
+        0xFFD5DCD8,
+      ), // dividers and card edges, visible on white
     ),
     background: Colors.white,
     risk: RiskColors.light,
@@ -190,6 +192,10 @@ abstract final class AppTheme {
           selectedBackgroundColor: scheme.primaryContainer,
           selectedForegroundColor: scheme.onPrimaryContainer,
           minimumSize: const Size(0, 48),
+          // Tighter than the default 12+12 so four labels fit one line on a
+          // 360 dp phone ("Waspada" broke as "Waspad/a").
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          textStyle: text.labelLarge!.copyWith(fontSize: 15),
         ),
       ),
       snackBarTheme: SnackBarThemeData(

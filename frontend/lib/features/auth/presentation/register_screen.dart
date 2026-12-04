@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../application/auth_controller.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-31 Daftar. Pops `true` when the account is created and signed in.
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -66,7 +67,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(title: const Text('Daftar')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             Text(
               'Akun dipakai untuk melapor dan Mode Pendamping. Nama dan nomor Anda tidak ditampilkan ke publik.',

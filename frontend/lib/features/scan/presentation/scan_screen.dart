@@ -190,7 +190,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: kPagePadding,
           children: [
             if (message != null) ...[
               Text(message, style: t.bodyLarge),
