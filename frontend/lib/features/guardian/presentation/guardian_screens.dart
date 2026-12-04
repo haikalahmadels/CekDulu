@@ -192,6 +192,7 @@ class _Overview extends ConsumerWidget {
         // S-53: approving is always the protected person's own decision.
         for (final p in o.pendingApprovals)
           Card(
+            margin: const EdgeInsets.only(bottom: 12),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -245,6 +246,7 @@ class _Overview extends ConsumerWidget {
           ),
         if (o.unreadAlerts > 0)
           Card(
+            margin: const EdgeInsets.only(bottom: 12),
             color: context.risk.danger.container,
             child: ListTile(
               leading: Icon(
@@ -264,6 +266,7 @@ class _Overview extends ConsumerWidget {
           ),
         for (final l in o.lookingAfter)
           Card(
+            margin: const EdgeInsets.only(bottom: 12),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
               child: Column(
@@ -308,18 +311,19 @@ class _Overview extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: 8),
+        MenuGroup([
+          ListTile(
+            leading: const IconTile(Icons.notifications_rounded),
+            title: const Text('Lihat semua peringatan'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/guardian/alerts'),
+          ),
+        ]),
+        const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.dialpad_rounded),
           label: const Text('Dampingi seseorang'),
           onPressed: () => context.push('/guardian/join'),
-        ),
-        TextButton(
-          onPressed: () => context.push('/guardian/alerts'),
-          child: const Align(
-            alignment: Alignment.centerLeft,
-            child: Text('Lihat semua peringatan'),
-          ),
         ),
         SectionTitle(
           'Pendamping saya (${o.myGuardians.length}/${o.maxGuardians})',
@@ -348,7 +352,7 @@ class _Overview extends ConsumerWidget {
               ),
           ]),
         if (o.myGuardians.length < o.maxGuardians) ...[
-          const SizedBox(height: 8),
+          if (o.myGuardians.isNotEmpty) const SizedBox(height: 16),
           OutlinedButton.icon(
             icon: const Icon(Icons.add_rounded),
             label: const Text('Tambah pendamping'),
@@ -356,20 +360,16 @@ class _Overview extends ConsumerWidget {
           ),
         ],
         const SectionTitle('Kabari pendamping saat:'),
-        Card(
-          child: RadioGroup<String>(
-            groupValue: o.threshold,
-            onChanged: (v) =>
-                _act(context, ref, (api) => api.settings(threshold: v)),
-            child: const Column(
-              children: [
-                RadioListTile(value: 'danger', title: Text('Hanya BAHAYA')),
-                RadioListTile(value: 'caution', title: Text('WASPADA juga')),
-              ],
-            ),
-          ),
+        RadioGroup<String>(
+          groupValue: o.threshold,
+          onChanged: (v) =>
+              _act(context, ref, (api) => api.settings(threshold: v)),
+          child: const MenuGroup([
+            RadioListTile(value: 'danger', title: Text('Hanya BAHAYA')),
+            RadioListTile(value: 'caution', title: Text('WASPADA juga')),
+          ], indent: 16),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         if (paused != null) ...[
           Text('Dijeda sampai ${formatDateTime(paused)}.', style: t.bodyMedium),
           Align(

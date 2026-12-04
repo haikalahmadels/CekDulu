@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -84,117 +85,144 @@ class HomeScreen extends ConsumerWidget {
     // device: "Screensh/ot"); two fit.
     final columns = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : 4;
 
-    return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          const _Header(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    // Green strip behind the status bar: scrolled content slid under the
+    // clock (seen on device). White icons stay readable on it.
+    final statusBar = ColoredBox(
+      color: AppTheme.headerGradient.first,
+      child: SizedBox(
+        height: MediaQuery.viewPaddingOf(context).top,
+        width: double.infinity,
+      ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            ListView(
+              padding: EdgeInsets.zero,
               children: [
-                const SizedBox(height: 2),
-                GridView.count(
-                  crossAxisCount: columns,
-                  // No default padding: it adds the status-bar inset again
-                  // (an empty band under the header on device).
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: columns == 4 ? .62 : .8,
-                  children: [for (final s in services) _ServiceTile(s)],
-                ),
-                if (modus != null && modus.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text(
-                    'Kenali modusnya',
-                    style: t.titleLarge!.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 12),
-                  // Swipe cards; Row sizes to its tallest card, so large text
-                  // grows the strip instead of clipping it.
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final (i, m) in modus.indexed)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: _ModusCard(
-                              title: m.title,
-                              summary: m.summary,
-                              colors: _modusColors[i % _modusColors.length],
-                              onTap: () => context.push('/modus/${m.code}'),
-                            ),
+                const _Header(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 2),
+                      GridView.count(
+                        crossAxisCount: columns,
+                        // No default padding: it adds the status-bar inset again
+                        // (an empty band under the header on device).
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: columns == 4 ? .62 : .8,
+                        children: [for (final s in services) _ServiceTile(s)],
+                      ),
+                      if (modus != null && modus.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          'Kenali modusnya',
+                          style: t.titleLarge!.copyWith(
+                            fontWeight: FontWeight.w800,
                           ),
-                      ],
-                    ),
-                  ),
-                ],
-                if (recent.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text(
-                    'Terakhir dicek',
-                    style: t.titleLarge!.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (final r in recent)
-                          ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
-                            ),
-                            leading: RiskIcon(RiskLevel.values.byName(r.level)),
-                            title: Text(
-                              r.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              '${_levelName[RiskLevel.values.byName(r.level)]} · '
-                              '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
-                            ),
-                            trailing: const Icon(Icons.chevron_right_rounded),
-                            onTap: () => context.push('/result/${r.id}'),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                Card(
-                  color: scheme.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.chat_rounded, color: scheme.primary),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Dari WhatsApp: tekan lama file atau pesan → Bagikan → CekDulu. '
-                            'Atau ketuk file APK → Buka dengan → CekDulu.',
-                            style: t.bodyMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        // Swipe cards; Row sizes to its tallest card, so large text
+                        // grows the strip instead of clipping it.
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final (i, m) in modus.indexed)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 12),
+                                  child: _ModusCard(
+                                    title: m.title,
+                                    summary: m.summary,
+                                    colors:
+                                        _modusColors[i % _modusColors.length],
+                                    onTap: () =>
+                                        context.push('/modus/${m.code}'),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
+                      if (recent.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          'Terakhir dicek',
+                          style: t.titleLarge!.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            children: [
+                              for (final r in recent)
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                                  leading: RiskIcon(
+                                    RiskLevel.values.byName(r.level),
+                                  ),
+                                  title: Text(
+                                    r.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  subtitle: Text(
+                                    '${_levelName[RiskLevel.values.byName(r.level)]} · '
+                                    '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
+                                  ),
+                                  trailing: const Icon(
+                                    Icons.chevron_right_rounded,
+                                  ),
+                                  onTap: () => context.push('/result/${r.id}'),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Card(
+                        color: scheme.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.chat_rounded, color: scheme.primary),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Dari WhatsApp: tekan lama file atau pesan → Bagikan → CekDulu. '
+                                  'Atau ketuk file APK → Buka dengan → CekDulu.',
+                                  style: t.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+            statusBar,
+          ],
+        ),
       ),
     );
   }
