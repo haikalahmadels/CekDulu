@@ -42,7 +42,8 @@ void main() {
   }
 
   // Result card (Bank Digital style): its text colour on both gradient stops.
-  for (final MapEntry(key: level, value: (from, to, fg)) in heroColors.entries) {
+  for (final MapEntry(key: level, value: (from, to, fg))
+      in heroColors.entries) {
     test('result card ${level.name}', () {
       expect(contrast(fg, from), greaterThanOrEqualTo(4.5));
       expect(contrast(fg, to), greaterThanOrEqualTo(4.5));
