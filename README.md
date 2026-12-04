@@ -37,6 +37,15 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 
 Tes: `cd backend && ./vendor/bin/pest` · `cd frontend && flutter test`.
 
+### Notifikasi pendamping (opsional, FCM)
+
+Tanpa langkah ini aplikasi tetap jalan; pendamping melihat peringatan saat membuka tab Pendamping (polling).
+
+1. Firebase console → proyek → aplikasi Android dengan package `id.cekdulu.app` → unduh `google-services.json` ke `frontend/android/app/`.
+2. Project settings → Service accounts → *Generate new private key* → simpan sebagai `backend/storage/app/private/firebase-service-account.json`, lalu di `backend/.env`: `FCM_CREDENTIALS="<path absolut ke file itu>"`.
+
+Kedua file diabaikan git; jangan dibagikan. Di HP dengan penghemat baterai agresif (mis. Transsion/Xiaomi), set baterai CekDulu ke "Tidak dibatasi" agar notifikasi tidak tertunda saat aplikasi di latar belakang.
+
 Dashboard admin (Filament): `http://127.0.0.1:8000/admin`, masuk dengan akun admin atau moderator di bawah. Perubahan sinyal, modus, atau impor CSV pinjol menerbitkan versi aturan baru; aplikasi mengunduhnya saat dibuka.
 
 ## Akun demo (lokal)
