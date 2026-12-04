@@ -9,6 +9,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/platform/ocr.dart';
 import '../../../core/platform/platform_channels.dart';
 import '../../../core/rules/rules_providers.dart';
+import '../../../core/ui/format.dart';
 import '../../../core/ui/kit.dart';
 import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
@@ -205,7 +206,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   icon: Icons.android_rounded,
                   color: const Color(0xFF8A5A00),
                   tint: const Color(0xFFFFF4DC),
-                  title: name,
+                  // Break after "_" instead of inside a word (".a/pk").
+                  title: shortenMiddle(name)
+                      .replaceAll('_', '_${String.fromCharCode(0x200B)}'),
                   subtitle: 'File aplikasi · diperiksa di HP Anda',
                 ),
                 ImagesInput(:final paths) => IllustrationCard(

@@ -66,9 +66,12 @@ class EmergencyScreen extends StatelessWidget {
                 child: ExpansionTile(
                   initiallyExpanded: i == initialCase,
                   title: Text(title, style: t.titleMedium),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  childrenPadding: const EdgeInsets.only(bottom: 4),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [NumberedSteps(steps)],
+                  children: [
+                    const Divider(height: 1),
+                    NumberedSteps(steps, flat: true),
+                  ],
                 ),
               ),
           ],

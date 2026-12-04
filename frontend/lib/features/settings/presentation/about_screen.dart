@@ -44,21 +44,32 @@ class AboutScreen extends ConsumerWidget {
                   'Server CekDulu sedang tidak bisa dihubungi. '
                   'Pemeriksaan file tetap bisa dilakukan di HP Anda.',
                 ),
-                data: (d) => Text(
-                  'Terhubung · status ${d['status']}'
-                  '${d['fake_externals'] == true ? ' · mode layanan tiruan' : ''}',
-                ),
+                data: (_) => const Text('Terhubung'),
               ),
             ),
             ListTile(
-              leading: const IconTile(Icons.link_rounded),
-              title: const Text('Alamat server'),
-              subtitle: Text(Env.apiBaseUrl),
-            ),
-            ListTile(
               leading: const IconTile(Icons.shield_rounded),
-              title: const Text('Versi aturan'),
-              subtitle: Text(rules?.version ?? '-'),
+              title: const Text('Versi aturan pemeriksaan'),
+              subtitle: Text(rules?.version ?? 'Belum diunduh'),
+            ),
+            // Addresses and status codes help support, not Bu Sri: folded away.
+            ExpansionTile(
+              leading: const IconTile(Icons.code_rounded),
+              title: const Text('Info teknis'),
+              childrenPadding: const EdgeInsets.fromLTRB(72, 0, 16, 16),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText(
+                  'Alamat server: ${Env.apiBaseUrl}',
+                  style: t.bodySmall,
+                ),
+                if (health.value case final d?)
+                  Text(
+                    'Status: ${d['status']}'
+                    '${d['fake_externals'] == true ? ' · layanan tiruan' : ''}',
+                    style: t.bodySmall,
+                  ),
+              ],
             ),
           ]),
           const SizedBox(height: 16),

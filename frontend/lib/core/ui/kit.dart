@@ -8,59 +8,62 @@ const kFieldGap = 20.0;
 /// Numbered next steps ("Yang perlu Anda lakukan"): one card, a divider
 /// between steps so each step reads as its own item.
 class NumberedSteps extends StatelessWidget {
-  const NumberedSteps(this.steps, {super.key});
+  const NumberedSteps(this.steps, {super.key, this.flat = false});
 
   final List<String> steps;
+
+  /// Without its own card, for use inside a card that is already there
+  /// (an expansion tile); a card in a card drew a double border.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, s) in steps.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: 58),
-            MergeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${i + 1}',
-                        style: t.labelLarge!.copyWith(
-                          color: scheme.onPrimary,
-                          fontWeight: FontWeight.w800,
-                          height: 1,
-                        ),
-                        textScaler: TextScaler.noScaling, // the circle is fixed
-                      ),
+    final list = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, s) in steps.indexed) ...[
+          if (i > 0) const Divider(height: 1, indent: 58),
+          MergeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(s, style: t.bodyMedium),
+                    child: Text(
+                      '${i + 1}',
+                      style: t.labelLarge!.copyWith(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
                       ),
+                      textScaler: TextScaler.noScaling, // the circle is fixed
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(s, style: t.bodyMedium),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
+    return flat ? list : Card(child: list);
   }
 }
 
@@ -190,6 +193,22 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
+/// Background and icon colour for a pastel tile. Dark theme swaps them: a
+/// muted shade of the icon colour as ground and the pastel as icon, so the
+/// tile keeps its hue without a bright slab on a dark screen.
+(Color, Color) tintPair(BuildContext context, Color tint, Color color) {
+  final scheme = Theme.of(context).colorScheme;
+  return scheme.brightness == Brightness.light
+      ? (tint, color)
+      : (
+          Color.alphaBlend(
+            color.withValues(alpha: .32),
+            scheme.surfaceContainer,
+          ),
+          tint,
+        );
+}
+
 /// Tinted card with a large icon, a title and a line under it.
 class IllustrationCard extends StatelessWidget {
   const IllustrationCard({
@@ -212,12 +231,13 @@ class IllustrationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    // Light tints in both themes, so the text on them is always dark.
-    const ink = Color(0xFF111814);
+    final scheme = Theme.of(context).colorScheme;
+    final light = scheme.brightness == Brightness.light;
+    final (bg, fg) = tintPair(context, tint, color);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: tint,
+        color: bg,
         borderRadius: BorderRadius.circular(26),
       ),
       child: Row(
@@ -226,10 +246,10 @@ class IllustrationCard extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .75),
+              color: Colors.white.withValues(alpha: light ? .75 : .08),
               borderRadius: BorderRadius.circular(22),
             ),
-            child: Icon(icon, size: 38, color: color),
+            child: Icon(icon, size: 38, color: fg),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -239,7 +259,7 @@ class IllustrationCard extends StatelessWidget {
                 Text(
                   title,
                   style: t.titleMedium!.copyWith(
-                    color: ink,
+                    color: light ? const Color(0xFF111814) : scheme.onSurface,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -248,7 +268,9 @@ class IllustrationCard extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: t.bodySmall!.copyWith(
-                      color: const Color(0xFF4A554F),
+                      color: light
+                          ? const Color(0xFF4A554F)
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -371,4 +393,53 @@ class BrandMark extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Something could not load: icon, plain message, and a way to try again.
+/// One look for every screen that needs the server.
+class ErrorState extends StatelessWidget {
+  const ErrorState(this.message, {super.key, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.cloud_off_rounded,
+                size: 32,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Coba lagi'),
+          ),
+        ],
+      ),
+    );
+  }
 }

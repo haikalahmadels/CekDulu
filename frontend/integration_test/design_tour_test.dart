@@ -178,7 +178,7 @@ void main() {
       // Sheets that only open on a tap.
       router.go('/history');
       await settle(tester);
-      await tester.tap(find.text('Jenis'));
+      await tester.tap(find.byTooltip('Filter jenis'));
       await settle(tester);
       await shot('${tag}_history_type_sheet');
       Navigator.of(tester.element(find.byType(BottomSheet))).pop();

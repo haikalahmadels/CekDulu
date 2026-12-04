@@ -7,11 +7,10 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/rules/rules_providers.dart';
 import '../../../core/storage/app_database.dart';
-import '../../../core/ui/format.dart';
-import '../../../core/ui/risk_widgets.dart';
+import '../../../core/ui/kit.dart';
 import '../../../domain/entities/scan_input.dart';
-import '../../../domain/entities/verdict.dart';
 import '../../history/data/history_repository.dart';
+import '../../history/presentation/history_tile.dart';
 
 /// The three newest checks for "Terakhir dicek". Errors hide the section.
 final _recentProvider = FutureProvider.autoDispose<List<HistoryRow>>(
@@ -109,18 +108,24 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 2),
-                      GridView.count(
-                        crossAxisCount: columns,
-                        // No default padding: it adds the status-bar inset again
-                        // (an empty band under the header on device).
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: columns == 4 ? .62 : .8,
-                        children: [for (final s in services) _ServiceTile(s)],
-                      ),
+                      // Rows that take their height from the tiles: a fixed
+                      // aspect ratio left tall empty tiles at large text.
+                      for (var i = 0; i < services.length; i += columns) ...[
+                        if (i > 0) const SizedBox(height: 16),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var k = i; k < i + columns; k++) ...[
+                              if (k > i) const SizedBox(width: 8),
+                              Expanded(
+                                child: k < services.length
+                                    ? _ServiceTile(services[k])
+                                    : const SizedBox(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
                       if (modus != null && modus.isNotEmpty) ...[
                         const SizedBox(height: 24),
                         Text(
@@ -163,36 +168,13 @@ class HomeScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            children: [
-                              for (final r in recent)
-                                ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 4,
-                                  ),
-                                  leading: RiskIcon(
-                                    RiskLevel.values.byName(r.level),
-                                  ),
-                                  title: Text(
-                                    r.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(
-                                    '${_levelName[RiskLevel.values.byName(r.level)]} · '
-                                    '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
-                                  ),
-                                  trailing: const Icon(
-                                    Icons.chevron_right_rounded,
-                                  ),
-                                  onTap: () => context.push('/result/${r.id}'),
-                                ),
-                            ],
-                          ),
-                        ),
+                        MenuGroup([
+                          for (final r in recent)
+                            HistoryTile(
+                              r,
+                              onTap: () => context.push('/result/${r.id}'),
+                            ),
+                        ]),
                       ],
                       const SizedBox(height: 24),
                       Card(
@@ -227,12 +209,6 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 }
-
-const _levelName = {
-  RiskLevel.danger: 'Bahaya',
-  RiskLevel.caution: 'Waspada',
-  RiskLevel.safe: 'Aman',
-};
 
 /// White text keeps 4.5:1 on both stops of each gradient.
 const _modusColors = [
@@ -354,6 +330,7 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (bg, fg) = tintPair(context, s.tint, s.color);
     return Semantics(
       button: true,
       label: s.semantic,
@@ -367,17 +344,19 @@ class _ServiceTile extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: s.tint,
+                color: bg,
                 borderRadius: BorderRadius.circular(24),
               ),
               alignment: Alignment.center,
-              child: Icon(s.icon, size: 34, color: s.color),
+              child: Icon(s.icon, size: 34, color: fg),
             ),
             const SizedBox(height: 8),
             Text(
               s.label,
               textAlign: TextAlign.center,
+              // 14 like a nav label: four fit a 360 dp row ("Screensho/t" at 15).
               style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),

@@ -156,11 +156,9 @@ class GuardianScreen extends ConsumerWidget {
         AsyncError(:final error) => ListView(
           padding: kPagePadding,
           children: [
-            Text(ApiError.from(error).message, style: t.bodyLarge),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => ref.invalidate(guardianOverviewProvider),
-              child: const Text('Coba lagi'),
+            ErrorState(
+              ApiError.from(error).message,
+              onRetry: () => ref.invalidate(guardianOverviewProvider),
             ),
           ],
         ),
@@ -318,83 +316,80 @@ class _Overview extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.push('/guardian/alerts'),
           ),
+          // Menu rows, not a stack of equal outlined buttons (no hierarchy).
+          ListTile(
+            leading: const IconTile(Icons.dialpad_rounded),
+            title: const Text('Dampingi seseorang'),
+            subtitle: const Text('Masukkan kode dari keluarga Anda'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/guardian/join'),
+          ),
         ]),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.dialpad_rounded),
-          label: const Text('Dampingi seseorang'),
-          onPressed: () => context.push('/guardian/join'),
-        ),
         SectionTitle(
           'Pendamping saya (${o.myGuardians.length}/${o.maxGuardians})',
         ),
-        if (o.myGuardians.isNotEmpty)
-          MenuGroup([
-            for (final g in o.myGuardians)
-              ListTile(
-                leading: InitialsAvatar(g.name),
-                title: Text(g.name),
-                trailing: IconButton(
-                  tooltip: 'Hapus pendamping',
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () async {
-                    if (await _confirm(
-                          context,
-                          'Hapus ${g.name} sebagai pendamping?',
-                          '${g.name} tidak akan diberi tahu lagi saat Anda menemukan sesuatu yang berisiko.',
-                          'Hapus',
-                        ) &&
-                        context.mounted) {
-                      await _act(context, ref, (api) => api.revoke(g.id));
-                    }
-                  },
-                ),
+        MenuGroup([
+          for (final g in o.myGuardians)
+            ListTile(
+              leading: InitialsAvatar(g.name),
+              title: Text(g.name),
+              trailing: IconButton(
+                tooltip: 'Hapus pendamping',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () async {
+                  if (await _confirm(
+                        context,
+                        'Hapus ${g.name} sebagai pendamping?',
+                        '${g.name} tidak akan diberi tahu lagi saat Anda menemukan sesuatu yang berisiko.',
+                        'Hapus',
+                      ) &&
+                      context.mounted) {
+                    await _act(context, ref, (api) => api.revoke(g.id));
+                  }
+                },
               ),
-          ]),
-        if (o.myGuardians.length < o.maxGuardians) ...[
-          if (o.myGuardians.isNotEmpty) const SizedBox(height: 16),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Tambah pendamping'),
-            onPressed: () => context.push('/guardian/invite'),
-          ),
-        ],
-        const SectionTitle('Kabari pendamping saat:'),
+            ),
+          if (o.myGuardians.length < o.maxGuardians)
+            ListTile(
+              leading: const IconTile(Icons.person_add_alt_1_rounded),
+              title: const Text('Tambah pendamping'),
+              subtitle: const Text('Buat kode untuk keluarga Anda'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/guardian/invite'),
+            ),
+        ]),
+        const SectionTitle('Kabari pendamping saat'),
         RadioGroup<String>(
           groupValue: o.threshold,
           onChanged: (v) =>
               _act(context, ref, (api) => api.settings(threshold: v)),
-          child: const MenuGroup([
-            RadioListTile(value: 'danger', title: Text('Hanya BAHAYA')),
-            RadioListTile(value: 'caution', title: Text('WASPADA juga')),
-          ], indent: 16),
-        ),
-        const SizedBox(height: 16),
-        if (paused != null) ...[
-          Text('Dijeda sampai ${formatDateTime(paused)}.', style: t.bodyMedium),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              onPressed: () =>
-                  _act(context, ref, (api) => api.settings(resume: true)),
-              child: const Text('Lanjutkan sekarang'),
-            ),
-          ),
-        ] else
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              onPressed: () => _act(
+          child: MenuGroup([
+            const RadioListTile(value: 'danger', title: Text('Hanya BAHAYA')),
+            const RadioListTile(value: 'caution', title: Text('WASPADA juga')),
+            // A pause is an on/off setting, so a switch, not another button.
+            SwitchListTile(
+              value: paused != null,
+              title: const Text('Jeda 24 jam'),
+              subtitle: Text(
+                paused != null
+                    ? 'Dijeda sampai ${formatDateTime(paused)}'
+                    : 'Pendamping tidak dikabari sementara',
+              ),
+              onChanged: (on) => _act(
                 context,
                 ref,
-                (api) => api.settings(
-                  pausedUntil: DateTime.now().add(const Duration(hours: 24)),
-                ),
-                done: 'Pendamping tidak dikabari selama 24 jam.',
+                (api) => on
+                    ? api.settings(
+                        pausedUntil: DateTime.now().add(
+                          const Duration(hours: 24),
+                        ),
+                      )
+                    : api.settings(resume: true),
+                done: on ? 'Pendamping tidak dikabari selama 24 jam.' : null,
               ),
-              child: const Text('Jeda 24 jam'),
             ),
-          ),
+          ], indent: 16),
+        ),
         const SizedBox(height: kFieldGap),
         const PrivacyNote(
           'Pendamping hanya melihat jenis dan tingkat risiko, bukan isi pesan, nomor, atau gambar Anda.',
@@ -474,7 +469,7 @@ class _GuardianInviteScreenState extends ConsumerState<GuardianInviteScreen> {
           ),
           const SizedBox(height: 32),
           if (_error != null)
-            Text(_error!, style: t.bodyLarge)
+            ErrorState(_error!, onRetry: _create)
           else if (invite == null)
             const Center(child: CircularProgressIndicator())
           else ...[
@@ -719,10 +714,9 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
             return ListView(
               padding: kPagePadding,
               children: [
-                Text(ApiError.from(snap.error!).message, style: t.bodyLarge),
-                OutlinedButton(
-                  onPressed: () => setState(() => _alerts = _load()),
-                  child: const Text('Coba lagi'),
+                ErrorState(
+                  ApiError.from(snap.error!).message,
+                  onRetry: () => setState(() => _alerts = _load()),
                 ),
               ],
             );

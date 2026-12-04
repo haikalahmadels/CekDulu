@@ -34,6 +34,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           const SectionTitle('Ukuran teks', top: 0),
           SegmentedButton<double>(
+            showSelectedIcon: false, // same as every other segmented row
             segments: [
               for (final e in _scales.entries)
                 ButtonSegment(value: e.key, label: Text(e.value)),

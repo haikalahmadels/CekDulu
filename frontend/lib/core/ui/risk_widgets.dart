@@ -92,7 +92,8 @@ class RiskHeroCard extends StatelessWidget {
           levelTitle(verdict),
           style: t.headlineSmall!.copyWith(
             color: fg,
-            fontSize: 28,
+            // One word at 28; "Belum ditemukan tanda bahaya" took four lines.
+            fontSize: levelTitle(verdict).contains(' ') ? 22 : 28,
             fontWeight: FontWeight.w800,
             height: 1.1,
           ),
@@ -238,7 +239,7 @@ class _ScoreGauge extends StatelessWidget {
                 ),
                 Text(
                   'skor risiko',
-                  style: t.bodySmall!.copyWith(color: color, fontSize: 12),
+                  style: t.bodySmall!.copyWith(color: color, fontSize: 13),
                 ),
               ],
             ),

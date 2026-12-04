@@ -188,14 +188,17 @@ class _BigIcon extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: 168,
-      height: 168,
-      decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-      child: Icon(icon, size: 80, color: color),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final (bg, fg) = tintPair(context, tint, color);
+    return ExcludeSemantics(
+      child: Container(
+        width: 168,
+        height: 168,
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        child: Icon(icon, size: 80, color: fg),
+      ),
+    );
+  }
 }
 
 /// S-03 Privacy and anonymous statistics (PRD F-17 AC6): explained once,

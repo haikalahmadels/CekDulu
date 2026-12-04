@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/storage/app_database.dart';
-import '../../../core/ui/format.dart';
-import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/verdict.dart';
 import '../data/history_repository.dart';
+import 'history_tile.dart';
 import '../../../core/ui/kit.dart';
 
 typedef _Filter = ({RiskLevel? level, EntityType? type, String query});
@@ -32,11 +32,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   EntityType? _type;
   String _query = '';
 
-  static const _levels = {
-    RiskLevel.danger: 'Bahaya',
-    RiskLevel.caution: 'Waspada',
-    RiskLevel.safe: 'Aman',
-  };
+  /// Removed rows still waiting for "Urungkan" to time out.
+  final _pending = <String>{};
+
+  static const _levels = historyLevelNames;
   static const _types = {
     EntityType.apk: 'APK',
     EntityType.url: 'Link',
@@ -84,9 +83,37 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     if (picked != null) setState(() => _type = picked.$1);
   }
 
+  /// Hides the row at once and deletes it when the snackbar closes, unless
+  /// the user taps "Urungkan" (no confirm dialog to get through).
+  void _remove(HistoryRow r) {
+    final repo = ref.read(historyRepositoryProvider);
+    setState(() => _pending.add(r.id));
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger
+        .showSnackBar(
+          SnackBar(
+            content: const Text('Dihapus dari riwayat'),
+            action: SnackBarAction(label: 'Urungkan', onPressed: () {}),
+          ),
+        )
+        .closed
+        .then((reason) async {
+          if (reason == SnackBarClosedReason.action) {
+            if (mounted) setState(() => _pending.remove(r.id));
+            return;
+          }
+          await repo.delete(r.id);
+          if (mounted) {
+            _pending.remove(r.id);
+            ref.invalidate(_historyProvider);
+          }
+        });
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.2;
     final rows = ref.watch(_historyProvider(_filter));
     return Scaffold(
       appBar: AppBar(
@@ -131,16 +158,31 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),
-          SegmentedButton<RiskLevel?>(
-            showSelectedIcon: false,
-            segments: [
-              const ButtonSegment(value: null, label: Text('Semua')),
-              for (final e in _levels.entries)
-                ButtonSegment(value: e.key, label: Text(e.value)),
-            ],
-            selected: {_level},
-            onSelectionChanged: (v) => setState(() => _level = v.first),
-          ),
+          // Four segments break at large text ("Waspad/a"); a dropdown keeps
+          // every label whole there.
+          if (large)
+            DropdownButtonFormField<RiskLevel?>(
+              initialValue: _level,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Tingkat risiko'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Semua')),
+                for (final e in _levels.entries)
+                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+              ],
+              onChanged: (v) => setState(() => _level = v),
+            )
+          else
+            SegmentedButton<RiskLevel?>(
+              showSelectedIcon: false,
+              segments: [
+                const ButtonSegment(value: null, label: Text('Semua')),
+                for (final e in _levels.entries)
+                  ButtonSegment(value: e.key, label: Text(e.value)),
+              ],
+              selected: {_level},
+              onSelectionChanged: (v) => setState(() => _level = v.first),
+            ),
           if (_type != null) ...[
             const SizedBox(height: 12),
             Align(
@@ -159,8 +201,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           const SizedBox(height: 16),
           ...rows.when(
             loading: () => [const Center(child: CircularProgressIndicator())],
-            error: (e, _) => [Text('Riwayat tidak bisa dibuka: $e')],
-            data: (items) => items.isEmpty
+            error: (e, _) => [
+              ErrorState(
+                'Riwayat tidak bisa dibuka.',
+                onRetry: () => ref.invalidate(_historyProvider),
+              ),
+            ],
+            data: (items) => items.every((r) => _pending.contains(r.id))
                 ? [
                     const SizedBox(height: 24),
                     Text(
@@ -176,44 +223,56 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ),
                   ]
                 : [
-                    for (final r in items)
-                      Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: RiskIcon(RiskLevel.values.byName(r.level)),
-                          title: Text(
-                            r.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                    MenuGroup([
+                      for (final r in items)
+                        if (!_pending.contains(r.id))
+                          Dismissible(
+                            key: ValueKey(r.id),
+                            onDismissed: (_) => _remove(r),
+                            background: _SwipeDelete(Alignment.centerLeft),
+                            secondaryBackground: _SwipeDelete(
+                              Alignment.centerRight,
+                            ),
+                            child: Semantics(
+                              customSemanticsActions: {
+                                const CustomSemanticsAction(
+                                  label: 'Hapus dari riwayat',
+                                ): () =>
+                                    _remove(r),
+                              },
+                              child: HistoryTile(
+                                r,
+                                onTap: () => context.push('/result/${r.id}'),
+                                onLongPress: () => _remove(r),
+                              ),
+                            ),
                           ),
-                          subtitle: Text(
-                            '${_levels[RiskLevel.values.byName(r.level)]} · ${r.score}/100 · '
-                            '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
-                          ),
-                          onTap: () => context.push('/result/${r.id}'),
-                          trailing: IconButton(
-                            tooltip: 'Hapus dari riwayat',
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () async {
-                              if (!await _confirm(
-                                'Hapus dari riwayat?',
-                                r.title,
-                                'Hapus',
-                              )) {
-                                return;
-                              }
-                              await ref
-                                  .read(historyRepositoryProvider)
-                                  .delete(r.id);
-                              ref.invalidate(_historyProvider);
-                            },
-                          ),
-                        ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Geser ke samping atau tekan lama untuk menghapus.',
+                      style: t.bodySmall!.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
+                    ),
                   ],
           ),
         ],
       ),
     );
   }
+}
+
+class _SwipeDelete extends StatelessWidget {
+  const _SwipeDelete(this.alignment);
+
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: context.risk.danger.container,
+    alignment: alignment,
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Icon(Icons.delete_rounded, color: context.risk.danger.accent),
+  );
 }

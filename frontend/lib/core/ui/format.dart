@@ -20,3 +20,21 @@ String formatDateTime(DateTime t, {bool time = true}) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '$date, ${two(l.hour)}.${two(l.minute)}';
 }
+
+/// Date for lists: the year only when it is not this year ("4 Des, 10.12").
+String formatShortDateTime(DateTime t, {DateTime? now}) {
+  final full = formatDateTime(t);
+  final l = t.toLocal();
+  return l.year == (now ?? DateTime.now()).year
+      ? full.replaceFirst(' ${l.year}', '')
+      : full;
+}
+
+/// Shortens a long subject in the middle so a file's extension and a link's
+/// domain end stay visible: "Undangan_Pern…ikahan.apk".
+/// shortcut: counts characters, not pixels; fine for one-line list titles.
+String shortenMiddle(String s, {int max = 30}) {
+  if (s.length <= max) return s;
+  final tail = (max * .4).round();
+  return '${s.substring(0, max - tail - 1)}…${s.substring(s.length - tail)}';
+}

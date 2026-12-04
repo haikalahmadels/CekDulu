@@ -71,18 +71,14 @@ class _CaseList extends ConsumerWidget {
         .watch(provider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Text(ApiError.from(e).message),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: () => ref.invalidate(provider),
-                  child: const Text('Coba lagi'),
-                ),
-              ],
-            ),
+          error: (e, _) => ListView(
+            padding: kPagePadding,
+            children: [
+              ErrorState(
+                ApiError.from(e).message,
+                onRetry: () => ref.invalidate(provider),
+              ),
+            ],
           ),
           data: (items) => items.isEmpty
               ? Padding(

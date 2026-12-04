@@ -86,8 +86,9 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w600,
         height: 1.25,
       ),
+      // 15, not 14: subtitles and notes are read by older users too.
       bodySmall: TextStyle(
-        fontSize: 14,
+        fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.4,
       ),
