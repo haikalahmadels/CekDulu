@@ -91,24 +91,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ],
               ),
             ),
-            Semantics(
-              label: 'Halaman ${_page + 1} dari ${_content.length}',
-              child: ExcludeSemantics(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < _content.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: i == _page ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: i == _page ? scheme.primary : scheme.outline,
-                          borderRadius: BorderRadius.circular(4),
+            // Space below so the dots do not touch the button bar's line.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Semantics(
+                label: 'Halaman ${_page + 1} dari ${_content.length}',
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _content.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: i == _page ? 24 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: i == _page ? scheme.primary : scheme.outline,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
