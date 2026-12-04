@@ -35,6 +35,8 @@ Screens and flows are specified in `docs/DESIGN.md` §2–§5 (39 screens). Risk
 
 Name "CekDulu". Voice: calm, firm, never panicky; always gives a next step. Existing teal palette and Plus Jakarta Sans may be replaced (confirmed 2026-12-04).
 
+Visual bar (confirmed 2026-12-04, after rejecting themed concepts as flat, dated and cramped): modern premium, at the craft level of Apple/iOS, Google/Material 3 Expressive, Indonesian digital banks (blu, Jago) and super-apps (Gojek, Grab). Wants depth (illustration, soft shadows, layering) and airy layouts with few borders.
+
 ## Product Principles
 
 1. Answer first, explain after.
