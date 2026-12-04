@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.06-bundled-6",
+  "version": "2026.12.06-bundled-7",
   "checksum": null,
   "thresholds": {
     "caution": 30,
@@ -393,6 +393,18 @@
       "explanation": "Situs ini tidak bisa dibuka saat diperiksa.",
       "technical_note": "Gagal terhubung ke host",
       "modus": []
+    },
+    {
+      "code": "LINK_LOAN_UNLICENSED",
+      "category": "link",
+      "weight": 0.25,
+      "override": false,
+      "title": "Situs pinjaman yang tidak terdaftar di OJK",
+      "explanation": "Nama situs ini terdengar seperti layanan pinjaman, tetapi bukan situs penyelenggara pinjaman berizin OJK.",
+      "technical_note": "Kata pinjaman di nama domain, bukan situs di daftar OJK atau merek resmi",
+      "modus": [
+        "MOD_PINJOL_ILEGAL"
+      ]
     },
     {
       "code": "INFO_OFFICIAL_DOMAIN",
@@ -828,6 +840,24 @@
         "MOD_APK_UNDANGAN",
         "MOD_APK_KURIR"
       ]
+    },
+    {
+      "code": "COMBO_LOAN_NEW_SITE",
+      "weight": 0.6,
+      "title": "Situs pinjol ilegal",
+      "explanation": "Situs pinjaman ini tidak terdaftar di OJK dan baru dibuat atau berdomain murah. Pinjol ilegal sering menyalahgunakan data dan menagih dengan ancaman. Pinjam hanya dari penyelenggara berizin OJK.",
+      "all_of": [
+        [
+          "LINK_LOAN_UNLICENSED"
+        ],
+        [
+          "LINK_DOMAIN_VERY_NEW",
+          "LINK_RISKY_TLD"
+        ]
+      ],
+      "modus": [
+        "MOD_PINJOL_ILEGAL"
+      ]
     }
   ],
   "keyword_lists": {
@@ -883,6 +913,14 @@
       "firebaseapp.com",
       "glitch.me",
       "framer.website"
+    ],
+    "loan_domain_keywords": [
+      "pinjol",
+      "pinjam",
+      "kredit",
+      "dana",
+      "cair",
+      "tunai"
     ],
     "credential_path_keywords": [
       "login",

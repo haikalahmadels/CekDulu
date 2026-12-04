@@ -90,6 +90,18 @@ void main() {
       expect(codes('https://xn--bc-7ka.com'), {'LINK_HOMOGRAPH'});
       expect(codes('https://www.tokopedia.com'), isEmpty);
     });
+
+    test('loan-sounding domains, except licensed lenders and brands', () {
+      expect(codes('https://danakilat-cair.xyz/daftar'), {
+        'LINK_RISKY_TLD',
+        'LINK_LOAN_UNLICENSED',
+      });
+      expect(codes('pinjam-cepat.com'), {'LINK_LOAN_UNLICENSED'});
+      // OJK list: p2p.danamas.co.id; brand list: dana.id.
+      expect(codes('https://danamas.co.id'), isEmpty);
+      expect(codes('https://www.p2p.danamas.co.id/'), isEmpty);
+      expect(codes('https://www.dana.id'), isEmpty);
+    });
   });
 
   group('ScanOrchestrator.runMessage', () {

@@ -164,10 +164,11 @@ class ReportChannel {
 }
 
 class Lender {
-  const Lender(this.name, this.companyName);
+  const Lender(this.name, this.companyName, {this.website});
 
   final String name;
   final String? companyName;
+  final String? website;
 }
 
 class RulesPack {
@@ -249,7 +250,11 @@ class RulesPack {
       ],
       lenders: [
         for (final l in ((j['lenders'] as Map?)?['items'] as List?) ?? const [])
-          Lender(l['name'] as String, l['company_name'] as String?),
+          Lender(
+            l['name'] as String,
+            l['company_name'] as String?,
+            website: l['website'] as String?,
+          ),
       ],
       lendersSourceDate: (j['lenders'] as Map?)?['source_date'] as String?,
       lendersAreSample: ((j['lenders'] as Map?)?['sample'] as bool?) ?? false,

@@ -48,6 +48,20 @@ class LinkLocalAnalyzer {
         host.contains('%')) {
       out.add(Signal('LINK_HOMOGRAPH', evidence: {'domain': host}));
     }
+    // PRD F-07 for links: a loan-sounding domain that is not a licensed
+    // lender's site (OJK list) nor a known brand's (e.g. dana.id).
+    final loanWord = pack
+        .list('loan_domain_keywords')
+        .where(host.contains)
+        .firstOrNull;
+    if (loanWord != null && !_isKnownSite(host)) {
+      out.add(
+        Signal(
+          'LINK_LOAN_UNLICENSED',
+          evidence: {'domain': host, 'keyword': loanWord},
+        ),
+      );
+    }
     for (final word in pack.list('credential_path_keywords')) {
       if (path.contains(word)) {
         out.add(
@@ -60,5 +74,17 @@ class LinkLocalAnalyzer {
       }
     }
     return out;
+  }
+
+  /// Same site either way round: "danamas.co.id" vs "p2p.danamas.co.id".
+  bool _isKnownSite(String host) {
+    final sites = [
+      for (final l in pack.lenders)
+        if (l.website != null) parse(l.website!)?.host.toLowerCase(),
+      for (final b in pack.brands) ...b.officialDomains,
+    ];
+    return sites.nonNulls
+        .map((s) => s.startsWith('www.') ? s.substring(4) : s)
+        .any((s) => host == s || host.endsWith('.$s') || s.endsWith('.$host'));
   }
 }

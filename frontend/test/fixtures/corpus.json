@@ -374,6 +374,30 @@
  "link": {
   "risky": [
    {
+    "url": "https://danakilat-cair.xyz/daftar",
+    "status": "partial",
+    "server": [
+     {
+      "code": "LINK_RISKY_TLD",
+      "confidence": 1
+     },
+     {
+      "code": "LINK_UNREACHABLE",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://pinjam-cepat-acc.com",
+    "status": "ok",
+    "server": [
+     {
+      "code": "LINK_DOMAIN_VERY_NEW",
+      "confidence": 1
+     }
+    ]
+   },
+   {
     "url": "https://bca-tarif-baru.xyz/login",
     "status": "ok",
     "server": [
@@ -507,6 +531,26 @@
    }
   ],
   "normal": [
+   {
+    "url": "https://p2p.danamas.co.id/",
+    "status": "ok",
+    "server": []
+   },
+   {
+    "url": "https://www.dana.id",
+    "status": "ok",
+    "server": [
+     {
+      "code": "INFO_OFFICIAL_DOMAIN",
+      "confidence": 1
+     }
+    ]
+   },
+   {
+    "url": "https://www.danamon.co.id/kredit",
+    "status": "ok",
+    "server": []
+   },
    {
     "url": "https://www.bca.co.id",
     "status": "ok",
