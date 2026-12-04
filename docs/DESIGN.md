@@ -266,6 +266,8 @@ Isi langkah dikelola sebagai konten (bagian `if_victim` di modus + panduan umum 
 
 ### S-10 Beranda Periksa
 
+> Revisi Des 2026 (Super-app): kepala hijau berisi kolom "Tempel pesan, link, atau nomor…" (membuka S-11), menu 4 layanan berikon 3D (Pesan & link · Nomor & rekening · File APK · Screenshot; 2 kolom pada teks > 1,3×), kartu geser "Kenali modusnya" (membuka S-22), "Terakhir dicek" (3 terbaru), lalu tip WhatsApp. Wireframe di bawah adalah versi awal.
+
 ```
 ┌────────────────────────────────────┐
 │ CekDulu                        (?) │
@@ -546,7 +548,7 @@ Langkah yang gagal tampil sebagai `⚠ Tidak dapat memeriksa ke server — hasil
 
 ## 6. Design System
 
-Berbasis **Material 3** (`useMaterial3: true`) dengan token kustom.
+Berbasis **Material 3** (`useMaterial3: true`) dengan token kustom. Gaya visual: **Super-app** (revisi Desember 2026; mockup di kanvas "CekDulu — 5 Rekomendasi Desain (Revisi)", halaman 4), dengan kartu hasil dari arah Bank Digital. Sumber kebenaran token: `frontend/lib/app/theme/app_theme.dart`.
 
 ### 6.1 Warna
 
@@ -556,15 +558,16 @@ Berbasis **Material 3** (`useMaterial3: true`) dengan token kustom.
 
 | Token | Hex | Pemakaian |
 |---|---|---|
-| `primary` | `#0B5D57` | Tombol utama, tautan, elemen aktif (teal tua — tenang, tepercaya) |
+| `primary` | `#00874F` | Tombol utama, elemen aktif (hijau super-app; lebih gelap dari #00A86B di mockup agar teks putih ≥ 4,5:1) |
 | `onPrimary` | `#FFFFFF` | Teks di atas primary |
-| `primaryContainer` | `#CDEDE8` | Kartu aksi beranda, chip terpilih |
-| `onPrimaryContainer` | `#00201D` | |
-| `background` / `surface` | `#F7F8F7` / `#FFFFFF` | |
-| `onSurface` | `#1A1C1B` | Teks utama |
-| `onSurfaceVariant` | `#454B49` | Teks sekunder |
-| `outline` | `#8A928F` | Garis input |
-| `outlineVariant` | `#D3D9D6` | Pembatas |
+| `primaryContainer` | `#D6F5E7` | Indikator tab aktif, chip terpilih |
+| `onPrimaryContainer` | `#00492D` | |
+| `background` / `surface` | `#FFFFFF` / `#FFFFFF` | `surfaceContainerLow` `#F2F5F3`: isian input, kartu tip |
+| `onSurface` | `#111814` | Teks utama |
+| `onSurfaceVariant` | `#4A554F` | Teks sekunder |
+| `outline` | `#7C8A83` | Garis tombol outline & chip |
+| `outlineVariant` | `#E8ECEA` | Garis kartu, pembatas |
+| Gradasi kepala beranda | `#00874F` → `#007A4C` | Kepala hijau beranda; teks putih ≥ 4,5:1 di kedua ujung |
 
 **Warna risiko** (tidak memakai `error` bawaan Material agar makna konsisten)
 
@@ -575,11 +578,11 @@ Berbasis **Material 3** (`useMaterial3: true`) dengan token kustom.
 | Aman | `#1E6B34` | `#E3F3E7` | `#0E3A1B` |
 | Tidak diketahui | `#5B6360` | `#ECEFEE` | `#2B302E` |
 
-**Tema gelap** didukung dengan menurunkan token yang sama dari `ColorScheme.fromSeed(seedColor: #0B5D57, brightness: dark)` dan versi gelap warna risiko (container gelap, teks terang). Prioritas implementasi: tema terang.
+**Tema gelap** didukung dengan menurunkan token yang sama dari `ColorScheme.fromSeed(seedColor: #00874F, brightness: dark)` dan versi gelap warna risiko (container gelap, teks terang). Prioritas implementasi: tema terang.
 
 ### 6.2 Tipografi
 
-**Font:** *Plus Jakarta Sans* (Google Fonts, lisensi OFL) — dirancang di Indonesia, mudah dibaca, angka jelas. Di-*bundle* sebagai aset (tidak diunduh saat runtime) agar berfungsi offline.
+**Font:** *Onest* (Google Fonts, lisensi OFL) — ramah, tinggi-x besar, mudah dibaca di ukuran kecil; bobot 400–800. Di-*bundle* sebagai aset (tidak diunduh saat runtime) agar berfungsi offline. PDF bukti tetap memakai *Plus Jakarta Sans*.
 
 | Gaya | Ukuran (sp) | Ketebalan | Tinggi baris | Pemakaian |
 |---|---|---|---|---|
@@ -610,10 +613,10 @@ Tata letak wajib tetap utuh hingga skala gabungan **2.0×** (lihat §8).
 | Margin layar | 16 dp (20 dp untuk layar hasil) |
 | Jarak antar-bagian | 24 dp |
 | Jarak dalam kartu | 16 dp |
-| Radius kartu | 16 dp |
-| Radius tombol & input | 12 dp |
-| Radius chip | 8 dp |
-| Elevasi | Datar; kartu memakai `outlineVariant` 1 dp, bukan bayangan. Bayangan hanya untuk bottom bar & bottom sheet |
+| Radius kartu | 20 dp (kartu hasil 26 dp) |
+| Radius tombol & input | Tombol: kapsul penuh · Input: 14 dp |
+| Radius chip | Kapsul penuh |
+| Elevasi | Kartu datar dengan garis `outlineVariant` 1 dp. Bayangan lembut hanya untuk kartu hasil, kolom tempel di beranda, dan bottom sheet |
 
 ### 6.4 Ikon
 
@@ -660,14 +663,18 @@ Komponen kustom ditempatkan di `lib/app/theme/widgets/` (atau `lib/core/ui/`) da
 
 ```
 ┌──────────────────────────────────────┐
-│ [ikon 40]  LEVEL             skor/100│  ← headlineSmall + labelLarge
-│                                      │
-│ Kalimat keputusan satu-dua baris.    │  ← bodyLarge, onContainer
-│                                      │
-│ Subjek (nama file / domain / nomor)  │  ← bodyMedium, mono untuk nomor
-│ Keyakinan: Tinggi ⓘ                  │  ← ConfidencePill
+│ Hasil pemeriksaan          ╭──────╮  │  ← bodySmall
+│ Bahaya                     │  92  │  │  ← 28 sp, w800 · meteran skor ½ lingkaran
+│                            skor risiko│
+│ Kalimat keputusan satu-dua baris.    │  ← bodyLarge w600
+│ ┌──────────────────────────────────┐ │
+│ │ Subjek            Keyakinan Tinggi│ │  ← strip transparan 12%
+│ └──────────────────────────────────┘ │
 └──────────────────────────────────────┘
-Latar: risk.container · Garis 1 dp: risk.accent
+Latar: gradasi per level (`heroColors` di risk_widgets.dart) — Bahaya #D93025→#A50E0E,
+Waspada #FFC94D→#F29D00 (teks gelap #3D2900), Aman #0E8549→#0B6B36. Teks ≥ 4,5:1 di
+kedua ujung gradasi (diuji di theme_contrast_test.dart). Pada skala teks > 1,3× meteran
+pindah ke bawah judul.
 ```
 
 ---

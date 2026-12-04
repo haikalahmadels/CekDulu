@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/ui/format.dart';
+import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/verdict.dart';
 import '../data/history_repository.dart';
 
@@ -149,7 +150,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       Card(
                         margin: const EdgeInsets.only(bottom: 8),
                         child: ListTile(
-                          leading: _LevelIcon(RiskLevel.values.byName(r.level)),
+                          leading: RiskIcon3D(RiskLevel.values.byName(r.level)),
                           title: Text(
                             r.title,
                             maxLines: 2,
@@ -187,14 +188,3 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 }
 
-class _LevelIcon extends StatelessWidget {
-  const _LevelIcon(this.level);
-
-  final RiskLevel level;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.risk.of(level);
-    return Icon(p.icon, color: p.accent, size: 32);
-  }
-}

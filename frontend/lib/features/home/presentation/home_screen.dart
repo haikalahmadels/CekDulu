@@ -3,11 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_theme.dart';
+import '../../../core/rules/rules_providers.dart';
+import '../../../core/storage/app_database.dart';
+import '../../../core/ui/format.dart';
+import '../../../core/ui/risk_widgets.dart';
 import '../../../domain/entities/scan_input.dart';
+import '../../../domain/entities/verdict.dart';
+import '../../history/data/history_repository.dart';
 import '../../settings/application/settings_controller.dart';
 
-/// S-10 Beranda Periksa. Other entry points arrive with their milestones.
-class HomeScreen extends StatelessWidget {
+/// The three newest checks for "Terakhir dicek". Errors hide the section.
+final _recentProvider = FutureProvider.autoDispose<List<HistoryRow>>(
+  (ref) async =>
+      (await ref.watch(historyRepositoryProvider).list()).take(3).toList(),
+);
+
+/// S-10 Beranda Periksa, Super-app layout (DESIGN §5): search-first green
+/// header, service menu, modus cards, recent checks.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _pickApk(BuildContext context) async {
@@ -28,61 +42,304 @@ class HomeScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final modus = ref.watch(rulesPackProvider).value?.modus.values.take(4);
+    final recent = ref.watch(_recentProvider).value ?? const [];
+    final services = [
+      _Service(
+        'ic_pesan',
+        const Color(0xFFFFEAF1),
+        'Pesan & link',
+        'Tempel pesan atau link',
+        () => context.push('/input/text'),
+      ),
+      _Service(
+        'ic_nomor',
+        const Color(0xFFE6F7EE),
+        'Nomor & rekening',
+        'Cek nomor HP atau rekening',
+        () => context.push('/input/identifier'),
+      ),
+      _Service(
+        'ic_paket',
+        const Color(0xFFFFF4DC),
+        'File APK',
+        'Cek file aplikasi APK',
+        () => _pickApk(context),
+      ),
+      _Service(
+        'ic_foto',
+        const Color(0xFFE6F1FF),
+        'Screenshot',
+        'Cek screenshot',
+        () => _pickImages(context),
+      ),
+    ];
+    // At large text four columns squeeze the labels; two fit.
+    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 4;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('CekDulu')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              'Ragu dengan pesan, file, atau nomor? Cek dulu di sini.',
-              style: t.titleLarge,
-            ),
-            const _StatsNotice(),
-            const SizedBox(height: 24),
-            _ActionTile(
-              icon: Icons.content_paste_rounded,
-              label: 'Tempel pesan atau link',
-              onTap: () => context.push('/input/text'),
-            ),
-            const SizedBox(height: 12),
-            _ActionTile(
-              icon: Icons.pin_rounded,
-              label: 'Cek nomor HP / rekening',
-              onTap: () => context.push('/input/identifier'),
-            ),
-            const SizedBox(height: 12),
-            _ActionTile(
-              icon: Icons.inventory_2_rounded,
-              label: 'Cek file aplikasi (APK)',
-              onTap: () => _pickApk(context),
-            ),
-            const SizedBox(height: 12),
-            _ActionTile(
-              icon: Icons.image_search_rounded,
-              label: 'Cek screenshot',
-              onTap: () => _pickImages(context),
-            ),
-            const SizedBox(height: 24),
-            Card(
-              color: scheme.surfaceContainerLow,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tip', style: t.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Dari WhatsApp: tekan lama file atau pesan → Bagikan → CekDulu. '
-                      'Atau ketuk file APK → Buka dengan → CekDulu.',
-                      style: t.bodyMedium,
-                    ),
-                  ],
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          const _Header(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _StatsNotice(),
+                const SizedBox(height: 22),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: columns == 4 ? .62 : .8,
+                  children: [for (final s in services) _ServiceTile(s)],
                 ),
+                if (modus != null && modus.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'Kenali modusnya',
+                    style: t.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 12),
+                  // Swipe cards; Row sizes to its tallest card, so large text
+                  // grows the strip instead of clipping it.
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final (i, m) in modus.indexed)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: _ModusCard(
+                              title: m.title,
+                              summary: m.summary,
+                              colors: _modusColors[i % _modusColors.length],
+                              onTap: () => context.push('/modus/${m.code}'),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (recent.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'Terakhir dicek',
+                    style: t.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (final r in recent)
+                          ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
+                            leading: RiskIcon3D(RiskLevel.values.byName(r.level)),
+                            title: Text(
+                              r.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              '${_levelName[RiskLevel.values.byName(r.level)]} · '
+                              '${formatDateTime(DateTime.fromMillisecondsSinceEpoch(r.createdAt, isUtc: true))}',
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => context.push('/result/${r.id}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Card(
+                  color: scheme.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.chat_rounded, color: scheme.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Dari WhatsApp: tekan lama file atau pesan → Bagikan → CekDulu. '
+                            'Atau ketuk file APK → Buka dengan → CekDulu.',
+                            style: t.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _levelName = {
+  RiskLevel.danger: 'Bahaya',
+  RiskLevel.caution: 'Waspada',
+  RiskLevel.safe: 'Aman',
+};
+
+/// White text keeps 4.5:1 on both stops of each gradient.
+const _modusColors = [
+  [Color(0xFF6D28D9), Color(0xFF4338CA)],
+  [Color(0xFFC2410C), Color(0xFF9F1239)],
+  [Color(0xFF0F766E), Color(0xFF115E59)],
+  [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+];
+
+/// Green header: wordmark plus the paste field that opens S-11.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: AppTheme.headerGradient,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'CekDulu',
+                  style: t.headlineSmall!.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ragu dengan pesan, file, atau nomor? Cek dulu di sini.',
+                style: t.titleMedium!.copyWith(color: Colors.white),
+              ),
+              const SizedBox(height: 16),
+              Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                elevation: 6,
+                shadowColor: const Color(0x33003C23),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => context.push('/input/text'),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search_rounded, color: muted),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Tempel pesan, link, atau nomor…',
+                              style: t.bodyLarge!.copyWith(color: muted),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.content_paste_rounded,
+                            color: AppTheme.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Service {
+  const _Service(this.image, this.tint, this.label, this.semantic, this.onTap);
+
+  final String image;
+  final Color tint;
+  final String label;
+  final String semantic;
+  final VoidCallback onTap;
+}
+
+/// One service-menu entry: 3D icon on a tinted square, short label under it.
+class _ServiceTile extends StatelessWidget {
+  const _ServiceTile(this.s);
+
+  final _Service s;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: s.semantic,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: s.onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: s.tint,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              alignment: Alignment.center,
+              child: Image.asset(
+                'assets/images/${s.image}.webp',
+                width: 54,
+                height: 54,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              s.label,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -92,40 +349,55 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Large action card (DESIGN §7 `ActionTile`): min 72 dp, whole card tappable.
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
+/// "Kenali modusnya" card; opens S-22.
+class _ModusCard extends StatelessWidget {
+  const _ModusCard({
+    required this.title,
+    required this.summary,
+    required this.colors,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
+  final String title;
+  final String summary;
+  final List<Color> colors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: scheme.primaryContainer,
+    final t = Theme.of(context).textTheme;
+    return Material(
+      borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+      child: Ink(
+        width: 260,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: colors,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, size: 32, color: scheme.onPrimaryContainer),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleMedium!
-                        .copyWith(color: scheme.onPrimaryContainer),
+                Text(
+                  title,
+                  style: t.titleMedium!.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
                   ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  summary,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.bodySmall!.copyWith(color: Colors.white),
                 ),
               ],
             ),
@@ -146,7 +418,7 @@ class _StatsNotice extends ConsumerWidget {
     if (s == null || s.statsNoticeSeen) return const SizedBox.shrink();
     final c = ref.read(settingsProvider.notifier);
     return Card(
-      margin: const EdgeInsets.only(top: 16),
+      margin: const EdgeInsets.only(top: 4),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Column(

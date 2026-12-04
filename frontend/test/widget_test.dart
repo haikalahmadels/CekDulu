@@ -13,7 +13,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Cek file aplikasi (APK)'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cek file aplikasi APK'), findsOneWidget);
   });
 
   testWidgets('danger result renders level, decision and findings at 2x text', (
@@ -60,7 +60,7 @@ void main() {
     router.go('/result/abc');
     await tester.pumpAndSettle();
 
-    expect(find.text('BAHAYA'), findsOneWidget);
+    expect(find.text('Bahaya'), findsOneWidget);
     expect(find.textContaining('Jangan instal.'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Pola pencuri kode OTP'), 300);
     expect(find.text('Pola pencuri kode OTP'), findsOneWidget);

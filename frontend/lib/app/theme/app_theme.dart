@@ -2,23 +2,34 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/verdict.dart';
 
-/// Tokens from DESIGN.md §6. Dark follows the system setting (§6.1).
+/// Tokens from DESIGN.md §6 (Super-app redesign, Dec 2026). Dark follows the
+/// system setting (§6.1).
 abstract final class AppTheme {
-  static const primary = Color(0xFF0B5D57);
+  /// Brand green. Darker than the mockup's #00A86B so white text on buttons
+  /// keeps 4.5:1 (#00A86B gives 3.1:1).
+  static const primary = Color(0xFF00874F);
+
+  /// Home header gradient. White text keeps 4.5:1 on both stops (4.6 / 5.4).
+  static const headerGradient = [Color(0xFF00874F), Color(0xFF007A4C)];
 
   static ThemeData light() => _build(
     ColorScheme.fromSeed(seedColor: primary).copyWith(
       primary: primary,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFCDEDE8),
-      onPrimaryContainer: const Color(0xFF00201D),
+      primaryContainer: const Color(0xFFD6F5E7),
+      onPrimaryContainer: const Color(0xFF00492D),
+      secondaryContainer: const Color(0xFFD6F5E7),
+      onSecondaryContainer: const Color(0xFF00492D),
       surface: Colors.white,
-      onSurface: const Color(0xFF1A1C1B),
-      onSurfaceVariant: const Color(0xFF454B49),
-      outline: const Color(0xFF8A928F),
-      outlineVariant: const Color(0xFFD3D9D6),
+      surfaceContainerLow: const Color(0xFFF2F5F3),
+      surfaceContainer: const Color(0xFFF2F5F3),
+      surfaceContainerHighest: const Color(0xFFE8ECEA),
+      onSurface: const Color(0xFF111814),
+      onSurfaceVariant: const Color(0xFF4A554F),
+      outline: const Color(0xFF7C8A83),
+      outlineVariant: const Color(0xFFE8ECEA),
     ),
-    background: const Color(0xFFF7F8F7),
+    background: Colors.white,
     risk: RiskColors.light,
   );
 
@@ -35,7 +46,9 @@ abstract final class AppTheme {
     required Color background,
     required RiskColors risk,
   }) {
-    const text = TextTheme(
+    // Font set on the styles themselves: component themes (buttons, app bar)
+    // copy these and would otherwise fall back to Roboto.
+    final text = const TextTheme(
       displaySmall: TextStyle(
         fontSize: 32,
         fontWeight: FontWeight.w700,
@@ -76,42 +89,82 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w400,
         height: 1.4,
       ),
-    );
-    final shape12 = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
+    ).apply(fontFamily: 'Onest');
+    const pill = StadiumBorder();
+    final light = scheme.brightness == Brightness.light;
     return ThemeData(
       colorScheme: scheme,
-      fontFamily: 'PlusJakartaSans', // bundled (DESIGN §6.2), works offline
+      fontFamily: 'Onest', // bundled (DESIGN §6.2), works offline
       scaffoldBackgroundColor: background,
       textTheme: text,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      appBarTheme: AppBarTheme(backgroundColor: background),
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        titleTextStyle: text.titleLarge!.copyWith(
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
+      ),
       extensions: [risk],
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: scheme.brightness == Brightness.light
-            ? Colors.white
-            : scheme.surfaceContainer,
+        color: light ? Colors.white : scheme.surfaceContainer,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(56),
-          shape: shape12,
-          textStyle: text.labelLarge,
+          shape: pill,
+          textStyle: text.labelLarge!.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: shape12,
-          textStyle: text.labelLarge,
+          minimumSize: const Size.fromHeight(52),
+          shape: pill,
+          side: BorderSide(color: scheme.outline),
+          textStyle: text.labelLarge!.copyWith(fontWeight: FontWeight.w700),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide(color: scheme.outline),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLow,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: risk.danger.accent, width: 2),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: light ? Colors.white : scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: scheme.primaryContainer,
+        elevation: 0,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
     );
   }

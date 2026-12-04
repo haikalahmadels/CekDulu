@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cekdulu/app/theme/app_theme.dart';
+import 'package:cekdulu/core/ui/risk_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,4 +40,17 @@ void main() {
       );
     });
   }
+
+  // Result card (Bank Digital style): its text colour on both gradient stops.
+  for (final MapEntry(key: level, value: (from, to, fg)) in heroColors.entries) {
+    test('result card ${level.name}', () {
+      expect(contrast(fg, from), greaterThanOrEqualTo(4.5));
+      expect(contrast(fg, to), greaterThanOrEqualTo(4.5));
+    });
+  }
+  test('home header and primary buttons keep white text readable', () {
+    for (final c in [...AppTheme.headerGradient, AppTheme.primary]) {
+      expect(contrast(Colors.white, c), greaterThanOrEqualTo(4.5));
+    }
+  });
 }

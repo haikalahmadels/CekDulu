@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -17,7 +19,48 @@ String confidenceLabel(Confidence c) => switch (c) {
   Confidence.low => 'Rendah',
 };
 
-/// Top card of the result screen (DESIGN §7.1). Read as one sentence by TalkBack.
+/// Glossy 3D level icon for lists (assets/images/rk_*.webp). Decorative: the
+/// row's text always names the level too.
+class RiskIcon3D extends StatelessWidget {
+  const RiskIcon3D(this.level, {super.key, this.size = 44});
+
+  final RiskLevel level;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Image.asset(
+      'assets/images/rk_${switch (level) {
+        RiskLevel.danger => 'bahaya',
+        RiskLevel.caution => 'waspada',
+        RiskLevel.safe => 'aman',
+      }}.webp',
+      width: size,
+      height: size,
+    ),
+  );
+}
+
+/// Title-case level for the result card ("Bahaya"); lists keep [levelLabel].
+String levelTitle(EntityVerdict v) => switch (v.level) {
+  RiskLevel.danger => 'Bahaya',
+  RiskLevel.caution => 'Waspada',
+  RiskLevel.safe when v.confidence == Confidence.low =>
+    'Belum ditemukan tanda bahaya',
+  RiskLevel.safe => 'Aman',
+};
+
+/// Result-card gradient (top-left, bottom-right) and its text colour. Every
+/// text colour keeps 4.5:1 on both stops (test/theme_contrast_test.dart);
+/// amber takes dark text because white on amber fails.
+const heroColors = <RiskLevel, (Color, Color, Color)>{
+  RiskLevel.danger: (Color(0xFFD93025), Color(0xFFA50E0E), Colors.white),
+  RiskLevel.caution: (Color(0xFFFFC94D), Color(0xFFF29D00), Color(0xFF3D2900)),
+  RiskLevel.safe: (Color(0xFF0E8549), Color(0xFF0B6B36), Colors.white),
+};
+
+/// Top card of the result screen (DESIGN §7.1): gradient card with a score
+/// gauge, from the Bank Digital mockup. Read as one sentence by TalkBack.
 class RiskHeroCard extends StatelessWidget {
   const RiskHeroCard({
     super.key,
@@ -32,74 +75,208 @@ class RiskHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.risk.of(verdict.level);
+    final (from, to, fg) = heroColors[verdict.level]!;
     final t = Theme.of(context).textTheme;
-    final label = levelLabel(verdict);
     final confidence = confidenceLabel(verdict.confidence);
+    // At large text the gauge moves under the title so neither is squeezed.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Hasil pemeriksaan',
+          style: t.bodySmall!.copyWith(color: fg, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          levelTitle(verdict),
+          style: t.headlineSmall!.copyWith(
+            color: fg,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+          ),
+        ),
+      ],
+    );
+    final gauge = _ScoreGauge(score: verdict.score, color: fg);
 
     return Semantics(
       container: true,
       label:
-          '$label, skor ${verdict.score} dari 100. $decision '
+          '${levelLabel(verdict)}, skor ${verdict.score} dari 100. $decision '
           '$subject. Keyakinan $confidence.',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: p.container,
-          border: Border.all(color: p.accent),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Wrap: at large text the score drops below instead of
-            // squeezing the level word into "BAH / AYA".
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(p.icon, size: 40, color: p.accent),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: t.headlineSmall!.copyWith(color: p.onContainer),
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  '${verdict.score}/100',
-                  style: t.labelLarge!.copyWith(color: p.onContainer),
-                ),
-              ],
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [from, to],
+          ),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [
+            BoxShadow(
+              color: to.withValues(alpha: .18),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
-            const SizedBox(height: 12),
-            Text(decision, style: t.bodyLarge!.copyWith(color: p.onContainer)),
-            const SizedBox(height: 12),
-            Text(
-              subject,
-              style: t.bodyMedium!.copyWith(
-                color: p.onContainer,
-                fontWeight: FontWeight.w600,
+          ],
+        ),
+        child: Stack(
+          children: [
+            // Soft light disc, decoration only.
+            Positioned(
+              right: -90,
+              top: -110,
+              child: Container(
+                width: 260,
+                height: 260,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: .10),
+                ),
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Keyakinan: $confidence',
-              style: t.bodyMedium!.copyWith(color: p.onContainer),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (stacked) ...[
+                    title,
+                    const SizedBox(height: 12),
+                    gauge,
+                  ] else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: title),
+                        const SizedBox(width: 12),
+                        gauge,
+                      ],
+                    ),
+                  const SizedBox(height: 14),
+                  Text(
+                    decision,
+                    style: t.bodyLarge!.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: fg.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          subject,
+                          style: t.bodyMedium!.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Keyakinan $confidence',
+                          style: t.bodyMedium!.copyWith(color: fg),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Half-circle score meter of the result card.
+class _ScoreGauge extends StatelessWidget {
+  const _ScoreGauge({required this.score, required this.color});
+
+  final int score;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return SizedBox(
+      width: 132,
+      height: 76,
+      child: CustomPaint(
+        painter: _GaugePainter(score.clamp(0, 100) / 100, color),
+        // Text stays inside the arc; FittedBox shrinks it at large text.
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
+          child: FittedBox(
+            alignment: Alignment.bottomCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$score',
+                  style: t.headlineSmall!.copyWith(
+                    color: color,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                  ),
+                ),
+                Text(
+                  'skor risiko',
+                  style: t.bodySmall!.copyWith(color: color, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GaugePainter extends CustomPainter {
+  _GaugePainter(this.value, this.color);
+
+  final double value;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 11.0;
+    final r = size.width / 2 - stroke / 2;
+    final rect = Rect.fromCircle(
+      center: Offset(size.width / 2, size.width / 2),
+      radius: r,
+    );
+    Paint arc(Color c) => Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, math.pi, math.pi, false, arc(color.withValues(alpha: .25)));
+    if (value > 0) {
+      canvas.drawArc(rect, math.pi, math.pi * value, false, arc(color));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GaugePainter old) =>
+      old.value != value || old.color != color;
 }
 
 /// One finding; tap opens the technical detail sheet (DESIGN S-17).
