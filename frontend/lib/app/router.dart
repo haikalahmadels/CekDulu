@@ -208,37 +208,42 @@ class _TabsScaffoldState extends ConsumerState<_TabsScaffold> {
     final news = (o?.unreadAlerts ?? 0) + (o?.pendingApprovals.length ?? 0);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        // Labels always visible, not icons alone (DESIGN §2.1).
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (i) {
-          if (i == 2) ref.invalidate(guardianOverviewProvider);
-          shell.goBranch(i, initialLocation: i == shell.currentIndex);
-        },
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.shield_outlined),
-            selectedIcon: Icon(Icons.shield_rounded),
-            label: 'Periksa',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.history_rounded),
-            label: 'Riwayat',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: news > 0,
-              label: Text('$news'),
-              child: const Icon(Icons.family_restroom_rounded),
+      // Tab labels are capped at 1.15x: at 2x "Pendamping" broke into
+      // "Pendampin/g" in a quarter of the width. Screen content still scales.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          // Labels always visible, not icons alone (DESIGN §2.1).
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          onDestinationSelected: (i) {
+            if (i == 2) ref.invalidate(guardianOverviewProvider);
+            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+          },
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.shield_outlined),
+              selectedIcon: Icon(Icons.shield_rounded),
+              label: 'Periksa',
             ),
-            label: 'Pendamping',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.menu_rounded),
-            label: 'Lainnya',
-          ),
-        ],
+            const NavigationDestination(
+              icon: Icon(Icons.history_rounded),
+              label: 'Riwayat',
+            ),
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: news > 0,
+                label: Text('$news'),
+                child: const Icon(Icons.family_restroom_rounded),
+              ),
+              label: 'Pendamping',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.menu_rounded),
+              label: 'Lainnya',
+            ),
+          ],
+        ),
       ),
     );
   }

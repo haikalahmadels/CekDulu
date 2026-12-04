@@ -53,18 +53,27 @@ class RiskHeroCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // Wrap: at large text the score drops below instead of
+            // squeezing the level word into "BAH / AYA".
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                Icon(p.icon, size: 40, color: p.accent),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: t.headlineSmall!.copyWith(color: p.onContainer),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(p.icon, size: 40, color: p.accent),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: t.headlineSmall!.copyWith(color: p.onContainer),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
                 Text(
                   '${verdict.score}/100',
                   style: t.labelLarge!.copyWith(color: p.onContainer),

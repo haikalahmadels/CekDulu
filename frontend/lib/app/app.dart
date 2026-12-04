@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/platform/platform_channels.dart';
@@ -48,6 +49,10 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
       title: 'CekDulu',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      // The app is Indonesian only (PRD NFR-A6); Material's own texts follow.
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       // DESIGN §6.2: the app's text size multiplies the system's.
       builder: (context, child) {
