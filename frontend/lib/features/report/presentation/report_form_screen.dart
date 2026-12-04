@@ -11,6 +11,8 @@ import '../../auth/application/auth_controller.dart';
 import '../../ocr_review/presentation/entity_editor.dart';
 import '../data/report_api.dart';
 import 'case_form.dart';
+import '../../../core/ui/kit.dart';
+import '../../../domain/entities/verdict.dart';
 
 /// S-40 Formulir laporan (PRD F-13). [initial] is the number from a result screen.
 class ReportFormScreen extends ConsumerStatefulWidget {
@@ -138,6 +140,11 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
             else
               Card(
                 child: ListTile(
+                  leading: IconTile(
+                    _id!.type == EntityType.phone
+                        ? Icons.phone_rounded
+                        : Icons.account_balance_rounded,
+                  ),
                   title: Text(_id!.masked),
                   subtitle: Text(_id!.institution?.shortName ?? 'Nomor HP'),
                   trailing: IconButton(
@@ -221,15 +228,18 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Mengirim…' : 'Kirim laporan'),
-              ),
             ],
           ],
         ),
       ),
+      bottomNavigationBar: _id == null
+          ? null
+          : BottomActions([
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: Text(_busy ? 'Mengirim…' : 'Kirim laporan'),
+              ),
+            ]),
     );
   }
 }

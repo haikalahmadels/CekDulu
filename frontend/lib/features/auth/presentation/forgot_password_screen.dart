@@ -54,6 +54,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Text(
+              'Masukkan email akun Anda. Kami kirim kode untuk membuat kata sandi baru.',
+              style: t.bodyLarge,
+            ),
+            const SizedBox(height: 20),
             TextField(
               controller: _email,
               enabled: !_sent,
@@ -75,9 +80,28 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 child: const Text('Kirim kode reset'),
               )
             else ...[
-              Text(
-                'Jika email terdaftar, kode reset telah dikirim. Masukkan kode itu di bawah.',
-                style: t.bodyMedium,
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.mark_email_read_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Jika email terdaftar, kode reset sudah dikirim. Tidak ada email? Periksa folder Spam.',
+                        style: t.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               TextField(

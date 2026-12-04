@@ -35,6 +35,28 @@ class IdentifierInputScreen extends ConsumerWidget {
                       extra: ReviewedInput('', [e]),
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Yang kami periksa',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Laporan komunitas CekDulu, pola nomor penipuan, dan kecocokan dengan modus yang dikenal.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   const PrivacyNote(
                     'Nomor dicocokkan dengan laporan di CekDulu tanpa disimpan.',

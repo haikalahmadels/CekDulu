@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_error.dart';
 import '../application/auth_controller.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-34 Profil akun and S-35 Hapus akun (PRD F-12 AC5).
 class AccountScreen extends ConsumerWidget {
@@ -97,28 +98,71 @@ class AccountScreen extends ConsumerWidget {
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
-                  Text(user.name, style: t.titleLarge),
-                  Text(user.email, style: t.bodyMedium),
-                  if (user.contactPhone != null)
-                    Text(user.contactPhone!, style: t.bodyMedium),
-                  const SizedBox(height: 24),
-                  OutlinedButton(
-                    onPressed: () async {
-                      await ref.read(authProvider.notifier).logout();
-                      if (context.mounted) context.pop();
-                    },
-                    child: const Text('Keluar'),
-                  ),
-                  const SizedBox(height: 32),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.risk.danger.accent,
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          InitialsAvatar(user.name, radius: 32),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  user.name,
+                                  style: t.titleLarge!.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(user.email, style: t.bodyMedium),
+                                if (user.contactPhone != null)
+                                  Text(user.contactPhone!, style: t.bodyMedium),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    onPressed: () => _delete(context, ref),
-                    child: const Text('Hapus akun'),
                   ),
+                  const SizedBox(height: 16),
+                  MenuGroup([
+                    ListTile(
+                      leading: const IconTile(Icons.fact_check_rounded),
+                      title: const Text('Laporan & sanggahan saya'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/cases'),
+                    ),
+                    ListTile(
+                      leading: const IconTile(Icons.logout_rounded),
+                      title: const Text('Keluar'),
+                      onTap: () async {
+                        await ref.read(authProvider.notifier).logout();
+                        if (context.mounted) context.pop();
+                      },
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
+                  // Destructive action kept apart from the rest (DESIGN §7 ConfirmDialog).
+                  MenuGroup([
+                    ListTile(
+                      leading: IconTile(
+                        Icons.delete_outline_rounded,
+                        tint: context.risk.danger.container,
+                        color: context.risk.danger.accent,
+                      ),
+                      title: Text(
+                        'Hapus akun',
+                        style: TextStyle(color: context.risk.danger.accent),
+                      ),
+                      subtitle: const Text(
+                        'Menghapus akun dan laporan yang belum ditinjau',
+                      ),
+                      onTap: () => _delete(context, ref),
+                    ),
+                  ]),
                 ],
               ),
       ),

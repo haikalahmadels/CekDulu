@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/ui/format.dart';
 import '../data/report_api.dart';
+import '../../../app/theme/app_theme.dart';
 
 final _myReports = FutureProvider.autoDispose(
   (ref) => ref.watch(reportApiProvider).mine('/reports/mine'),
@@ -100,17 +101,19 @@ class _CaseList extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  '${c.typeLabel} · ${c.masked}',
-                                  style: t.titleMedium,
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      '${c.typeLabel} · ${c.masked}',
+                                      style: t.titleMedium,
+                                    ),
+                                    _StatusBadge(c.status, c.statusLabel),
+                                  ],
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  'Status: ${c.statusLabel}',
-                                  style: t.bodyMedium!.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
                                 if (c.modusTitle != null)
                                   Text(c.modusTitle!, style: t.bodySmall),
                                 Text(
@@ -186,5 +189,45 @@ class _CaseList extends ConsumerWidget {
                   ),
                 ),
         );
+  }
+}
+
+/// Case status as icon + text on the matching risk colours (never colour alone).
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge(this.status, this.label);
+
+  final String status;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = context.risk;
+    final (p, icon) = switch (status) {
+      'pending' => (r.caution, Icons.schedule_rounded),
+      'accepted' => (r.safe, Icons.check_rounded),
+      'rejected' => (r.danger, Icons.close_rounded),
+      _ => (r.unknown, Icons.inventory_2_outlined), // archived
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 3, 12, 3),
+      decoration: BoxDecoration(
+        color: p.container,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: p.accent),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge!
+                  .copyWith(color: p.onContainer, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

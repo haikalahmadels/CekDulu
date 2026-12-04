@@ -123,18 +123,22 @@ class _EntityFormState extends State<EntityForm> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.kinds.length > 1) ...[
-          DropdownButtonFormField<EditorKind>(
-            initialValue: _kind,
-            decoration: const InputDecoration(labelText: 'Jenis'),
-            items: [
+          // Pill choices (mockup S-12): every option visible, one tap.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               for (final k in widget.kinds)
-                DropdownMenuItem(value: k, child: Text(editorKindLabels[k]!)),
+                ChoiceChip(
+                  label: Text(editorKindLabels[k]!),
+                  selected: _kind == k,
+                  onSelected: (_) => setState(() {
+                    _kind = k;
+                    _institution = null;
+                    _error = null;
+                  }),
+                ),
             ],
-            onChanged: (k) => setState(() {
-              _kind = k!;
-              _institution = null;
-              _error = null;
-            }),
           ),
           const SizedBox(height: 16),
         ],

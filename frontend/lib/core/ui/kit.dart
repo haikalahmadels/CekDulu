@@ -81,9 +81,12 @@ class IconTile extends StatelessWidget {
 
 /// List rows grouped in one card, thin dividers between them.
 class MenuGroup extends StatelessWidget {
-  const MenuGroup(this.children, {super.key});
+  const MenuGroup(this.children, {super.key, this.indent = 72});
 
   final List<Widget> children;
+
+  /// Divider start; 72 lines up with text after a leading icon.
+  final double indent;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,7 @@ class MenuGroup extends StatelessWidget {
       child: Column(
         children: [
           for (final (i, c) in children.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: 72),
+            if (i > 0) Divider(height: 1, indent: indent),
             c,
           ],
         ],
@@ -226,6 +229,38 @@ class BottomActions extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Sri Wahyuni" -> "SW", for avatar circles.
+String initialsOf(String name) => name
+    .trim()
+    .split(RegExp(r'\s+'))
+    .take(2)
+    .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
+    .join();
+
+/// Avatar circle with initials (or a person icon when there is no name).
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar(this.name, {super.key, this.radius = 24});
+
+  final String? name;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: scheme.primaryContainer,
+      foregroundColor: scheme.onPrimaryContainer,
+      child: name == null
+          ? const Icon(Icons.person_rounded)
+          : Text(
+              initialsOf(name!),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
     );
   }
 }

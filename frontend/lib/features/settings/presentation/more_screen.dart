@@ -13,7 +13,6 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).value;
-    final scheme = Theme.of(context).colorScheme;
     Future<void> signedIn(String route, String reason) async {
       if (await ensureSignedIn(context, ref, reason: reason) &&
           context.mounted) {
@@ -33,17 +32,7 @@ class MoreScreen extends ConsumerWidget {
                 horizontal: 16,
                 vertical: 8,
               ),
-              leading: CircleAvatar(
-                radius: 24,
-                backgroundColor: scheme.primaryContainer,
-                foregroundColor: scheme.onPrimaryContainer,
-                child: user == null
-                    ? const Icon(Icons.person_rounded)
-                    : Text(
-                        _initials(user.name),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-              ),
+              leading: InitialsAvatar(user?.name),
               title: Text(user == null ? 'Masuk / Daftar' : user.name),
               subtitle: Text(
                 user?.email ?? 'Diperlukan untuk melapor dan Mode Pendamping',
@@ -119,11 +108,3 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 }
-
-/// "Sri Wahyuni" -> "SW".
-String _initials(String name) => name
-    .trim()
-    .split(RegExp(r'\s+'))
-    .take(2)
-    .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
-    .join();

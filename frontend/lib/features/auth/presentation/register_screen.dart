@@ -68,6 +68,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Text(
+              'Akun dipakai untuk melapor dan Mode Pendamping. Nama dan nomor Anda tidak ditampilkan ke publik.',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 20),
             TextField(controller: _name, decoration: _field('Nama', 'name')),
             const SizedBox(height: 16),
             TextField(

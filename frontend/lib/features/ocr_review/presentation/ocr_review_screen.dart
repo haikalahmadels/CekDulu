@@ -8,6 +8,7 @@ import '../../../domain/entities/scan_input.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/found_entity.dart';
 import 'entity_editor.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-14: OCR can misread, so the user confirms what gets checked (PRD F-06 AC3).
 class OcrReviewScreen extends ConsumerStatefulWidget {
@@ -93,27 +94,37 @@ class _OcrReviewScreenState extends ConsumerState<OcrReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final canCheck = !(_entities.isEmpty && widget.text.trim().isEmpty);
     return Scaffold(
-      appBar: AppBar(title: const Text('Periksa hasil baca gambar')),
+      appBar: AppBar(title: const Text('Periksa hasil baca')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            Text(
-              'Tulisan di gambar bisa salah terbaca. Periksa daftar ini, lalu ubah, hapus, atau tambahkan bila perlu.',
-              style: t.bodyLarge,
+            IllustrationCard(
+              image: 'ic_foto',
+              tint: const Color(0xFFE6F1FF),
+              title: _entities.isEmpty
+                  ? 'Belum ada yang terbaca'
+                  : 'Kami menemukan ${_entities.length} hal',
+              subtitle: 'Tulisan di gambar bisa salah terbaca. Ketuk untuk mengubah, atau hapus yang salah.',
             ),
             const SizedBox(height: 16),
             if (_entities.isEmpty)
               Text(
                 'Belum ada link, nomor, atau nama pinjol yang terbaca. Tambahkan sendiri bila ada.',
                 style: t.bodyMedium,
-              ),
-            for (final (i, e) in _entities.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Card(
-                  child: ListTile(
+              )
+            else
+              MenuGroup([
+                for (final (i, e) in _entities.indexed)
+                  ListTile(
+                    leading: IconTile(switch (_describe(e).$3) {
+                      EditorKind.link => Icons.link_rounded,
+                      EditorKind.lender => Icons.storefront_rounded,
+                      EditorKind.phone => Icons.phone_rounded,
+                      _ => Icons.account_balance_rounded,
+                    }),
                     title: Text(_describe(e).$2),
                     subtitle: Text(_describe(e).$1),
                     onTap: () => _edit(index: i),
@@ -123,36 +134,46 @@ class _OcrReviewScreenState extends ConsumerState<OcrReviewScreen> {
                       onPressed: () => setState(() => _entities.removeAt(i)),
                     ),
                   ),
-                ),
+              ]),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _edit(),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Tambah'),
               ),
-            OutlinedButton.icon(
-              onPressed: () => _edit(),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Tambah'),
-            ),
-            const SizedBox(height: 16),
-            ExpansionTile(
-              title: const Text('Tulisan yang terbaca'),
-              tilePadding: EdgeInsets.zero,
-              children: [SelectableText(widget.text, style: t.bodySmall)],
             ),
             const SizedBox(height: 8),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                title: const Text('Tulisan yang terbaca'),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [SelectableText(widget.text, style: t.bodySmall)],
+              ),
+            ),
+            const SizedBox(height: 16),
             const PrivacyNote(
               'Gambar dibaca di HP Anda dan sudah dihapus. Yang dikirim ke server hanya link dan nomor di atas.',
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _entities.isEmpty && widget.text.trim().isEmpty
-                  ? null
-                  : () => context.pushReplacement(
-                      '/scan',
-                      extra: ReviewedInput(widget.text, _entities),
-                    ),
-              child: const Text('Periksa'),
             ),
           ],
         ),
       ),
+      bottomNavigationBar: BottomActions([
+        FilledButton.icon(
+          icon: const Icon(Icons.search_rounded),
+          onPressed: canCheck
+              ? () => context.pushReplacement(
+                  '/scan',
+                  extra: ReviewedInput(widget.text, _entities),
+                )
+              : null,
+          label: Text(
+            _entities.isEmpty ? 'Periksa' : 'Periksa ${_entities.length} item',
+          ),
+        ),
+      ]),
     );
   }
 }

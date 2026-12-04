@@ -9,6 +9,8 @@ import '../../../domain/extraction/found_entity.dart';
 import '../../ocr_review/presentation/entity_editor.dart';
 import '../data/report_api.dart';
 import 'case_form.dart';
+import '../../../core/ui/kit.dart';
+import '../../../domain/entities/verdict.dart';
 
 /// S-43 Formulir sanggahan: "this number is mine and was reported by mistake".
 class DisputeFormScreen extends ConsumerStatefulWidget {
@@ -110,6 +112,11 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
             else
               Card(
                 child: ListTile(
+                  leading: IconTile(
+                    _id!.type == EntityType.phone
+                        ? Icons.phone_rounded
+                        : Icons.account_balance_rounded,
+                  ),
                   title: Text(_id!.masked),
                   subtitle: Text(_id!.institution?.shortName ?? 'Nomor HP'),
                   trailing: IconButton(
@@ -156,15 +163,18 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Mengirim…' : 'Kirim sanggahan'),
-              ),
             ],
           ],
         ),
       ),
+      bottomNavigationBar: _id == null
+          ? null
+          : BottomActions([
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: Text(_busy ? 'Mengirim…' : 'Kirim sanggahan'),
+              ),
+            ]),
     );
   }
 }

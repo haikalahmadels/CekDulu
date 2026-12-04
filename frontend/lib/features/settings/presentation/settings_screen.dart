@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../history/data/history_repository.dart';
 import '../application/settings_controller.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-61 Pengaturan (PRD F-17).
 class SettingsScreen extends ConsumerWidget {
@@ -29,10 +30,9 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
-          Text('Ukuran teks', style: t.titleMedium),
-          const SizedBox(height: 8),
+          const SectionTitle('Ukuran teks', top: 8),
           SegmentedButton<double>(
             segments: [
               for (final e in _scales.entries)
@@ -46,9 +46,20 @@ class SettingsScreen extends ConsumerWidget {
             },
             onSelectionChanged: (v) => c.setTextScale(v.first),
           ),
-          const SizedBox(height: 24),
-          Text('Simpan riwayat selama', style: t.titleMedium),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+          // Live sample so the choice is visible before leaving the screen.
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              'Contoh: Jangan instal. File ini bisa mencuri kode OTP.',
+              style: t.bodyLarge,
+            ),
+          ),
+          const SectionTitle('Simpan riwayat selama'),
           DropdownButtonFormField<int>(
             initialValue: _retention.containsKey(s.retentionDays)
                 ? s.retentionDays
@@ -97,32 +108,34 @@ class SettingsScreen extends ConsumerWidget {
             },
             child: const Text('Hapus riwayat'),
           ),
+          const SectionTitle('Data & koneksi'),
+          MenuGroup([
+            SwitchListTile(
+              title: const Text('Mode offline penuh'),
+              subtitle: const Text(
+                'Tidak menghubungi server sama sekali. Link dan nomor tidak bisa dicek; file dan pesan tetap diperiksa di HP.',
+              ),
+              value: s.offlineOnly,
+              onChanged: c.setOfflineOnly,
+            ),
+            SwitchListTile(
+              title: const Text('Kirim statistik anonim'),
+              subtitle: const Text(
+                'Hanya jenis pemeriksaan, tingkat risiko, dan kode modus per hari. Tanpa isi pesan, nomor, link, atau identitas HP. Dipakai untuk dasbor admin.',
+              ),
+              value: s.shareStats,
+              onChanged: c.setShareStats,
+            ),
+          ], indent: 16),
           const SizedBox(height: 16),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Mode offline penuh'),
-            subtitle: const Text(
-              'Tidak menghubungi server sama sekali. Link dan nomor tidak bisa dicek; file dan pesan tetap diperiksa di HP.',
+          MenuGroup([
+            ListTile(
+              leading: const IconTile(Icons.lock_rounded),
+              title: const Text('Cara kerja & kebijakan privasi'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/settings/privacy'),
             ),
-            value: s.offlineOnly,
-            onChanged: c.setOfflineOnly,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Kirim statistik anonim'),
-            subtitle: const Text(
-              'Hanya jenis pemeriksaan, tingkat risiko, dan kode modus per hari. Tanpa isi pesan, nomor, link, atau identitas HP. Dipakai untuk dasbor admin.',
-            ),
-            value: s.shareStats,
-            onChanged: c.setShareStats,
-          ),
-          const Divider(height: 32),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Cara kerja & kebijakan privasi'),
-            onTap: () => context.push('/settings/privacy'),
-          ),
+          ]),
         ],
       ),
     );
@@ -135,26 +148,32 @@ class PrivacyScreen extends StatelessWidget {
 
   static const _sections = [
     (
+      Icons.phone_android_rounded,
       'Diperiksa di HP Anda',
       'File APK dan screenshot diperiksa di HP ini dan dihapus setelah selesai. Keduanya tidak pernah dikirim ke server.',
     ),
     (
+      Icons.lock_rounded,
       'Yang dikirim ke server',
       'Hanya link, nomor yang ingin dicek, dan sidik jari (SHA-256) file APK. Server tidak menyimpan riwayat pemeriksaan Anda.',
     ),
     (
+      Icons.history_rounded,
       'Riwayat',
       'Hasil pemeriksaan disimpan di HP ini saja dan dihapus otomatis sesuai pengaturan (bawaan 90 hari). Anda bisa menghapusnya kapan saja.',
     ),
     (
+      Icons.flag_rounded,
       'Laporan',
       'Laporan memerlukan akun agar tidak disalahgunakan. Nomor yang dilaporkan disimpan terenkripsi dan hanya ditampilkan tersamar. Bukti foto hanya disimpan bila Anda setuju, dan dihapus 90 hari setelah ditinjau.',
     ),
     (
+      Icons.info_outline_rounded,
       'Hasil bukan vonis',
       'Hasil adalah indikasi dari pemeriksaan otomatis. "Belum ada laporan" tidak berarti pasti aman.',
     ),
     (
+      Icons.verified_user_rounded,
       'Hak Anda',
       'Anda bisa menghapus riwayat, menghapus akun beserta semua laporannya, dan mengajukan sanggahan bila nomor Anda dilaporkan keliru. Mengikuti semangat UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.',
     ),
@@ -166,14 +185,34 @@ class PrivacyScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Cara kerja & privasi')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          for (final (title, body) in _sections) ...[
-            Text(title, style: t.titleMedium),
-            const SizedBox(height: 4),
-            Text(body, style: t.bodyMedium),
-            const SizedBox(height: 20),
-          ],
+          Text(
+            'CekDulu memeriksa sebanyak mungkin di HP Anda sendiri.',
+            style: t.bodyLarge,
+          ),
+          const SizedBox(height: 16),
+          for (final (icon, title, body) in _sections)
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        IconTile(icon),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(title, style: t.titleMedium)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(body, style: t.bodyMedium),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

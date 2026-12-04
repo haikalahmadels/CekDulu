@@ -14,6 +14,8 @@ import '../../../core/ui/risk_widgets.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/login_gate.dart';
 import '../data/guardian_api.dart';
+import '../../../core/ui/kit.dart';
+import '../../../domain/entities/verdict.dart';
 
 /// Runs [action], refreshes the overview, and shows the API message on failure.
 Future<bool> _act(
@@ -81,13 +83,14 @@ class _ContactButtons extends StatelessWidget {
     final digits = phone!.replaceAll(RegExp(r'[^0-9]'), '');
     return Wrap(
       spacing: 8,
+      runSpacing: 8,
       children: [
-        FilledButton.tonalIcon(
+        FilledButton.icon(
           icon: const Icon(Icons.call_rounded),
           label: const Text('Telepon'),
           onPressed: () => launchUrl(Uri.parse('tel:$phone')),
         ),
-        FilledButton.tonalIcon(
+        OutlinedButton.icon(
           icon: const Icon(Icons.chat_rounded),
           label: const Text('WhatsApp'),
           onPressed: () => launchUrl(
@@ -177,8 +180,15 @@ class _Overview extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final paused = o.pausedUntil;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
+        Text(
+          'Keluarga yang Anda percaya diberi tahu saat Anda menemukan sesuatu yang berbahaya.',
+          style: t.bodyMedium!.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
         // S-53: approving is always the protected person's own decision.
         for (final p in o.pendingApprovals)
           Card(
@@ -187,10 +197,19 @@ class _Overview extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${p.name} ingin menjadi pendamping Anda.',
-                    style: t.titleMedium,
+                  Row(
+                    children: [
+                      InitialsAvatar(p.name),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${p.name} ingin menjadi pendamping Anda.',
+                          style: t.titleMedium,
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 4),
                   const SizedBox(height: 4),
                   Text(
                     'Bila disetujui, ${p.name} diberi tahu saat Anda menemukan sesuatu yang berisiko. ${p.name} tidak bisa melihat isi pesan, nomor, atau gambar Anda.',
@@ -237,8 +256,7 @@ class _Overview extends ConsumerWidget {
               onTap: () => context.push('/guardian/alerts'),
             ),
           ),
-        const SizedBox(height: 8),
-        Text('Yang saya dampingi', style: t.titleMedium),
+        const SectionTitle('Yang saya dampingi', top: 16),
         if (o.lookingAfter.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -253,6 +271,8 @@ class _Overview extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
+                      InitialsAvatar(l.name),
+                      const SizedBox(width: 12),
                       Expanded(child: Text(l.name, style: t.titleMedium)),
                       if (l.status == 'active')
                         IconButton(
@@ -276,6 +296,7 @@ class _Overview extends ConsumerWidget {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 8),
                   if (l.status == 'active')
                     _ContactButtons(phone: l.phone, name: l.name)
                   else
@@ -287,13 +308,11 @@ class _Overview extends ConsumerWidget {
               ),
             ),
           ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Dampingi seseorang'),
-            onPressed: () => context.push('/guardian/join'),
-          ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.dialpad_rounded),
+          label: const Text('Dampingi seseorang'),
+          onPressed: () => context.push('/guardian/join'),
         ),
         TextButton(
           onPressed: () => context.push('/guardian/alerts'),
@@ -302,62 +321,56 @@ class _Overview extends ConsumerWidget {
             child: Text('Lihat semua peringatan'),
           ),
         ),
-        const Divider(height: 32),
-        Text(
+        SectionTitle(
           'Pendamping saya (${o.myGuardians.length}/${o.maxGuardians})',
-          style: t.titleMedium,
+          top: 16,
         ),
-        for (final g in o.myGuardians)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.person_rounded),
-            title: Text(g.name),
-            trailing: IconButton(
-              tooltip: 'Hapus pendamping',
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () async {
-                if (await _confirm(
-                      context,
-                      'Hapus ${g.name} sebagai pendamping?',
-                      '${g.name} tidak akan diberi tahu lagi saat Anda menemukan sesuatu yang berisiko.',
-                      'Hapus',
-                    ) &&
-                    context.mounted) {
-                  await _act(context, ref, (api) => api.revoke(g.id));
-                }
-              },
+        if (o.myGuardians.isNotEmpty)
+          MenuGroup([
+            for (final g in o.myGuardians)
+              ListTile(
+                leading: InitialsAvatar(g.name),
+                title: Text(g.name),
+                trailing: IconButton(
+                  tooltip: 'Hapus pendamping',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () async {
+                    if (await _confirm(
+                          context,
+                          'Hapus ${g.name} sebagai pendamping?',
+                          '${g.name} tidak akan diberi tahu lagi saat Anda menemukan sesuatu yang berisiko.',
+                          'Hapus',
+                        ) &&
+                        context.mounted) {
+                      await _act(context, ref, (api) => api.revoke(g.id));
+                    }
+                  },
+                ),
+              ),
+          ]),
+        if (o.myGuardians.length < o.maxGuardians) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Tambah pendamping'),
+            onPressed: () => context.push('/guardian/invite'),
+          ),
+        ],
+        const SectionTitle('Kabari pendamping saat:'),
+        Card(
+          child: RadioGroup<String>(
+            groupValue: o.threshold,
+            onChanged: (v) =>
+                _act(context, ref, (api) => api.settings(threshold: v)),
+            child: const Column(
+              children: [
+                RadioListTile(value: 'danger', title: Text('Hanya BAHAYA')),
+                RadioListTile(value: 'caution', title: Text('WASPADA juga')),
+              ],
             ),
           ),
-        if (o.myGuardians.length < o.maxGuardians)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Tambah pendamping'),
-              onPressed: () => context.push('/guardian/invite'),
-            ),
-          ),
-        const SizedBox(height: 16),
-        Text('Kabari pendamping saat:', style: t.titleMedium),
-        RadioGroup<String>(
-          groupValue: o.threshold,
-          onChanged: (v) =>
-              _act(context, ref, (api) => api.settings(threshold: v)),
-          child: const Column(
-            children: [
-              RadioListTile(
-                contentPadding: EdgeInsets.zero,
-                value: 'danger',
-                title: Text('Hanya BAHAYA'),
-              ),
-              RadioListTile(
-                contentPadding: EdgeInsets.zero,
-                value: 'caution',
-                title: Text('WASPADA juga'),
-              ),
-            ],
-          ),
         ),
+        const SizedBox(height: 12),
         if (paused != null) ...[
           Text('Dijeda sampai ${formatDateTime(paused)}.', style: t.bodyMedium),
           Align(
@@ -466,30 +479,58 @@ class _GuardianInviteScreenState extends ConsumerState<GuardianInviteScreen> {
           else if (invite == null)
             const Center(child: CircularProgressIndicator())
           else ...[
-            Semantics(
-              label: 'Kode ${invite.$2.split('').join(' ')}',
-              child: ExcludeSemantics(
-                child: Text(
-                  '${invite.$2.substring(0, 3)}  ${invite.$2.substring(3)}',
-                  textAlign: TextAlign.center,
-                  style: t.displayMedium?.copyWith(
-                    fontSize: 40,
-                    letterSpacing: 8,
-                    fontWeight: FontWeight.w700,
-                    color: expired ? Theme.of(context).disabledColor : null,
-                  ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+                child: Column(
+                  children: [
+                    Semantics(
+                      label: 'Kode ${invite.$2.split('').join(' ')}',
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '${invite.$2.substring(0, 3)}  ${invite.$2.substring(3)}',
+                          textAlign: TextAlign.center,
+                          style: t.displayMedium?.copyWith(
+                            fontSize: 40,
+                            letterSpacing: 8,
+                            fontWeight: FontWeight.w700,
+                            color: expired
+                                ? Theme.of(context).disabledColor
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            expired
+                                ? 'Kode sudah kedaluwarsa.'
+                                : 'Berlaku ${left!.inMinutes}:${two(left.inSeconds % 60)} lagi',
+                            textAlign: TextAlign.center,
+                            style: t.bodyLarge,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              expired
-                  ? 'Kode sudah kedaluwarsa.'
-                  : 'Berlaku ${left!.inMinutes}:${two(left.inSeconds % 60)} lagi',
-              textAlign: TextAlign.center,
-              style: t.bodyLarge,
+            const SizedBox(height: 16),
+            const PrivacyNote(
+              'Pendamping hanya melihat jenis dan tingkat risiko, bukan isi pesan Anda.',
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             if (expired)
               FilledButton(
                 onPressed: _create,
@@ -576,14 +617,36 @@ class _GuardianJoinScreenState extends ConsumerState<GuardianJoinScreen> {
         padding: const EdgeInsets.all(20),
         children: waiting != null
             ? [
-                Text(
-                  'Menunggu persetujuan ${waiting.name}…',
-                  style: t.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Minta ${waiting.name} membuka CekDulu → Pendamping, lalu ketuk Setujui.',
-                  style: t.bodyLarge,
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox.square(
+                          dimension: 28,
+                          child: CircularProgressIndicator(strokeWidth: 3),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Menunggu persetujuan ${waiting.name}…',
+                                style: t.titleLarge,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Minta ${waiting.name} membuka CekDulu → Pendamping, lalu ketuk Setujui.',
+                                style: t.bodyLarge,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
@@ -680,17 +743,26 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
             children: [
               for (final a in alerts)
                 Card(
-                  color:
-                      (a.level == 'danger'
-                              ? context.risk.danger
-                              : context.risk.caution)
-                          .container,
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(a.message, style: t.titleMedium),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            RiskIcon3D(
+                              a.level == 'danger'
+                                  ? RiskLevel.danger
+                                  : RiskLevel.caution,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(a.message, style: t.titleMedium),
+                            ),
+                          ],
+                        ),
                         if (a.modus.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
