@@ -49,11 +49,13 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
 
   @override
   Widget build(BuildContext context) {
-    final scale = ref.watch(settingsProvider).value?.textScale ?? 1.0;
+    final settings = ref.watch(settingsProvider).value;
+    final scale = settings?.textScale ?? 1.0;
     return MaterialApp.router(
       title: 'CekDulu',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: settings?.themeMode ?? ThemeMode.system,
       // The app is Indonesian only (PRD NFR-A6); Material's own texts follow.
       locale: const Locale('id'),
       supportedLocales: const [Locale('id')],

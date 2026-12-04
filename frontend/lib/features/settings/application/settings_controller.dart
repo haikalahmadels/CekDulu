@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../history/data/history_repository.dart';
 
+import 'package:flutter/material.dart';
+
 /// App settings stored in app_settings (ERD §7.5, PRD F-17).
 class AppSettingsState {
   const AppSettingsState({
@@ -10,6 +12,7 @@ class AppSettingsState {
     this.offlineOnly = false,
     this.shareStats = true,
     this.statsNoticeSeen = true,
+    this.themeMode = ThemeMode.system,
   });
 
   /// DESIGN §6.2: 1.0 normal, 1.15 large, 1.3 extra large (times the system scale).
@@ -24,6 +27,9 @@ class AppSettingsState {
 
   /// The first-start explanation of [shareStats] was dismissed.
   final bool statsNoticeSeen;
+
+  /// Light, dark, or follow the phone (Lainnya → Tema).
+  final ThemeMode themeMode;
 }
 
 final settingsProvider =
@@ -41,7 +47,15 @@ class SettingsController extends AsyncNotifier<AppSettingsState> {
     offlineOnly: await _repo.setting('offline_only') == 'true',
     shareStats: await _repo.setting('share_stats') != 'false',
     statsNoticeSeen: await _repo.setting('stats_notice_seen') == 'true',
+    themeMode:
+        ThemeMode.values.asNameMap()[await _repo.setting('theme_mode')] ??
+        ThemeMode.system,
   );
+
+  Future<void> setThemeMode(ThemeMode m) async {
+    await _repo.setSetting('theme_mode', m.name);
+    ref.invalidateSelf();
+  }
 
   Future<void> setTextScale(double v) async {
     await _repo.setSetting('text_scale', '$v');

@@ -102,7 +102,8 @@ class _OcrReviewScreenState extends ConsumerState<OcrReviewScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             IllustrationCard(
-              image: 'ic_foto',
+              icon: Icons.image_search_rounded,
+              color: const Color(0xFF1F65B5),
               tint: const Color(0xFFE6F1FF),
               title: _entities.isEmpty
                   ? 'Belum ada yang terbaca'

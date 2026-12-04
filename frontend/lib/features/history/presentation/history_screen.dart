@@ -70,6 +70,45 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ) ??
       false;
 
+  Future<void> _pickType() async {
+    final picked = await showModalBottomSheet<(EntityType?,)>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+          child: RadioGroup<EntityType?>(
+            groupValue: _type,
+            onChanged: (v) => Navigator.pop(context, (v,)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    'Tampilkan jenis',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const RadioListTile<EntityType?>(
+                  value: null,
+                  title: Text('Semua jenis'),
+                ),
+                for (final e in _types.entries)
+                  RadioListTile<EntityType?>(
+                    value: e.key,
+                    title: Text(e.value),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    // A record so "Semua jenis" (null) is told apart from closing the sheet.
+    if (picked != null) setState(() => _type = picked.$1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -106,23 +145,35 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 8),
+          // One row: the level (what most people filter by) as single
+          // choice, the rarer type filter behind one chip (was 9 chips).
           Wrap(
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
+              ChoiceChip(
+                label: const Text('Semua'),
+                selected: _level == null,
+                onSelected: (_) => setState(() => _level = null),
+              ),
               for (final e in _levels.entries)
-                FilterChip(
+                ChoiceChip(
                   label: Text(e.value),
                   selected: _level == e.key,
                   onSelected: (on) =>
                       setState(() => _level = on ? e.key : null),
                 ),
-              for (final e in _types.entries)
-                FilterChip(
-                  label: Text(e.value),
-                  selected: _type == e.key,
-                  onSelected: (on) => setState(() => _type = on ? e.key : null),
-                ),
+              InputChip(
+                avatar: const Icon(Icons.filter_list_rounded),
+                label: Text(_type == null ? 'Jenis' : _types[_type]!),
+                selected: _type != null,
+                showCheckmark: false,
+                onPressed: _pickType,
+                onDeleted: _type == null
+                    ? null
+                    : () => setState(() => _type = null),
+                deleteButtonTooltipMessage: 'Hapus filter jenis',
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -149,7 +200,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       Card(
                         margin: const EdgeInsets.only(bottom: 8),
                         child: ListTile(
-                          leading: RiskIcon3D(RiskLevel.values.byName(r.level)),
+                          leading: RiskIcon(RiskLevel.values.byName(r.level)),
                           title: Text(
                             r.title,
                             maxLines: 2,

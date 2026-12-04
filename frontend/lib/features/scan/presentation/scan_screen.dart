@@ -202,13 +202,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ] else ...[
               switch (widget.input) {
                 ApkInput(:final name) => IllustrationCard(
-                  image: 'ic_paket',
+                  icon: Icons.android_rounded,
+                  color: const Color(0xFF8A5A00),
                   tint: const Color(0xFFFFF4DC),
                   title: name,
                   subtitle: 'File aplikasi · diperiksa di HP Anda',
                 ),
                 ImagesInput(:final paths) => IllustrationCard(
-                  image: 'ic_foto',
+                  icon: Icons.image_search_rounded,
+                  color: const Color(0xFF1F65B5),
                   tint: const Color(0xFFE6F1FF),
                   title: 'Membaca ${paths.length} gambar',
                   subtitle: 'Tulisan di gambar dibaca di HP Anda',
@@ -217,13 +219,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     when entities.length == 1 &&
                         entities.first is FoundIdentifier =>
                   const IllustrationCard(
-                    image: 'ic_nomor',
+                    icon: Icons.dialpad_rounded,
+                    color: Color(0xFF0F7A4C),
                     tint: Color(0xFFE6F7EE),
                     title: 'Memeriksa nomor',
                     subtitle: 'Dicocokkan dengan laporan di CekDulu',
                   ),
                 _ => const IllustrationCard(
-                  image: 'ic_pesan',
+                  icon: Icons.chat_bubble_rounded,
+                  color: Color(0xFFB0185A),
                   tint: Color(0xFFFFEAF1),
                   title: 'Memeriksa pesan',
                   subtitle: 'Link dan nomor di dalamnya ikut diperiksa',

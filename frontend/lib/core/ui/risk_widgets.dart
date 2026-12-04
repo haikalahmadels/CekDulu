@@ -19,26 +19,26 @@ String confidenceLabel(Confidence c) => switch (c) {
   Confidence.low => 'Rendah',
 };
 
-/// Glossy 3D level icon for lists (assets/images/rk_*.webp). Decorative: the
-/// row's text always names the level too.
-class RiskIcon3D extends StatelessWidget {
-  const RiskIcon3D(this.level, {super.key, this.size = 44});
+/// Level icon for lists: the level's symbol on its soft colour. Decorative:
+/// the row's text always names the level too.
+class RiskIcon extends StatelessWidget {
+  const RiskIcon(this.level, {super.key, this.size = 44});
 
   final RiskLevel level;
   final double size;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Image.asset(
-      'assets/images/rk_${switch (level) {
-        RiskLevel.danger => 'bahaya',
-        RiskLevel.caution => 'waspada',
-        RiskLevel.safe => 'aman',
-      }}.webp',
-      width: size,
-      height: size,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final p = context.risk.of(level);
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: p.container, shape: BoxShape.circle),
+        child: Icon(p.icon, color: p.accent, size: size * .58),
+      ),
+    );
+  }
 }
 
 /// Title-case level for the result card ("Bahaya"); lists keep [levelLabel].

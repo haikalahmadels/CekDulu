@@ -752,7 +752,7 @@ class _GuardianAlertsScreenState extends ConsumerState<GuardianAlertsScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            RiskIcon3D(
+                            RiskIcon(
                               a.level == 'danger'
                                   ? RiskLevel.danger
                                   : RiskLevel.caution,

@@ -121,18 +121,22 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
-/// Tinted card with a 3D illustration, a title and a line under it.
+/// Tinted card with a large icon, a title and a line under it.
 class IllustrationCard extends StatelessWidget {
   const IllustrationCard({
     super.key,
-    required this.image,
+    required this.icon,
     required this.tint,
+    required this.color,
     required this.title,
     this.subtitle,
   });
 
-  final String image;
+  final IconData icon;
   final Color tint;
+
+  /// Icon colour; dark enough for 3:1 on [tint].
+  final Color color;
   final String title;
   final String? subtitle;
 
@@ -149,12 +153,14 @@ class IllustrationCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ExcludeSemantics(
-            child: Image.asset(
-              'assets/images/$image.webp',
-              width: 84,
-              height: 84,
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .75),
+              borderRadius: BorderRadius.circular(22),
             ),
+            child: Icon(icon, size: 38, color: color),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -272,4 +278,28 @@ class InitialsAvatar extends StatelessWidget {
             ),
     );
   }
+}
+
+/// App mark: white shield with a check on the brand green (login, Tentang).
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size = 72});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary,
+        borderRadius: BorderRadius.circular(size * .3),
+      ),
+      child: Icon(
+        Icons.verified_user_rounded,
+        size: size * .56,
+        color: Theme.of(context).colorScheme.onPrimary,
+      ),
+    ),
+  );
 }

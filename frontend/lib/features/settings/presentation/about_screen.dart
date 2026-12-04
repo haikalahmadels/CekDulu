@@ -5,8 +5,6 @@ import '../../../core/config/env.dart';
 import '../../../core/rules/rules_providers.dart';
 import '../application/health_provider.dart';
 import '../../../core/ui/kit.dart';
-import '../../../core/ui/risk_widgets.dart';
-import '../../../domain/entities/verdict.dart';
 
 /// S-63 Tentang & koneksi server.
 class AboutScreen extends ConsumerWidget {
@@ -26,7 +24,7 @@ class AboutScreen extends ConsumerWidget {
           Center(
             child: Column(
               children: [
-                const RiskIcon3D(RiskLevel.safe, size: 88),
+                const BrandMark(size: 88),
                 const SizedBox(height: 8),
                 Text(
                   'CekDulu',

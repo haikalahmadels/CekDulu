@@ -266,7 +266,7 @@ Isi langkah dikelola sebagai konten (bagian `if_victim` di modus + panduan umum 
 
 ### S-10 Beranda Periksa
 
-> Revisi Des 2026 (Super-app): kepala hijau berisi kolom "Tempel pesan, link, atau nomor…" (membuka S-11), menu 4 layanan berikon 3D (Pesan & link · Nomor & rekening · File APK · Screenshot; 2 kolom pada teks > 1,3×), kartu geser "Kenali modusnya" (membuka S-22), "Terakhir dicek" (3 terbaru), lalu tip WhatsApp. Wireframe di bawah adalah versi awal.
+> Revisi Des 2026 (Super-app): kepala hijau berisi kolom "Tempel pesan, link, atau nomor…" (membuka S-11), menu 4 layanan berikon vektor di kotak berwarna lembut (Pesan & link · Nomor & rekening · File APK · Screenshot; 2 kolom pada teks > 1,3×), kartu geser "Kenali modusnya" (membuka S-22), "Terakhir dicek" (3 terbaru), lalu tip WhatsApp. Wireframe di bawah adalah versi awal.
 
 ```
 ┌────────────────────────────────────┐
@@ -660,7 +660,8 @@ Komponen kustom ditempatkan di `lib/app/theme/widgets/` (atau `lib/core/ui/`) da
 | `ConfirmDialog` | Dialog konfirmasi tindakan berisiko | Tombol destruktif berwarna Bahaya, teks tombol berupa kata kerja ("Hapus akun"), bukan "Ya" |
 | `NumberedSteps` | Langkah bernomor (hasil, "telanjur", modus) | Angka putih di lingkaran hijau `primary`; `lib/core/ui/kit.dart` |
 | `MenuGroup` + `IconTile` | Baris daftar dikelompokkan dalam satu kartu, ikon di kotak berwarna lembut | Menu Lainnya, Tentang, modus |
-| `IllustrationCard` | Kartu berwarna lembut + ilustrasi 3D | Layar progres (jenis kiriman) |
+| `IllustrationCard` | Kartu berwarna lembut + ikon besar | Layar progres (jenis kiriman), koreksi hasil baca |
+| `RiskIcon` / `BrandMark` | Ikon level di lingkaran warna level · tanda aplikasi (perisai di hijau) | Daftar riwayat, peringatan · Masuk, Tentang |
 | `BottomActions` | Tombol menempel di bawah | Hasil (Bukti PDF · Selesai), Tempel pesan; bertumpuk pada teks > 1,3× |
 
 ### 7.1 Anatomi `RiskHeroCard`

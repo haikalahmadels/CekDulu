@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/presentation/login_gate.dart';
 import '../../../core/ui/kit.dart';
+import '../application/settings_controller.dart';
 
 /// S-60 Lainnya.
 class MoreScreen extends ConsumerWidget {
@@ -13,6 +14,8 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).value;
+    final theme =
+        ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
     Future<void> signedIn(String route, String reason) async {
       if (await ensureSignedIn(context, ref, reason: reason) &&
           context.mounted) {
@@ -84,6 +87,13 @@ class MoreScreen extends ConsumerWidget {
               onTap: () => context.push('/modus'),
             ),
             ListTile(
+              leading: const IconTile(Icons.contrast_rounded),
+              title: const Text('Tema'),
+              subtitle: Text(themeLabels[theme]!),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showThemeSheet(context, ref),
+            ),
+            ListTile(
               leading: const IconTile(Icons.tune_rounded),
               title: const Text('Pengaturan'),
               subtitle: const Text('Ukuran teks, riwayat, statistik'),
@@ -108,3 +118,62 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 }
+
+const themeLabels = {
+  ThemeMode.system: 'Ikuti pengaturan HP',
+  ThemeMode.light: 'Terang',
+  ThemeMode.dark: 'Gelap',
+};
+
+/// Light / dark / follow the phone, applied at once and kept on this phone.
+Future<void> showThemeSheet(BuildContext context, WidgetRef ref) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => Consumer(
+        builder: (context, ref, _) {
+          final current =
+              ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      'Tema',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  RadioGroup<ThemeMode>(
+                    groupValue: current,
+                    onChanged: (m) {
+                      if (m == null) return;
+                      ref.read(settingsProvider.notifier).setThemeMode(m);
+                      Navigator.pop(context);
+                    },
+                    child: Column(
+                      children: [
+                        for (final (m, icon) in const [
+                          (ThemeMode.light, Icons.light_mode_rounded),
+                          (ThemeMode.dark, Icons.dark_mode_rounded),
+                          (ThemeMode.system, Icons.phone_android_rounded),
+                        ])
+                          RadioListTile<ThemeMode>(
+                            value: m,
+                            title: Text(themeLabels[m]!),
+                            secondary: Icon(icon),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );

@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../application/auth_controller.dart';
-import '../../../core/ui/risk_widgets.dart';
-import '../../../domain/entities/verdict.dart';
+import '../../../core/ui/kit.dart';
 
 /// S-30 Masuk. Pops `true` when signed in.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -53,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const Center(child: RiskIcon3D(RiskLevel.safe, size: 72)),
+              const Center(child: BrandMark()),
               const SizedBox(height: 12),
               Text(
                 'Masuk ke CekDulu',

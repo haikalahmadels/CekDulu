@@ -49,28 +49,32 @@ class HomeScreen extends ConsumerWidget {
     final recent = ref.watch(_recentProvider).value ?? const [];
     final services = [
       _Service(
-        'ic_pesan',
+        Icons.chat_bubble_rounded,
+        const Color(0xFFB0185A),
         const Color(0xFFFFEAF1),
         'Pesan & link',
         'Tempel pesan atau link',
         () => context.push('/input/text'),
       ),
       _Service(
-        'ic_nomor',
+        Icons.dialpad_rounded,
+        const Color(0xFF0F7A4C),
         const Color(0xFFE6F7EE),
         'Nomor & rekening',
         'Cek nomor HP atau rekening',
         () => context.push('/input/identifier'),
       ),
       _Service(
-        'ic_paket',
+        Icons.android_rounded,
+        const Color(0xFF8A5A00),
         const Color(0xFFFFF4DC),
         'File APK',
         'Cek file aplikasi APK',
         () => _pickApk(context),
       ),
       _Service(
-        'ic_foto',
+        Icons.image_search_rounded,
+        const Color(0xFF1F65B5),
         const Color(0xFFE6F1FF),
         'Screenshot',
         'Cek screenshot',
@@ -150,9 +154,7 @@ class HomeScreen extends ConsumerWidget {
                               horizontal: 16,
                               vertical: 4,
                             ),
-                            leading: RiskIcon3D(
-                              RiskLevel.values.byName(r.level),
-                            ),
+                            leading: RiskIcon(RiskLevel.values.byName(r.level)),
                             title: Text(
                               r.title,
                               maxLines: 2,
@@ -298,16 +300,26 @@ class _Header extends StatelessWidget {
 }
 
 class _Service {
-  const _Service(this.image, this.tint, this.label, this.semantic, this.onTap);
+  const _Service(
+    this.icon,
+    this.color,
+    this.tint,
+    this.label,
+    this.semantic,
+    this.onTap,
+  );
 
-  final String image;
+  final IconData icon;
+
+  /// Icon colour; >= 3:1 on [tint].
+  final Color color;
   final Color tint;
   final String label;
   final String semantic;
   final VoidCallback onTap;
 }
 
-/// One service-menu entry: 3D icon on a tinted square, short label under it.
+/// One service-menu entry: icon on a tinted square, short label under it.
 class _ServiceTile extends StatelessWidget {
   const _ServiceTile(this.s);
 
@@ -332,11 +344,7 @@ class _ServiceTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
               ),
               alignment: Alignment.center,
-              child: Image.asset(
-                'assets/images/${s.image}.webp',
-                width: 54,
-                height: 54,
-              ),
+              child: Icon(s.icon, size: 34, color: s.color),
             ),
             const SizedBox(height: 8),
             Text(
