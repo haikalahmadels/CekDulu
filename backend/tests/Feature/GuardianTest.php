@@ -174,3 +174,17 @@ it('sends FCM data messages and drops dead tokens', function () {
         && $r['message']['data']['alert_id'] === (string) GuardianAlert::first()->id);
     unlink($file);
 });
+
+it('logging out stops pushes to this device', function () {
+    $user = User::factory()->create();
+    $device = (string) Str::uuid();
+    $token = $user->createToken($device)->plainTextToken;
+    $this->withToken($token)->withHeader('X-Device-Id', $device)
+        ->putJson('/api/v1/devices/fcm-token', ['device_id' => $device, 'fcm_token' => 'phone-token'])->assertNoContent();
+    DeviceToken::create(['user_id' => $user->id, 'device_id' => (string) Str::uuid(), 'fcm_token' => 'tablet-token']);
+
+    $this->withToken($token)->withHeader('X-Device-Id', $device)->postJson('/api/v1/auth/logout')->assertNoContent();
+
+    $this->assertDatabaseMissing('device_tokens', ['fcm_token' => 'phone-token']);
+    $this->assertDatabaseHas('device_tokens', ['fcm_token' => 'tablet-token']); // other devices keep theirs
+});

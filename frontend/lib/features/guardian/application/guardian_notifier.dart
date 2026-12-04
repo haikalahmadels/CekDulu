@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/util/uuid.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../history/data/history_repository.dart';
@@ -42,15 +42,6 @@ String scanTypeOf(ScanVerdict v, String inputType) =>
       (_, EntityType.text) => 'text',
       _ => 'identifier',
     };
-
-String uuidV4() {
-  final r = Random.secure();
-  final b = List<int>.generate(16, (_) => r.nextInt(256));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
-  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
-}
 
 /// Sends guardian alerts; unsent ones wait in an outbox (ERD §7) and are
 /// retried on the next start. The server drops duplicates by event id.

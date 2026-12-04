@@ -4,14 +4,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// FCM needs the Firebase project's google-services.json (not in git). Without it
+// the app still builds and guardians fall back to polling (API.md §15).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "id.cekdulu.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications 23 needs 37; Flutter defaults to 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true // required by flutter_local_notifications
     }
 
     defaultConfig {
@@ -46,4 +53,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

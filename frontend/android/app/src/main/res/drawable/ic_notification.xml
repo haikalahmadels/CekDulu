@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon (DESIGN §13): white shield silhouette, from assets/branding/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="66"
+    android:viewportHeight="66">
+    <group android:translateX="-21" android:translateY="-21">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,23 L79,32 Q81,33 81,35.5 L81,52 C81,67.5 69.5,78.5 54,84 C49,82.2 44.6,79.8 40.8,76.9 L29,85 L33,70.5 C29.1,65.3 27,59 27,52 L27,35.5 Q27,33 29,32 Z" />
+    </group>
+</vector>

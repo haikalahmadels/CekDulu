@@ -7,6 +7,7 @@ import '../core/rules/rules_providers.dart';
 import '../core/telemetry/telemetry.dart';
 import '../domain/entities/scan_input.dart';
 import '../features/guardian/application/guardian_notifier.dart';
+import '../features/guardian/application/push_service.dart';
 import '../features/history/data/history_repository.dart';
 import '../features/settings/application/settings_controller.dart';
 import 'router.dart';
@@ -33,6 +34,10 @@ class _CekDuluAppState extends ConsumerState<CekDuluApp> {
     ref.read(historyRepositoryProvider).purgeOld(); // PRD F-11 AC4: retention
     ref.read(guardianNotifierProvider).flushOutbox(); // alerts made offline
     ref.read(telemetryProvider).flush(); // PRD F-17 AC6, batched
+    // Guardian push (API.md §15); a no-op until Firebase is configured.
+    ref
+        .read(pushServiceProvider)
+        .start(open: (r) => r == '/guardian' ? router.go(r) : router.push(r));
     // PRD F-01: a share opens the check right away, cold or warm start.
     IntakeChannel.initial().then((input) {
       if (input != null) _open(input);

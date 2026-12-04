@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../util/uuid.dart';
 
 /// The bearer token and device id for API calls. Stored in Android Keystore
 /// via flutter_secure_storage, never in plain prefs (NFR-S1, ARCHITECTURE §10.6).
@@ -18,9 +17,9 @@ class Session {
   Future<void> load() async {
     token = await _storage.read(key: 'token');
     deviceId = await _storage.read(key: 'device_id');
-    if (deviceId == null) {
-      final r = Random.secure();
-      deviceId = base64Url.encode(List.generate(18, (_) => r.nextInt(256)));
+    // Older installs stored base64 ids; the API checks X-Device-Id is a UUID.
+    if (deviceId == null || !isUuidV4(deviceId!)) {
+      deviceId = uuidV4();
       await _storage.write(key: 'device_id', value: deviceId);
     }
   }

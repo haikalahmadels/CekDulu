@@ -7,6 +7,7 @@ use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\RegisterRequest;
 use App\Http\Resources\V1\UserResource;
+use App\Models\DeviceToken;
 use App\Models\User;
 use App\Services\Identifier\IdentifierNormalizer;
 use Illuminate\Auth\Events\PasswordReset;
@@ -53,6 +54,10 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        // API.md §10: this device stops getting the account's pushes (a shared phone
+        // signing in as someone else must not see the previous owner's alerts).
+        DeviceToken::where('user_id', $request->user()->id)
+            ->where('device_id', (string) $request->header('X-Device-Id'))->delete();
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
