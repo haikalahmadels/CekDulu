@@ -69,7 +69,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 errorText: _error?.field('email'),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             if (!_sent)
               FilledButton(
                 onPressed: _busy
@@ -104,7 +104,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _code,
                 decoration: InputDecoration(
@@ -112,7 +112,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   errorText: _error?.field('token'),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _password,
                 obscureText: true,
@@ -123,7 +123,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   errorMaxLines: 3,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               FilledButton(
                 onPressed: _busy
                     ? null

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Small building blocks of the Super-app design (DESIGN §7), shared by screens.
 
-/// Numbered next steps with filled green numbers ("Yang perlu Anda lakukan").
+/// Space between form fields, and between a field and what follows it.
+const kFieldGap = 20.0;
+
+/// Numbered next steps ("Yang perlu Anda lakukan"): one card, a divider
+/// between steps so each step reads as its own item.
 class NumberedSteps extends StatelessWidget {
   const NumberedSteps(this.steps, {super.key});
 
@@ -12,49 +16,95 @@ class NumberedSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, s) in steps.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: MergeSemantics(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '${i + 1}',
-                      style: t.labelLarge!.copyWith(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, s) in steps.indexed) ...[
+            if (i > 0) const Divider(height: 1, indent: 58),
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
                       ),
-                      textScaler: TextScaler.noScaling, // the circle is fixed
+                      child: Text(
+                        '${i + 1}',
+                        style: t.labelLarge!.copyWith(
+                          color: scheme.onPrimary,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                        textScaler: TextScaler.noScaling, // the circle is fixed
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(s, style: t.bodyMedium),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(s, style: t.bodyMedium),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }
+
+/// Bottom sheet with one choice per row and a divider between rows (Tema,
+/// Jenis). Returns the picked value in a record, or null when dismissed, so a
+/// null choice ("Semua") is told apart from closing the sheet.
+Future<(T,)?> showOptionSheet<T>(
+  BuildContext context, {
+  required String title,
+  required T current,
+  required List<(T, String, IconData?)> options,
+}) => showModalBottomSheet<(T,)>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: RadioGroup<T>(
+        groupValue: current,
+        onChanged: (v) => Navigator.pop(context, (v as T,)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ),
+            const Divider(height: 1),
+            for (final (i, (value, label, icon)) in options.indexed) ...[
+              if (i > 0) const Divider(height: 1, indent: 24, endIndent: 24),
+              RadioListTile<T>(
+                value: value,
+                title: Text(label),
+                secondary: icon == null ? null : Icon(icon),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
+);
 
 /// Leading icon on a tinted rounded square, for list rows.
 class IconTile extends StatelessWidget {

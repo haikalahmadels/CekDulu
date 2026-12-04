@@ -145,6 +145,12 @@ abstract final class AppTheme {
       // Outlined like the mockup: a 3:1 edge (outline) tells elderly users
       // where to tap, on a plain surface.
       inputDecorationTheme: InputDecorationTheme(
+        helperMaxLines: 3,
+        errorMaxLines: 3,
+        helperStyle: text.bodySmall!.copyWith(
+          color: scheme.onSurfaceVariant,
+          height: 1.6, // a little air between the field and its hint
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: scheme.outline, width: 1.5),
@@ -169,6 +175,8 @@ abstract final class AppTheme {
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         minVerticalPadding: 12,
+        // Same height with or without a subtitle, so menu rows line up.
+        minTileHeight: 68,
         titleTextStyle: text.bodyLarge!.copyWith(
           fontSize: 16,
           fontWeight: FontWeight.w600,

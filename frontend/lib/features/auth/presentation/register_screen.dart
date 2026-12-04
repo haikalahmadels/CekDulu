@@ -75,13 +75,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: 20),
             TextField(controller: _name, decoration: _field('Nama', 'name')),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: _field('Email', 'email'),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             TextField(
               controller: _password,
               obscureText: true,
@@ -91,7 +91,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 helper: 'Minimal 8 karakter, berisi huruf dan angka.',
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             TextField(
               controller: _phone,
               keyboardType: TextInputType.phone,

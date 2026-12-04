@@ -58,7 +58,7 @@ class IdentifierInputScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: kFieldGap),
                   const PrivacyNote(
                     'Nomor dicocokkan dengan laporan di CekDulu tanpa disimpan.',
                   ),

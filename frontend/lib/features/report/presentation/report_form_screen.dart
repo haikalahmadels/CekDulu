@@ -168,7 +168,7 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                 ],
                 onChanged: (v) => setState(() => _modus = v),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _chronology,
                 minLines: 4,
@@ -181,7 +181,7 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                   alignLabelWithHint: true,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: kFieldGap),
               OutlinedButton.icon(
                 icon: const Icon(Icons.event_rounded),
                 label: Text(

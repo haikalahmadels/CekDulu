@@ -395,7 +395,7 @@ class _Overview extends ConsumerWidget {
               child: const Text('Jeda 24 jam'),
             ),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: kFieldGap),
         const PrivacyNote(
           'Pendamping hanya melihat jenis dan tingkat risiko, bukan isi pesan, nomor, atau gambar Anda.',
         ),
@@ -525,7 +525,7 @@ class _GuardianInviteScreenState extends ConsumerState<GuardianInviteScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             const PrivacyNote(
               'Pendamping hanya melihat jenis dan tingkat risiko, bukan isi pesan Anda.',
             ),
@@ -673,7 +673,7 @@ class _GuardianJoinScreenState extends ConsumerState<GuardianJoinScreen> {
                   ),
                   onSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: kFieldGap),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
                   child: const Text('Hubungkan'),

@@ -4,6 +4,7 @@ import '../../../domain/entities/identifier.dart';
 import '../../../domain/entities/rules_pack.dart';
 import '../../../domain/entities/verdict.dart';
 import '../../../domain/extraction/found_entity.dart';
+import '../../../core/ui/kit.dart';
 
 enum EditorKind { link, phone, bankAccount, ewallet, lender }
 
@@ -12,6 +13,16 @@ const editorKindLabels = {
   EditorKind.phone: 'Nomor HP',
   EditorKind.bankAccount: 'Nomor rekening',
   EditorKind.ewallet: 'E-wallet',
+  EditorKind.lender: 'Nama pinjol / aplikasi',
+};
+
+/// Label of the value field. Differs from the kind label where the kind name
+/// alone would repeat the institution picker above it ("E-wallet" twice).
+const editorFieldLabels = {
+  EditorKind.link: 'Link',
+  EditorKind.phone: 'Nomor HP',
+  EditorKind.bankAccount: 'Nomor rekening',
+  EditorKind.ewallet: 'Nomor e-wallet',
   EditorKind.lender: 'Nama pinjol / aplikasi',
 };
 
@@ -100,6 +111,21 @@ class _EntityFormState extends State<EntityForm> {
     super.dispose();
   }
 
+  void _setKind(EditorKind k) => setState(() {
+    _kind = k;
+    _institution = null;
+    _error = null;
+  });
+
+  /// Short names for the segmented row (three must fit 360 dp).
+  static const _kindShort = {
+    EditorKind.link: 'Link',
+    EditorKind.phone: 'Nomor HP',
+    EditorKind.bankAccount: 'Rekening',
+    EditorKind.ewallet: 'E-wallet',
+    EditorKind.lender: 'Pinjol',
+  };
+
   void _submit() {
     final (entity, error) = buildEntity(_kind, _value.text, _institution);
     if (entity == null) {
@@ -123,24 +149,30 @@ class _EntityFormState extends State<EntityForm> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.kinds.length > 1) ...[
-          // Pill choices (mockup S-12): every option visible, one tap.
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final k in widget.kinds)
-                ChoiceChip(
-                  label: Text(editorKindLabels[k]!),
-                  selected: _kind == k,
-                  onSelected: (_) => setState(() {
-                    _kind = k;
-                    _institution = null;
-                    _error = null;
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
+          // Up to three kinds fit one full-width segmented row (Cek nomor);
+          // more (the OCR edit sheet) go in a dropdown. Chips wrapped unevenly.
+          if (widget.kinds.length <= 3)
+            SegmentedButton<EditorKind>(
+              showSelectedIcon: false,
+              segments: [
+                for (final k in widget.kinds)
+                  ButtonSegment(value: k, label: Text(_kindShort[k]!)),
+              ],
+              selected: {_kind},
+              onSelectionChanged: (v) => _setKind(v.first),
+            )
+          else
+            DropdownButtonFormField<EditorKind>(
+              initialValue: _kind,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Jenis'),
+              items: [
+                for (final k in widget.kinds)
+                  DropdownMenuItem(value: k, child: Text(editorKindLabels[k]!)),
+              ],
+              onChanged: (k) => _setKind(k!),
+            ),
+          const SizedBox(height: kFieldGap),
         ],
         if (needsInstitution) ...[
           DropdownButtonFormField<Institution>(
@@ -150,7 +182,9 @@ class _EntityFormState extends State<EntityForm> {
                 : null,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: _kind == EditorKind.ewallet ? 'E-wallet' : 'Bank',
+              labelText: _kind == EditorKind.ewallet
+                  ? 'Pilih e-wallet'
+                  : 'Pilih bank',
             ),
             items: [
               for (final i in institutions)
@@ -161,19 +195,19 @@ class _EntityFormState extends State<EntityForm> {
               _error = null;
             }),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: kFieldGap),
         ],
         TextField(
           controller: _value,
           keyboardType: numeric ? TextInputType.phone : TextInputType.text,
           decoration: InputDecoration(
-            labelText: editorKindLabels[_kind],
+            labelText: editorFieldLabels[_kind],
             errorText: _error,
             errorMaxLines: 3,
           ),
           onSubmitted: (_) => _submit(),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: kFieldGap),
         FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
       ],
     );

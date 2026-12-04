@@ -75,7 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(labelText: 'Email'),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _password,
                 obscureText: _hide,
@@ -96,29 +96,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
               ),
+              // "Forgot" belongs to the password field, so it sits under it.
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => context.push('/auth/forgot'),
+                  child: const Text('Lupa kata sandi?'),
+                ),
+              ),
               if (_error != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 Text(
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: kFieldGap),
               FilledButton(
                 onPressed: _busy ? null : _submit,
                 child: Text(_busy ? 'Memproses…' : 'Masuk'),
               ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.push('/auth/forgot'),
-                child: const Text('Lupa kata sandi?'),
+              const SizedBox(height: 28),
+              const Divider(height: 1),
+              const SizedBox(height: 24),
+              Text(
+                'Belum punya akun?',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
+              const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () async {
                   final ok = await context.push<bool>('/auth/register');
                   if (ok == true && context.mounted) context.pop(true);
                 },
-                child: const Text('Belum punya akun? Daftar'),
+                child: const Text('Daftar akun baru'),
               ),
             ],
           ),

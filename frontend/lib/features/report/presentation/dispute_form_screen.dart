@@ -96,7 +96,7 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
               'Selama ditinjau, nomor tidak akan ditandai "terverifikasi".',
               style: t.bodyMedium,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             if (_id == null)
               EntityForm(
                 pack: pack,
@@ -127,7 +127,7 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                 ),
               ),
             if (_id != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _reason,
                 minLines: 4,
@@ -140,7 +140,7 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                   alignLabelWithHint: true,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: kFieldGap),
               TextField(
                 controller: _contact,
                 maxLength: 255,
@@ -148,7 +148,7 @@ class _DisputeFormScreenState extends ConsumerState<DisputeFormScreen> {
                   labelText: 'Kontak untuk peninjau (opsional)',
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: kFieldGap),
               EvidencePicker(
                 paths: _evidence,
                 consent: _consent,

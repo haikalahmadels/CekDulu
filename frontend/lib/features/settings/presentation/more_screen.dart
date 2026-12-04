@@ -126,54 +126,28 @@ const themeLabels = {
 };
 
 /// Light / dark / follow the phone, applied at once and kept on this phone.
-Future<void> showThemeSheet(BuildContext context, WidgetRef ref) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Consumer(
-        builder: (context, ref, _) {
-          final current =
-              ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
-          return SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Text(
-                      'Tema',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  RadioGroup<ThemeMode>(
-                    groupValue: current,
-                    onChanged: (m) {
-                      if (m == null) return;
-                      ref.read(settingsProvider.notifier).setThemeMode(m);
-                      Navigator.pop(context);
-                    },
-                    child: Column(
-                      children: [
-                        for (final (m, icon) in const [
-                          (ThemeMode.light, Icons.light_mode_rounded),
-                          (ThemeMode.dark, Icons.dark_mode_rounded),
-                          (ThemeMode.system, Icons.phone_android_rounded),
-                        ])
-                          RadioListTile<ThemeMode>(
-                            value: m,
-                            title: Text(themeLabels[m]!),
-                            secondary: Icon(icon),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+Future<void> showThemeSheet(BuildContext context, WidgetRef ref) async {
+  final current =
+      ref.read(settingsProvider).value?.themeMode ?? ThemeMode.system;
+  final picked = await showOptionSheet<ThemeMode>(
+    context,
+    title: 'Tema',
+    current: current,
+    options: [
+      (
+        ThemeMode.light,
+        themeLabels[ThemeMode.light]!,
+        Icons.light_mode_rounded,
       ),
-    );
+      (ThemeMode.dark, themeLabels[ThemeMode.dark]!, Icons.dark_mode_rounded),
+      (
+        ThemeMode.system,
+        themeLabels[ThemeMode.system]!,
+        Icons.phone_android_rounded,
+      ),
+    ],
+  );
+  if (picked != null) {
+    await ref.read(settingsProvider.notifier).setThemeMode(picked.$1);
+  }
+}

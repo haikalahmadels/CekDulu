@@ -29,13 +29,13 @@ class AccountScreen extends ConsumerWidget {
                   'Akun, laporan, sanggahan, dan pendampingan Anda dihapus permanen dari server. '
                   'Riwayat pemeriksaan di HP ini tetap ada.',
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: kFieldGap),
                 TextField(
                   controller: password,
                   obscureText: true,
                   decoration: const InputDecoration(labelText: 'Kata sandi'),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: kFieldGap),
                 TextField(
                   controller: confirm,
                   decoration: InputDecoration(

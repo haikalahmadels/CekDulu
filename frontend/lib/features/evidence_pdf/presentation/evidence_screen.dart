@@ -117,12 +117,12 @@ class _EvidenceScreenState extends ConsumerState<EvidenceScreen> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             TextField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Nama pelapor'),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             TextField(
               controller: _contact,
               decoration: const InputDecoration(labelText: 'Kontak pelapor'),
@@ -145,7 +145,7 @@ class _EvidenceScreenState extends ConsumerState<EvidenceScreen> {
                 label: const Text('Tambah lampiran'),
                 onPressed: _pick,
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kFieldGap),
             const PrivacyNote(
               'Nomor ditulis lengkap di PDF karena dibutuhkan saat melapor. Bagikan hanya ke pihak resmi.',
             ),

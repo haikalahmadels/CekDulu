@@ -72,41 +72,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       false;
 
   Future<void> _pickType() async {
-    final picked = await showModalBottomSheet<(EntityType?,)>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: RadioGroup<EntityType?>(
-            groupValue: _type,
-            onChanged: (v) => Navigator.pop(context, (v,)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    'Tampilkan jenis',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                const RadioListTile<EntityType?>(
-                  value: null,
-                  title: Text('Semua jenis'),
-                ),
-                for (final e in _types.entries)
-                  RadioListTile<EntityType?>(
-                    value: e.key,
-                    title: Text(e.value),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final picked = await showOptionSheet<EntityType?>(
+      context,
+      title: 'Tampilkan jenis',
+      current: _type,
+      options: [
+        (null, 'Semua jenis', null),
+        for (final e in _types.entries) (e.key, e.value, null),
+      ],
     );
-    // A record so "Semua jenis" (null) is told apart from closing the sheet.
     if (picked != null) setState(() => _type = picked.$1);
   }
 
@@ -179,7 +153,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          // Clear line between the search/filter controls and the results.
+          const SizedBox(height: 20),
+          const Divider(height: 1),
+          const SizedBox(height: 16),
           ...rows.when(
             loading: () => [const Center(child: CircularProgressIndicator())],
             error: (e, _) => [Text('Riwayat tidak bisa dibuka: $e')],
