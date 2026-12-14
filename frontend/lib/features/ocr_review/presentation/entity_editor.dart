@@ -162,34 +162,23 @@ class _EntityFormState extends State<EntityForm> {
               onSelectionChanged: (v) => _setKind(v.first),
             )
           else
-            DropdownButtonFormField<EditorKind>(
-              initialValue: _kind,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Jenis'),
-              items: [
-                for (final k in widget.kinds)
-                  DropdownMenuItem(value: k, child: Text(editorKindLabels[k]!)),
+            OptionField<EditorKind>(
+              label: 'Jenis',
+              value: _kind,
+              options: [
+                for (final k in widget.kinds) (k, editorKindLabels[k]!),
               ],
-              onChanged: (k) => _setKind(k!),
+              onChanged: _setKind,
             ),
           const SizedBox(height: kFieldGap),
         ],
         if (needsInstitution) ...[
-          DropdownButtonFormField<Institution>(
-            key: ValueKey(_kind),
-            initialValue: institutions.contains(_institution)
-                ? _institution
-                : null,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: _kind == EditorKind.ewallet
-                  ? 'Pilih e-wallet'
-                  : 'Pilih bank',
-            ),
-            items: [
-              for (final i in institutions)
-                DropdownMenuItem(value: i, child: Text(i.shortName)),
-            ],
+          OptionField<Institution?>(
+            label: _kind == EditorKind.ewallet
+                ? 'Pilih e-wallet'
+                : 'Pilih bank',
+            value: institutions.contains(_institution) ? _institution : null,
+            options: [for (final i in institutions) (i, i.shortName)],
             onChanged: (i) => setState(() {
               _institution = i;
               _error = null;

@@ -155,17 +155,12 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
               ),
             if (_id != null) ...[
               const SizedBox(height: 24),
-              DropdownButtonFormField<String>(
-                initialValue: _modus,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Jenis penipuan *',
-                  errorText: _error?.field('modus_code'),
-                ),
-                items: [
-                  for (final m in pack.modus.values)
-                    DropdownMenuItem(value: m.code, child: Text(m.title)),
-                ],
+              OptionField<String?>(
+                label: 'Jenis penipuan *',
+                sheetTitle: 'Jenis penipuan',
+                errorText: _error?.field('modus_code'),
+                value: _modus,
+                options: [for (final m in pack.modus.values) (m.code, m.title)],
                 onChanged: (v) => setState(() => _modus = v),
               ),
               const SizedBox(height: kFieldGap),

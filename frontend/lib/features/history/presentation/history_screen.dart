@@ -161,14 +161,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           // Four segments break at large text ("Waspad/a"); a dropdown keeps
           // every label whole there.
           if (large)
-            DropdownButtonFormField<RiskLevel?>(
-              initialValue: _level,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Tingkat risiko'),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Semua')),
-                for (final e in _levels.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+            OptionField<RiskLevel?>(
+              label: 'Tingkat risiko',
+              value: _level,
+              options: [
+                (null, 'Semua'),
+                for (final e in _levels.entries) (e.key, e.value),
               ],
               onChanged: (v) => setState(() => _level = v),
             )

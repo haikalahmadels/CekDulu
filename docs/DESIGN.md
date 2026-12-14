@@ -669,7 +669,8 @@ Komponen kustom ditempatkan di `lib/app/theme/widgets/` (atau `lib/core/ui/`) da
 | `HistoryTile` | Satu pemeriksaan di Beranda & Riwayat | Subjek satu baris, dipotong di tengah (`shortenMiddle`, ekstensi tetap terlihat); "Waspada · 4 Des, 10.12"; di Riwayat hapus dengan geser/tekan lama + snackbar "Urungkan" |
 | `ErrorState` | Gagal memuat dari server | Ikon awan, pesan, 20 dp, tombol "Coba lagi"; dipakai di Pendamping, Tambah pendamping, Peringatan, Laporan saya, Riwayat |
 | `showOptionSheet` | Pilihan di bottom sheet | Satu pilihan per baris dengan garis pemisah (Tema, Jenis) |
-| Kontrol bersegmen | Pilihan 3–4 opsi (Riwayat, Cek nomor, Ukuran teks) | Lebar penuh, tanpa ikon centang; Riwayat beralih ke dropdown "Tingkat risiko" pada teks > 1,2× |
+| `OptionField` | Kolom pilihan (pengganti dropdown) | Tampil seperti kolom isian dengan ikon ▾, membuka `showOptionSheet`; dipakai untuk jenis penipuan, bank/e-wallet, jenis entitas, tingkat risiko, lama simpan riwayat. Menu dropdown bawaan Material tidak dipakai |
+| Kontrol bersegmen | Pilihan 3–4 opsi (Riwayat, Cek nomor, Ukuran teks) | Lebar penuh, tanpa ikon centang; Riwayat beralih ke `OptionField` "Tingkat risiko" pada teks > 1,2× |
 
 ### 7.1 Anatomi `RiskHeroCard`
 

@@ -109,6 +109,64 @@ Future<(T,)?> showOptionSheet<T>(
   ),
 );
 
+/// A form field that opens [showOptionSheet]. Used for every choice list in
+/// place of Material's dropdown, whose menu covers the field, has no dividers
+/// and cramps long lists (banks, modus).
+class OptionField<T> extends StatelessWidget {
+  const OptionField({
+    super.key,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.label,
+    this.sheetTitle,
+    this.errorText,
+  });
+
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+  final String? label;
+
+  /// Defaults to [label]; give one when the field has no label.
+  final String? sheetTitle;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = options.where((o) => o.$1 == value).firstOrNull;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () async {
+          final picked = await showOptionSheet<T>(
+            context,
+            title: sheetTitle ?? label ?? '',
+            current: value,
+            options: [for (final (v, l) in options) (v, l, null)],
+          );
+          if (picked != null) onChanged(picked.$1);
+        },
+        child: InputDecorator(
+          isEmpty: selected == null,
+          decoration: InputDecoration(
+            labelText: label,
+            errorText: errorText,
+            suffixIcon: const Icon(Icons.expand_more_rounded),
+          ),
+          child: Text(
+            selected?.$2 ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Leading icon on a tinted rounded square, for list rows.
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.tint, this.color});

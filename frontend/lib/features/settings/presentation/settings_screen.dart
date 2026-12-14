@@ -61,18 +61,13 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SectionTitle('Simpan riwayat selama'),
-          DropdownButtonFormField<int>(
-            initialValue: _retention.containsKey(s.retentionDays)
+          OptionField<int>(
+            sheetTitle: 'Simpan riwayat selama',
+            value: _retention.containsKey(s.retentionDays)
                 ? s.retentionDays
                 : 90,
-            isExpanded:
-                true, // long labels ellipsize instead of overflowing at 2x text
-            decoration: const InputDecoration(),
-            items: [
-              for (final e in _retention.entries)
-                DropdownMenuItem(value: e.key, child: Text(e.value)),
-            ],
-            onChanged: (v) => c.setRetention(v!),
+            options: [for (final e in _retention.entries) (e.key, e.value)],
+            onChanged: c.setRetention,
           ),
           // Field gap: at 8 the delete button read as part of the dropdown.
           const SizedBox(height: kFieldGap),
