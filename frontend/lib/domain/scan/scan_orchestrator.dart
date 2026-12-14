@@ -73,9 +73,12 @@ class ScanOrchestrator {
       entity,
       [...signals, ...?remote?.signals],
       onlineChecked: online,
-      failedSources: online && remote.status == 'ok'
+      // 'server': not reached; 'partial': reached, but a lookup failed.
+      failedSources: !online
+          ? const ['server']
+          : remote.status == 'ok'
           ? const []
-          : const ['virustotal'],
+          : const ['partial'],
     );
     onStep(ScanStep.compose, StepStatus.done);
     return _scan(verdict, [verdict]);
@@ -154,9 +157,11 @@ class ScanOrchestrator {
           ),
           [...localLinkSignals[i], ...?r?.signals],
           onlineChecked: online,
-          failedSources: online && r.status != 'partial'
-              ? const []
-              : const ['server'],
+          failedSources: !online
+              ? const ['server']
+              : r.status == 'partial'
+              ? const ['partial']
+              : const [],
           // PRD §7.2: a link checked only on the device says very little.
           minimalData: !online,
         ),

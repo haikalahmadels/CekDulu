@@ -10,6 +10,7 @@ use App\Models\Report;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
@@ -72,11 +73,11 @@ class ReportResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['identifier.institution', 'modus', 'evidences']))
             ->defaultSort('created_at')
             ->columns([
-                TextColumn::make('identifier.value_masked')->label('Nomor'),
-                TextColumn::make('identifier.type')->label('Jenis')
-                    ->formatStateUsing(fn ($state) => Review::label(Review::IDENTIFIER_TYPE, $state)),
+                // Type under the number, so the actions fit at 1366-1440 px.
+                TextColumn::make('identifier.value_masked')->label('Nomor')
+                    ->description(fn (Report $r) => Review::label(Review::IDENTIFIER_TYPE, $r->identifier->type)),
                 TextColumn::make('identifier.reporter_count')->label('Pelapor'),
-                TextColumn::make('modus.title')->label('Modus')->limit(30)->placeholder('-'),
+                TextColumn::make('modus.title')->label('Modus')->wrap()->placeholder('-'),
                 TextColumn::make('evidences_count')->counts('evidences')->label('Bukti'),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn ($state) => Review::label(Review::CASE_STATUS, $state))
@@ -86,11 +87,16 @@ class ReportResource extends Resource
             ->filters([
                 SelectFilter::make('status')->options(Review::CASE_STATUS)->default('pending'),
             ])
+            // Four inline actions overflowed the table; the decisions stay
+            // visible, the rest go under ⋯ and a row click opens the report.
+            ->recordAction('view')
             ->recordActions([
-                ViewAction::make(),
                 self::decide('accept', 'Terima', ReportStatus::Accepted, 'success', Heroicon::OutlinedCheck),
                 self::decide('reject', 'Tolak', ReportStatus::Rejected, 'danger', Heroicon::OutlinedXMark),
-                Review::revealAction(fn (Report $r) => $r->identifier),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    Review::revealAction(fn (Report $r) => $r->identifier),
+                ]),
             ])
             ->toolbarActions([
                 self::decideMany('acceptSelected', 'Terima terpilih', ReportStatus::Accepted, 'success'),

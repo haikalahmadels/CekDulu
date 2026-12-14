@@ -34,7 +34,9 @@ class HistoryRepository {
             entityCount: v.entities.length,
             verdictJson: jsonEncode(v.toJson()),
             rulesVersion: v.rulesVersion,
-            wasOffline: v.entities.any((e) => e.failedSources.isNotEmpty),
+            wasOffline: v.entities.any(
+              (e) => e.failedSources.contains('server'),
+            ),
             createdAt: v.createdAt.toUtc().millisecondsSinceEpoch,
           ),
         );

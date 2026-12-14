@@ -202,6 +202,14 @@ void main() {
       expect(v.overall.failedSources, ['server']);
     });
 
+    // The result screen says "server unreachable" only for 'server'.
+    test('a partly answered link is partial, not offline', () async {
+      final v = await withServer({
+        'u0': const RemoteResult(status: 'partial', signals: [], info: {}),
+      }).runMessage('', (_, _) {}, entities: [const FoundLink('a.xyz/b')]);
+      expect(v.overall.failedSources, ['partial']);
+    });
+
     test('reviewed unlicensed lender counts fully', () async {
       final v = await withServer(
         null,

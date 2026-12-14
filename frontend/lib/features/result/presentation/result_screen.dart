@@ -95,9 +95,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
             if (v.confidence != Confidence.high) ...[
               const SizedBox(height: 16), // clears the hero card's shadow
               Text(
-                v.failedSources.isEmpty
-                    ? 'Hasil ini memakai pemeriksaan di HP Anda.'
-                    : 'Server CekDulu tidak bisa dihubungi atau belum lengkap. Hasil ini sebagian besar memakai pemeriksaan di HP Anda.',
+                v.failedSources.contains('server')
+                    ? 'Server CekDulu tidak bisa dihubungi. Hasil ini memakai pemeriksaan di HP Anda.'
+                    : v.failedSources.isNotEmpty
+                    ? 'Sebagian pemeriksaan online tidak selesai, jadi hasil ini belum lengkap.'
+                    : 'Hasil ini memakai pemeriksaan di HP Anda.',
                 style: t.bodySmall!.copyWith(color: muted),
               ),
             ],

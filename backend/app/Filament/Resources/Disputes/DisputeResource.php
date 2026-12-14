@@ -9,6 +9,7 @@ use App\Filament\Support\Review;
 use App\Models\Dispute;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
@@ -66,7 +67,7 @@ class DisputeResource extends Resource
             ->columns([
                 TextColumn::make('identifier.value_masked')->label('Nomor'),
                 TextColumn::make('identifier.reporter_count')->label('Pelapor'),
-                TextColumn::make('reason')->label('Alasan')->limit(50),
+                TextColumn::make('reason')->label('Alasan')->limit(90)->wrap(),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn ($state) => Review::label(Review::CASE_STATUS, $state))
                     ->color(fn ($state) => Review::statusColor($state)),
@@ -75,11 +76,16 @@ class DisputeResource extends Resource
             ->filters([
                 SelectFilter::make('status')->options(array_slice(Review::CASE_STATUS, 0, 3, true))->default('pending'),
             ])
+            ->recordAction('view')
             ->recordActions([
-                ViewAction::make(),
-                self::decide('accept', 'Terima (bersihkan nomor)', DisputeStatus::Accepted, 'success', Heroicon::OutlinedCheck),
+                self::decide('accept', 'Terima', DisputeStatus::Accepted, 'success', Heroicon::OutlinedCheck)
+                    ->tooltip('Nomor dibersihkan dari status dilaporkan')
+                    ->modalDescription('Nomor ini akan dibersihkan dari status dilaporkan.'),
                 self::decide('reject', 'Tolak', DisputeStatus::Rejected, 'danger', Heroicon::OutlinedXMark),
-                Review::revealAction(fn (Dispute $d) => $d->identifier),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    Review::revealAction(fn (Dispute $d) => $d->identifier),
+                ]),
             ]);
     }
 

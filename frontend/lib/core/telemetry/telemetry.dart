@@ -31,7 +31,7 @@ class Telemetry {
         'scan_type': scanTypeOf(v, inputType),
         'level': v.overall.level.name,
         'confidence': v.overall.confidence.name,
-        'offline': v.entities.any((e) => e.failedSources.isNotEmpty),
+        'offline': v.entities.any((e) => e.failedSources.contains('server')),
         'modus_codes': v.overall.modusCodes.take(2).toList(),
       });
     // Never let an unsent queue grow without bound.
