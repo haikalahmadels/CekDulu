@@ -74,7 +74,8 @@ class SettingsScreen extends ConsumerWidget {
             ],
             onChanged: (v) => c.setRetention(v!),
           ),
-          const SizedBox(height: 8),
+          // Field gap: at 8 the delete button read as part of the dropdown.
+          const SizedBox(height: kFieldGap),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: context.risk.danger.accent,

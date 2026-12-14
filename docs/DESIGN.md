@@ -593,7 +593,7 @@ Berbasis **Material 3** (`useMaterial3: true`) dengan token kustom. Gaya visual:
 | `bodyLarge` | 18 | 400 | 1.5 | Kalimat keputusan di hasil |
 | `bodyMedium` | **16** | 400 | 1.5 | Teks isi (ukuran minimum teks isi) |
 | `labelLarge` | 16 | 600 | 1.25 | Tombol |
-| `bodySmall` | 14 | 400 | 1.4 | Keterangan tambahan (hemat dipakai) |
+| `bodySmall` | 15 | 400 | 1.4 | Keterangan tambahan, subjudul baris (label menu layanan beranda 14) |
 
 **Skala teks aplikasi** (S-61), dikalikan dengan skala sistem:
 
@@ -610,8 +610,10 @@ Tata letak wajib tetap utuh hingga skala gabungan **2.0×** (lihat §8).
 | Token | Nilai |
 |---|---|
 | Grid dasar | 4 dp |
-| Margin layar | 16 dp (20 dp untuk layar hasil) |
-| Jarak antar-bagian | 24 dp |
+| Margin layar | `kPagePadding`: 20 dp kiri-kanan, 12 atas, 32 bawah (semua layar) |
+| Jarak antar-bagian | `SectionTitle`: 24 dp, garis pemisah, 20 dp, judul, 12 dp |
+| Jarak antar-kolom form | `kFieldGap` 20 dp (kolom ↔ kolom, kolom ↔ tombol/teks berikutnya) |
+| Tinggi baris daftar | min. 68 dp, ada subjudul atau tidak |
 | Jarak dalam kartu | 16 dp |
 | Radius kartu | 20 dp (kartu hasil 26 dp) |
 | Radius tombol & input | Tombol: kapsul penuh · Input: 14 dp |
@@ -658,11 +660,16 @@ Komponen kustom ditempatkan di `lib/app/theme/widgets/` (atau `lib/core/ui/`) da
 | `EmptyState` | Tampilan kosong | Ilustrasi sederhana + kalimat + satu aksi |
 | `OfflineBanner` | Banner mode offline | "Anda sedang offline. Pemeriksaan file & pesan tetap bisa dilakukan." |
 | `ConfirmDialog` | Dialog konfirmasi tindakan berisiko | Tombol destruktif berwarna Bahaya, teks tombol berupa kata kerja ("Hapus akun"), bukan "Ya" |
-| `NumberedSteps` | Langkah bernomor (hasil, "telanjur", modus) | Angka putih di lingkaran hijau `primary`; `lib/core/ui/kit.dart` |
+| `NumberedSteps` | Langkah bernomor (hasil, "telanjur", modus) | Satu kartu, garis pemisah antar-langkah, angka putih di lingkaran hijau `primary`; `flat: true` di dalam kartu lain (tanpa bingkai ganda); `lib/core/ui/kit.dart` |
 | `MenuGroup` + `IconTile` | Baris daftar dikelompokkan dalam satu kartu, ikon di kotak berwarna lembut | Menu Lainnya, Tentang, modus |
-| `IllustrationCard` | Kartu berwarna lembut + ikon besar | Layar progres (jenis kiriman), koreksi hasil baca |
+| `IllustrationCard` | Kartu berwarna lembut + ikon besar | Layar progres (jenis kiriman), koreksi hasil baca. Warna lewat `tintPair`: tema gelap memakai warna ikon yang diredam sebagai latar dan warna pastel sebagai ikon (juga ikon layanan beranda) |
 | `RiskIcon` / `BrandMark` | Ikon level di lingkaran warna level · tanda aplikasi (perisai di hijau) | Daftar riwayat, peringatan · Masuk, Tentang |
 | `BottomActions` | Tombol menempel di bawah | Hasil (Bukti PDF · Selesai), Tempel pesan; bertumpuk pada teks > 1,3× |
+| `SectionTitle` | Judul bagian | Bagian kedua dst. diawali garis pemisah; tanpa titik dua |
+| `HistoryTile` | Satu pemeriksaan di Beranda & Riwayat | Subjek satu baris, dipotong di tengah (`shortenMiddle`, ekstensi tetap terlihat); "Waspada · 4 Des, 10.12"; di Riwayat hapus dengan geser/tekan lama + snackbar "Urungkan" |
+| `ErrorState` | Gagal memuat dari server | Ikon awan, pesan, 20 dp, tombol "Coba lagi"; dipakai di Pendamping, Tambah pendamping, Peringatan, Laporan saya, Riwayat |
+| `showOptionSheet` | Pilihan di bottom sheet | Satu pilihan per baris dengan garis pemisah (Tema, Jenis) |
+| Kontrol bersegmen | Pilihan 3–4 opsi (Riwayat, Cek nomor, Ukuran teks) | Lebar penuh, tanpa ikon centang; Riwayat beralih ke dropdown "Tingkat risiko" pada teks > 1,2× |
 
 ### 7.1 Anatomi `RiskHeroCard`
 

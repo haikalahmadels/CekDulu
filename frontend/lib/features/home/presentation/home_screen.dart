@@ -161,13 +161,23 @@ class HomeScreen extends ConsumerWidget {
                       ],
                       if (recent.isNotEmpty) ...[
                         const SizedBox(height: 24),
-                        Text(
-                          'Terakhir dicek',
-                          style: t.titleLarge!.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Terakhir dicek',
+                                style: t.titleLarge!.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => context.go('/history'),
+                              child: const Text('Lihat semua'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
                         MenuGroup([
                           for (final r in recent)
                             HistoryTile(

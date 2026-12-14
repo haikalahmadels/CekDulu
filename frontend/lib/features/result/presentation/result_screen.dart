@@ -93,7 +93,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   : const SizedBox.shrink(),
             ),
             if (v.confidence != Confidence.high) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 16), // clears the hero card's shadow
               Text(
                 v.failedSources.isEmpty
                     ? 'Hasil ini memakai pemeriksaan di HP Anda.'
