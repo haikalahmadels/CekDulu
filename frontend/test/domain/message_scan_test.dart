@@ -35,6 +35,17 @@ void main() {
         isEmpty,
       );
     });
+
+    // OCR output from the phone (PRD §10.2): wrapped lines and stray spaces.
+    test('rejoins links split by OCR', () {
+      expect(x.links('isi formulir di bca-tarif-\nbaru.click paling lambat'), [
+        'bca-tarif-baru.click',
+      ]);
+      expect(x.links('sekarang di\nrupiahkilat. app/apk\nCS 24 jam'), [
+        'rupiahkilat.app/apk',
+      ]);
+      expect(x.links('anak-\nanak. Besok kita ke sana'), isEmpty);
+    });
   });
 
   group('TextAnalyzer', () {

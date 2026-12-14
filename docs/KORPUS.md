@@ -35,3 +35,30 @@ Sampel normal sengaja memuat kasus sulit: aplikasi SMS asli, pengelola sandi yan
 
 - "DP dulu 50% ke rekening…" tanpa nomor yang pernah dilaporkan: Aman 28. Pesan jual-beli tidak bisa dibedakan dari transaksi wajar tanpa data laporan.
 - Telegram dan aplikasi SMS asli: Waspada (izin luas, dipasang di luar Play Store).
+
+## Diukur di HP (15 Des 2026)
+
+HP Android arm64, build release, server lokal lewat `adb reverse`.
+
+| Metrik (PRD §10.2) | Target | Hasil | Cara ukur |
+|---|---|---|---|
+| Ekstraksi entitas dari screenshot (OCR) | ≥ 85% | **17/17 (100%)**, 0 entitas salah tambah | 8 screenshot fiktif di `tools/corpus/images/`, kunci di `ground_truth.json`; dibandingkan dengan layar "Periksa hasil baca" |
+| File APK dipilih → hasil tampil | ≤ 5 dtk | **±1,1 dtk** (APK asli 37 MB), ±0,3 dtk (APK tiruan 1 KB) | Rekaman layar, bingkai pertama hasil |
+
+Sebelum perbaikan, OCR 14/17 (82%). Teks hasil OCR sudah benar; yang gagal adalah ekstraktor: link terpotong di tanda hubung saat pindah baris (`bca-tarif-` / `baru.click`) dan spasi setelah titik (`rupiahkilat. app/apk`). Keduanya kini disambung di `EntityExtractor.links`. Screenshot uji berupa render bersih: screenshot sungguhan (terkompresi, mode gelap, emoji) kemungkinan lebih rendah.
+
+### Skenario demo wajib (PRD §10.3)
+
+| # | Skenario | Hasil |
+|---|---|---|
+| 1 | APK undangan palsu | Bahaya 100, modus "APK berkedok undangan pernikahan", PDF bukti |
+| 2 | Pesan berisi link phishing + rekening | Bahaya 85; link "Ditandai berbahaya oleh Google", rekening "Sudah dilaporkan banyak orang" |
+| 3 | Screenshot iklan pinjol | 4 entitas terbaca, bisa dikoreksi; DanaKilat "Pinjol tidak terdaftar di OJK" |
+| 4 | Rekening terverifikasi dilaporkan | Bahaya 85, ±2,5 dtk |
+| 5 | Melapor → moderator meninjau | Laporan masuk antrean Filament, diterima moderator, status di HP "Diterima" |
+| 6 | Mode Pendamping | Notifikasi FCM tiba di HP pendamping; peringatan tampil dengan modus. HP A disimulasikan lewat API akun Sri (hanya ada satu HP) |
+| 7 | Mode offline | Bahaya 100 dengan **keyakinan sedang** |
+
+Ditemukan saat uji: (a) di build release, ikon notifikasi terbuang oleh pemangkasan sumber daya sehingga push tidak pernah aktif; diperbaiki dengan `res/raw/keep.xml`. (b) Bobot di database server masih dari sebelum kalibrasi, sehingga HP yang online mengunduh aturan lama.
+
+**Setelah mengubah `default_rules_pack.json`**, salin ke `backend/resources/rules/` lalu jalankan `php artisan db:seed --class=RulesSeeder` agar server menerbitkan versi baru dengan bobot yang sama.

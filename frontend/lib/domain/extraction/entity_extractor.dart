@@ -117,6 +117,14 @@ class EntityExtractor {
   };
 
   List<String> links(String text) {
+    // OCR (PRD §10.2) breaks lines after a hyphen ("bca-tarif-\nbaru.click")
+    // and reads a space after a dot ("rupiahkilat. app/apk").
+    text = text
+        .replaceAll(RegExp(r'(?<=[a-z0-9])-\n(?=[a-z0-9])'), '-')
+        .replaceAllMapped(
+          RegExp(r'(?<=[a-z0-9])\. ([a-z]{2,8})(?=/)'),
+          (m) => _bareTlds.contains(m[1]) ? '.${m[1]}' : m[0]!,
+        );
     final out = <String>{};
     for (final m in _url.allMatches(text)) {
       var link = m.group(0)!;
