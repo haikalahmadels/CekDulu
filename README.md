@@ -2,15 +2,12 @@
 
 Aplikasi Android (Flutter) untuk memeriksa risiko penipuan pada file APK, link, pesan, nomor HP/rekening, dan screenshot sebelum pengguna bertindak. Backend Laravel + MySQL berjalan lokal.
 
-Dokumen acuan: [`docs/PRD.md`](docs/PRD.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/ERD.md`](docs/ERD.md), [`docs/API.md`](docs/API.md), [`docs/DESIGN.md`](docs/DESIGN.md).
-
 ## Struktur
 
 | Folder | Isi |
 |---|---|
 | `frontend/` | Aplikasi Flutter (Android) |
 | `backend/` | Laravel API |
-| `tools/corpus/` | Korpus uji: APK tiruan (hanya manifest) dan gambar iklan fiktif |
 | `tools/fixtures/` | Kasus uji bersama PHP & Dart (normalisasi nomor) |
 | `docs/database/` | Script SQL MySQL: `cekdulu_schema.sql` (29 tabel, tanpa data) dan `cekdulu.sql` (skema + data seeder) |
 
@@ -73,7 +70,5 @@ Dibuat oleh `DemoIdentifierSeeder` dari laporan akun-akun fiktif, lalu statusnya
 | DANA | 0899-9000-3333 | Disanggah & dibersihkan |
 
 Link uji Safe Browsing resmi Google: `http://testsafebrowsing.appspot.com/s/phishing.html`.
-
-APK tiruan untuk uji: `tools/corpus/apk/build.sh` (hasil di `tools/corpus/apk/out/`).
 
 Daftar pinjol berizin: 94 penyelenggara dari [Direktori LPBBTI OJK Agustus 2026](https://www.ojk.go.id/id/kanal/iknb/data-dan-statistik/direktori/fintech/Pages/Direktori-LPBBTI-Agustus-2026.aspx) (data per 14 Agustus 2026), disimpan di `backend/database/data/ojk_lpbbti_2026-08-14.csv` dan paket aturan.

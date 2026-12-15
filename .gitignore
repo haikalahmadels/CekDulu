@@ -1,1 +1,10 @@
-.claude/settings.local.json
+.claude/
+skills-lock.json
+
+# Bahan non-aplikasi: tetap lokal, tidak di-upload
+/docs/*
+!/docs/database/
+/Template Journal JEISBI.docx
+/.impeccable/
+/PRODUCT.md
+/tools/corpus/
