@@ -313,8 +313,10 @@ def main(src, lang, out):
             rel.set('Id', rid); rel.set('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image')
             rel.set('Target', 'media/' + name)
             w_px, h_px = Image.open(path).size
-            cx = TEXT_W * 635 * (9 if w_px >= h_px else 6) // 10  # EMU
+            cx = TEXT_W * 635 * 9 // 10  # EMU, 90% lebar teks
             cy = cx * h_px // w_px
+            if cy > 3060000:  # tinggi maks. 8,5 cm
+                cx, cy = cx * 3060000 // cy, 3060000
             f = copy.deepcopy(proto['fig'])
             for e in f.iter('{%s}extent' % NS['wp'], '{%s}ext' % NS['a']):
                 e.set('cx', str(cx)); e.set('cy', str(cy))
