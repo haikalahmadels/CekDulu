@@ -93,6 +93,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         .showSnackBar(
           SnackBar(
             content: const Text('Dihapus dari riwayat'),
+            // Snackbars with an action persist by default; deletion waits for it to close.
+            persist: false,
             action: SnackBarAction(label: 'Urungkan', onPressed: () {}),
           ),
         )
