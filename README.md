@@ -12,6 +12,7 @@ Dokumen acuan: [`docs/PRD.md`](docs/PRD.md), [`docs/ARCHITECTURE.md`](docs/ARCHI
 | `backend/` | Laravel API |
 | `tools/corpus/` | Korpus uji: APK tiruan (hanya manifest) dan gambar iklan fiktif |
 | `tools/fixtures/` | Kasus uji bersama PHP & Dart (normalisasi nomor) |
+| `docs/database/` | Script SQL MySQL: `cekdulu_schema.sql` (29 tabel, tanpa data) dan `cekdulu.sql` (skema + data seeder) |
 
 ## Menjalankan secara lokal
 
